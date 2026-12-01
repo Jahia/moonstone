@@ -37,4 +37,11 @@ rules. `.claude/skills/<name>` is a symlink to that folder. Each rule is written
 
 Naming: `moon-<artifact>`, one skill per artifact, covering both writing and reviewing it.
 
-- `moon-doc` — a component's `.md`, the props' JSDoc, its Storybook wiring, and its stories.
+- `moon-doc` — a component's `.md`, the props' JSDoc, and its Storybook wiring.
+
+## Rules
+
+`.agents/rules/` holds the rules that several skills apply, one file for each subject. A skill
+links the file and does not restate its rules.
+
+- `stories.md` — which stories a component has, and what each story shows.
