@@ -89,6 +89,8 @@ When the job fails, its summary lists the failed stories, and its `visual-test-s
 
 -   The render changed by mistake: fix the code.
 -   The change is intended: add the `update-screenshots` label to the pull request. A workflow commits the new reference screenshots on the branch, removes the label and runs the visual tests again. Pull that commit before you push again. The reviewer checks the changed images in the Files changed tab.
+-   The story fails in some runs and passes in others on the same commit: the story is unstable. Open a Bug issue, and add the story to the `ignore` set of `src/visualStoriesSuite.tsx` with its link.
+-   The story fails in the same suite only, `visual.spec.tsx` or `visual-legacy.spec.tsx`, in each run: the two suites share one reference, so the label cannot fix it. Fix the styles.
 
 After the commit of the workflow, GitHub shows workflows that wait for an approval on that commit. You do not need to approve them: the workflow already runs the visual tests on the commit.
 

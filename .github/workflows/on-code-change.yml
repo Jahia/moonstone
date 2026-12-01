@@ -57,11 +57,13 @@ jobs:
           ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
         run: |
           # The list is empty when the run fails before a story runs, such as a stories file that throws.
-          failed=$(jq -r '.testResults[].assertionResults[] | select(.status == "failed") | "- \(.fullName)"' "$RUNNER_TEMP/visual-tests.json" | sort -u)
+          failed=$(jq -r '.testResults[] | (.name | split("/") | last) as $suite | .assertionResults[] | select(.status == "failed") | "- \(.fullName) (\($suite))"' "$RUNNER_TEMP/visual-tests.json" | sort)
           {
             echo "### Visual tests failed"
             echo "- The render changed by mistake: fix the code."
             echo "- The change is intended, or the story is new: add the \`update-screenshots\` label to the pull request."
+            echo "- The story fails in some runs and passes in others on the same commit: open a Bug issue, and add the story to the \`ignore\` set of \`src/visualStoriesSuite.tsx\` with its link."
+            echo "- The story fails in the same suite only, in each run: the two suites share one reference, so fix the styles."
             echo
             echo "The [visual-test-screenshots]($ARTIFACT_URL) artifact holds the reference, actual and diff images."
             echo
