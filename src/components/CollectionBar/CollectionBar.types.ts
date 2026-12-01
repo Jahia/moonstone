@@ -1,44 +1,21 @@
 import type React from 'react';
 
-export type CollectionBarProps = Omit<React.ComponentPropsWithoutRef<'div'>, 'className' | 'children' | 'onChange' | 'defaultValue'> & {
+export type CollectionBarProps = Omit<React.ComponentPropsWithoutRef<'div'>, 'className' | 'children'> & {
     /**
-     * Blocks at the start of the bar, such as FilterChips and AddFilter
+     * Blocks at the start of the bar, in your order, such as Filters. Every block can go here
      */
     children?: React.ReactNode;
 
     /**
-     * Blocks at the end of the bar, such as a SearchInput or a ColumnChooser
+     * Blocks pushed to the end of the bar, such as a SearchInput or a ColumnChooser. Leave it out to keep every block at the start
      */
     end?: React.ReactNode;
 
     /**
-     * Key of the FilterChip whose popup is open, or `null` when none is (controlled)
+     * Width of a SearchInput placed in the bar, as a CSS width such as `'240px'` or `'clamp(140px, 30vw, 320px)'`.
+     * Without it, the SearchInput takes the width of its content
      */
-    openFilterKey?: string | null;
-
-    /**
-     * Key of the FilterChip whose popup is open at first (uncontrolled)
-     * @default null
-     */
-    defaultOpenFilterKey?: string | null;
-
-    /**
-     * Called when a FilterChip popup opens or closes
-     * @param openFilterKey - The key of the open FilterChip, or `null` when none is open.
-     */
-    onOpenFilterChange?: (openFilterKey: string | null) => void;
-
-    /**
-     * Width of a SearchInput placed in the bar. When room lacks, it shrinks to 144px at most
-     * @default '192px'
-     */
-    searchWidth?: string;
-
-    /**
-     * Whether every block of the bar that reads it is disabled: FilterChip and AddFilter
-     * @default false
-     */
-    isDisabled?: boolean;
+    searchInputWidth?: string;
 
     /**
      * Additional class name

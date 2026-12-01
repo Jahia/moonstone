@@ -22,25 +22,11 @@
     }
 }
 
-// The padding sits on a wrapper, as on the li of a MenuItem: the reset of Typography outranks a class on it
-.title {
-    display: flex;
-    gap: var(--moon-spacing-nano);
-    align-items: center;
+.popover_title {
     padding: var(--moon-spacing-small) var(--moon-spacing-medium) 0;
 }
 
-// The chevron starts at x=8 of its 24-wide viewBox, so 16px * 8 / 24 inside the 16px icon
-$chevron-inset: calc(16px * 8 / 24);
-
-// The back button keeps its 24px target but sits out by its padding and the chevron inset:
-// the chevron lines up with the left edge of the content, and the title with the labels of a checkbox list
-.back[data-variant] {
-    margin-right: $chevron-inset;
-    margin-left: calc(-1 * (var(--moon-spacing-nano) + #{$chevron-inset}));
-}
-
-.body {
+.popover_body {
     display: flex;
     flex-direction: column;
     gap: var(--moon-spacing-small);

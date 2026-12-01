@@ -1,14 +1,34 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
 
 import { ColumnChooser } from './index';
+import { DataTable, numberColumn, stringColumn } from '~/components/DataTable';
+
+import type { ColumnChooserProps } from './index';
 
 const columns = [
     { key: 'name', label: 'Name', isLocked: true },
     { key: 'date', label: 'Date' },
     { key: 'user', label: 'User' },
-    { key: 'path', label: 'Path', isHiddenByDefault: true },
+    { key: 'path', label: 'Path' },
 ];
+
+// The value belongs to the consumer, as in a product
+const TestChooser = ({ onChange, initialValue = ['name', 'date', 'user'], ...props }: Partial<ColumnChooserProps> & { initialValue?: string[] }) => {
+    const [value, setValue] = useState(initialValue);
+    return (
+        <ColumnChooser
+            columns={columns}
+            value={value}
+            onChange={(next) => {
+                setValue(next);
+                onChange?.(next);
+            }}
+            {...props}
+        />
+    );
+};
 
 const open = async (user: ReturnType<typeof userEvent.setup>) => {
     await user.click(screen.getByRole('button', { name: 'Choose the columns' }));
@@ -17,131 +37,142 @@ const open = async (user: ReturnType<typeof userEvent.setup>) => {
 
 describe('ColumnChooser', () => {
     it('should display additional attributes on its button, and name itself after them', () => {
-        render(<ColumnChooser columns={columns} data-moonstone="Foo" data-sel-role="column-chooser"/>);
+        render(<TestChooser data-custom="test" data-moonstone="Foo"/>);
         const button = screen.getByRole('button', { name: 'Choose the columns' });
-        expect(button).toHaveAttribute('data-sel-role', 'column-chooser');
+        expect(button).toHaveAttribute('data-custom', 'test');
         expect(button).toHaveAttribute('data-moonstone', 'ColumnChooser');
     });
 
     it('lists the visible and the hidden columns', async () => {
         const user = userEvent.setup();
-        render(<ColumnChooser columns={columns}/>);
+        render(<TestChooser/>);
         await open(user);
 
-        const visible = screen.getByRole('group', { name: 'Visible columns' });
-        const hidden = screen.getByRole('group', { name: 'Hidden columns' });
-        expect(within(visible).getAllByRole('checkbox')).toHaveLength(3);
-        expect(within(hidden).getByRole('checkbox', { name: 'Path' })).not.toBeChecked();
+        expect(within(screen.getByRole('group', { name: 'Visible columns' })).getAllByRole('checkbox')).toHaveLength(3);
+        expect(within(screen.getByRole('group', { name: 'Hidden columns' })).getByRole('checkbox', { name: 'Path' })).not.toBeChecked();
     });
 
-    it('disables the checkbox of a locked column', async () => {
-        const user = userEvent.setup();
-        render(<ColumnChooser columns={columns}/>);
-        await open(user);
-        expect(screen.getByRole('checkbox', { name: 'Name' })).toBeDisabled();
-    });
-
-    it('shows a hidden column at the end of the visible columns', async () => {
+    it('shows a hidden column, in the order of the columns, and keeps the focus on it', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<ColumnChooser columns={columns} onChange={onChange}/>);
+        render(<TestChooser initialValue={['name', 'path']} onChange={onChange}/>);
         await open(user);
 
-        await user.click(screen.getByRole('checkbox', { name: 'Path' }));
-        expect(onChange).toHaveBeenLastCalledWith(['name', 'date', 'user', 'path']);
-        expect(screen.getByRole('checkbox', { name: 'Path' })).toBeChecked();
+        await user.click(screen.getByRole('checkbox', { name: 'Date' }));
+        expect(onChange).toHaveBeenLastCalledWith(['name', 'date', 'path']);
+        // Case 7 of the issue: the column moves to the visible columns
+        const date = within(screen.getByRole('group', { name: 'Visible columns' })).getByRole('checkbox', { name: 'Date' });
+        expect(date).toBeChecked();
+        expect(date).toHaveFocus();
     });
 
-    it('moves a visible column', async () => {
+    it('hides a visible column and keeps the focus on its checkbox', async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
-        render(<ColumnChooser columns={columns} value={['name', 'date', 'user']} onChange={onChange}/>);
+        render(<TestChooser onChange={onChange}/>);
         await open(user);
 
-        await user.click(screen.getByRole('button', { name: 'Move up User' }));
-        expect(onChange).toHaveBeenLastCalledWith(['name', 'user', 'date']);
-        expect(screen.getByRole('button', { name: 'Move up Name' })).toBeDisabled();
+        await user.click(screen.getByRole('checkbox', { name: 'User' }));
+        expect(onChange).toHaveBeenLastCalledWith(['name', 'date']);
+        expect(screen.getByRole('checkbox', { name: 'User' })).not.toBeChecked();
+        expect(screen.getByRole('checkbox', { name: 'User' })).toHaveFocus();
     });
 
-    it('moves a visible column by drag and drop', async () => {
+    it('keeps a locked column visible when the value leaves it out, with a disabled checkbox', async () => {
         const user = userEvent.setup();
-        const onChange = vi.fn();
-        render(<ColumnChooser columns={columns} value={['name', 'date', 'user']} onChange={onChange}/>);
-        await open(user);
-
-        const rows = within(screen.getByRole('group', { name: 'Visible columns' })).getAllByRole('listitem');
-        // The drag handle is hidden from assistive technologies: the move buttons are the accessible way
-        // oxlint-disable-next-line testing-library/no-node-access -- the handle has no role by design
-        const handle = rows[2].querySelector('[draggable="true"]');
-        const dataTransfer = { setData: vi.fn(), effectAllowed: '' };
-        fireEvent.dragStart(handle, { dataTransfer });
-        // jsdom lays out nothing and gives the drag no pointer position, so the drop goes before the row
-        fireEvent.dragOver(rows[0], { dataTransfer });
-        fireEvent.drop(rows[0], { dataTransfer });
-
-        expect(onChange).toHaveBeenLastCalledWith(['user', 'name', 'date']);
-    });
-
-    it('moves a visible column down', async () => {
-        const user = userEvent.setup();
-        const onChange = vi.fn();
-        render(<ColumnChooser columns={columns} value={['name', 'date', 'user']} onChange={onChange}/>);
-        await open(user);
-
-        await user.click(screen.getByRole('button', { name: 'Move down Name' }));
-        expect(onChange).toHaveBeenLastCalledWith(['date', 'name', 'user']);
-        expect(screen.getByRole('button', { name: 'Move down User' })).toBeDisabled();
-    });
-
-    it('keeps a locked column visible when the value leaves it out', async () => {
-        const user = userEvent.setup();
-        render(<ColumnChooser columns={[{ key: 'name', label: 'Name', isLocked: true, isHiddenByDefault: true }, { key: 'date', label: 'Date' }]} value={['date']}/>);
+        render(<TestChooser initialValue={['date']}/>);
         await open(user);
 
         expect(screen.getByRole('checkbox', { name: 'Name' })).toBeChecked();
-        expect(screen.queryByRole('group', { name: 'Hidden columns' })).not.toBeInTheDocument();
+        expect(screen.getByRole('checkbox', { name: 'Name' })).toBeDisabled();
     });
 
-    it('keeps its ids apart from a column whose key matches a section', async () => {
+    it('filters the columns with the search, and says when none matches', async () => {
         const user = userEvent.setup();
-        const onChange = vi.fn();
-        render(<ColumnChooser columns={[{ key: 'visible', label: 'Visible' }, { key: 'hidden', label: 'Hidden', isHiddenByDefault: true }]} onChange={onChange}/>);
-        await open(user);
-
-        await user.click(screen.getByRole('checkbox', { name: 'Hidden' }));
-        expect(onChange).toHaveBeenLastCalledWith(['visible', 'hidden']);
-        expect(screen.getByRole('checkbox', { name: 'Hidden' })).toHaveFocus();
-    });
-
-    it('resets the columns to their default', async () => {
-        const user = userEvent.setup();
-        const onChange = vi.fn();
-        render(<ColumnChooser columns={columns} value={['date']} onChange={onChange}/>);
-        await open(user);
-
-        await user.click(screen.getByRole('button', { name: 'Reset' }));
-        expect(onChange).toHaveBeenLastCalledWith(['name', 'date', 'user']);
-    });
-
-    it('filters the columns with the search', async () => {
-        const user = userEvent.setup();
-        render(<ColumnChooser columns={columns}/>);
+        render(<TestChooser/>);
         await open(user);
 
         await user.type(screen.getByRole('searchbox', { name: 'Search columns' }), 'pa');
         expect(screen.getAllByRole('checkbox')).toHaveLength(1);
-        await user.clear(screen.getByRole('searchbox', { name: 'Search columns' }));
-        await user.type(screen.getByRole('searchbox', { name: 'Search columns' }), 'zz');
-        expect(screen.getByText('No column matches the search')).toBeInTheDocument();
+        expect(screen.queryByRole('group', { name: 'Visible columns' })).not.toBeInTheDocument();
+
+        await user.type(screen.getByRole('searchbox', { name: 'Search columns' }), 'zzz');
+        expect(screen.getByRole('status')).toHaveTextContent('No column matches the search');
     });
 
-    it('closes on Escape and gives the focus back to the button', async () => {
-        const user = userEvent.setup();
-        render(<ColumnChooser columns={columns}/>);
-        await open(user);
+    it('disables its button with isDisabled', () => {
+        render(<TestChooser isDisabled/>);
+        expect(screen.getByRole('button', { name: 'Choose the columns' })).toBeDisabled();
+    });
 
-        await user.keyboard('{Escape}');
-        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'Choose the columns' })).toHaveFocus();
+    it('takes its labels from i18n', async () => {
+        const user = userEvent.setup();
+        render(<TestChooser i18n={{ buttonLabel: 'Choisir les colonnes', visibleColumns: 'Colonnes visibles' }}/>);
+
+        await user.click(screen.getByRole('button', { name: 'Choisir les colonnes' }));
+        expect(screen.getByRole('dialog', { name: 'Choisir les colonnes' })).toBeInTheDocument();
+        expect(screen.getByRole('group', { name: 'Colonnes visibles' })).toBeInTheDocument();
+    });
+});
+
+type Person = { id: string; name: string; age: number };
+
+const people: Person[] = [
+    { id: '1', name: 'Alice', age: 30 },
+    { id: '2', name: 'Bob', age: 25 },
+    { id: '3', name: 'Charlie', age: 35 },
+];
+
+const peopleColumns = [
+    { key: 'name', label: 'Name', ...stringColumn((row: Person) => row.name) },
+    { key: 'age', label: 'Age', ...numberColumn((row: Person) => row.age) },
+] as const;
+
+// The assembly of a product: the chooser gives the keys, and the table gets the columns of these keys
+const PeopleTable = () => {
+    const [visible, setVisible] = useState(['name', 'age']);
+    return (
+        <>
+            <ColumnChooser columns={peopleColumns} value={visible} onChange={setVisible}/>
+            <DataTable
+                enableSorting
+                columns={peopleColumns.filter(column => visible.includes(column.key))}
+                data={people}
+                defaultSortBy="age"
+                defaultSortDirection="descending"
+                primaryKey="id"
+            />
+        </>
+    );
+};
+
+const names = () => screen.getAllByRole('row').slice(1).map(row => within(row).getAllByRole('cell')[0].textContent);
+
+describe('ColumnChooser with a DataTable', () => {
+    it('hides and shows a column of the table', async () => {
+        const user = userEvent.setup();
+        render(<PeopleTable/>);
+        expect(screen.getByRole('columnheader', { name: /Age/ })).toBeInTheDocument();
+
+        await open(user);
+        await user.click(screen.getByRole('checkbox', { name: 'Age' }));
+        expect(screen.queryByRole('columnheader', { name: /Age/ })).not.toBeInTheDocument();
+        expect(screen.getByRole('columnheader', { name: /Name/ })).toBeInTheDocument();
+
+        await user.click(screen.getByRole('checkbox', { name: 'Age' }));
+        expect(screen.getByRole('columnheader', { name: /Age/ })).toBeInTheDocument();
+    });
+
+    it('keeps the rows of the table when the sorted column is hidden', async () => {
+        const user = userEvent.setup();
+        const error = vi.spyOn(console, 'error');
+        render(<PeopleTable/>);
+        expect(names()).toEqual(['Charlie', 'Alice', 'Bob']);
+
+        await open(user);
+        await user.click(screen.getByRole('checkbox', { name: 'Age' }));
+        // The table keeps the order of its sort, and reports no error
+        expect(names()).toEqual(['Charlie', 'Alice', 'Bob']);
+        expect(error).not.toHaveBeenCalled();
     });
 });

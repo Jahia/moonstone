@@ -6,7 +6,7 @@ export const collectionBarStatuses: DataUserFlat['status'][] = ['published', 'mo
 export const collectionBarColumns: ColumnChooserColumn[] = [
     { key: 'firstName', label: 'User', isLocked: true },
     { key: 'status', label: 'Status' },
-    { key: 'progress', label: 'Progress', isHiddenByDefault: true },
+    { key: 'progress', label: 'Progress' },
     { key: 'date', label: 'Date' },
 ];
 

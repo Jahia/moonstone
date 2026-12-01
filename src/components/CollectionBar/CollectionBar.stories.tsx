@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { userEvent, within } from 'storybook/test';
 
 import markdownNotes from './CollectionBar.md?raw';
-import { AddFilter, CheckboxGroup, CheckboxItem, ClearFilters, CollectionBar, ColumnChooser, DataTable, FilterChip, Input, SearchInput, Thumbnail, Typography } from '~/components';
+import { CheckboxGroup, CheckboxItem, CollectionBar, ColumnChooser, DataTable, Filters, Input, SearchInput, Thumbnail, Typography } from '~/components';
 import { collectionBarColumns, collectionBarStatuses, filterUsers } from '~/data/collectionBar';
 import { dataColumnsUser, tableFlat } from '~/data/dataTable';
 import { Person, Publish } from '~/icons';
@@ -13,8 +13,8 @@ import type { DataUser } from '~/data/dataTable';
 const meta: Meta<typeof CollectionBar> = {
     title: 'Components/CollectionBar',
     component: CollectionBar,
-    subcomponents: { FilterChip, AddFilter, ClearFilters },
     tags: ['beta'],
+    args: { searchInputWidth: '240px' },
     parameters: {
         componentSubtitle: 'The controls that filter and arrange a set of items.',
         docs: { description: { component: markdownNotes } },
@@ -32,48 +32,49 @@ const useUserFilters = ({ initialStatuses = [] }: { initialStatuses?: string[] }
     const rows = filterUsers(tableFlat, { statuses, name, query });
 
     const filters = (
-        <>
-            <FilterChip
-                isAddable
-                filterKey="status"
-                iconStart={<Publish/>}
-                label="Publication status"
-                valueLabel={statuses.join(', ')}
-                onClear={() => setStatuses([])}
-            >
-                <CheckboxGroup
-                    name="status"
-                    onChange={(_event, value, checked) => setStatuses(checked ? [...statuses, value] : statuses.filter(status => status !== value))}
-                >
-                    {collectionBarStatuses.map(status => (
-                        <CheckboxItem checked={statuses.includes(status)} key={status} label={status} value={status}/>
-                    ))}
-                </CheckboxGroup>
-            </FilterChip>
-            <FilterChip
-                isAddable
-                filterKey="name"
-                iconStart={<Person/>}
-                label="Name"
-                valueLabel={name}
-                onClear={() => setName('')}
-            >
-                <Input
-                    aria-label="Name"
-                    placeholder="Walter"
-                    value={name}
-                    onChange={e => setName(e.target.value)}
-                    onClear={() => setName('')}
-                />
-            </FilterChip>
-            <AddFilter/>
-            <ClearFilters
-                onClick={() => {
-                    setStatuses([]);
-                    setName('');
-                }}
-            />
-        </>
+        <Filters
+            filters={[
+                {
+                    key: 'status',
+                    label: 'Publication status',
+                    valueLabel: statuses.join(', '),
+                    isAddable: true,
+                    iconStart: <Publish/>,
+                    onClear: () => setStatuses([]),
+                    content: (
+                        <CheckboxGroup
+                            name="status"
+                            onChange={(_event, value, checked) => setStatuses(checked ? [...statuses, value] : statuses.filter(status => status !== value))}
+                        >
+                            {collectionBarStatuses.map(status => (
+                                <CheckboxItem checked={statuses.includes(status)} key={status} label={status} value={status}/>
+                            ))}
+                        </CheckboxGroup>
+                    ),
+                },
+                {
+                    key: 'name',
+                    label: 'Name',
+                    valueLabel: name,
+                    isAddable: true,
+                    iconStart: <Person/>,
+                    onClear: () => setName(''),
+                    content: (
+                        <Input
+                            aria-label="Name"
+                            placeholder="Walter"
+                            value={name}
+                            onChange={e => setName(e.target.value)}
+                            onClear={() => setName('')}
+                        />
+                    ),
+                },
+            ]}
+            onClearAll={() => {
+                setStatuses([]);
+                setName('');
+            }}
+        />
     );
     const search = <SearchInput aria-label="Search the users" value={query} onChange={e => setQuery(e.target.value)} onClear={() => setQuery('')}/>;
 
@@ -115,58 +116,29 @@ export const AboveADataTable: Story = {
     render: args => <UsersTable {...args}/>,
 };
 
-export const AboveThumbnails: Story = {
-    render: (args) => {
-        const { rows, filters, search } = useUserFilters();
+// A component, as UsersTable: the source snippet of Storybook cannot print the elements that the `filters` prop holds
+const UsersThumbnails = (args: React.ComponentProps<typeof CollectionBar>) => {
+    const { rows, filters, search } = useUserFilters();
 
-        return (
-            <>
-                <CollectionBar aria-label="User filters" {...args} end={search}>
-                    {filters}
-                </CollectionBar>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--moon-spacing-medium)' }}>
-                    {rows.map(row => (
-                        <div key={row.id} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--moon-spacing-small)', width: 120 }}>
-                            <Thumbnail alt="" src={<Person/>} variant="icon"/>
-                            <Typography isNowrap variant="caption">{row.firstName}</Typography>
-                        </div>
-                    ))}
-                </div>
-            </>
-        );
-    },
+    return (
+        <>
+            <CollectionBar aria-label="User filters" {...args} end={search}>
+                {filters}
+            </CollectionBar>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--moon-spacing-medium)' }}>
+                {rows.map(row => (
+                    <div key={row.id} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--moon-spacing-small)', width: 120 }}>
+                        <Thumbnail alt="" src={<Person/>} variant="icon"/>
+                        <Typography isNowrap variant="caption">{row.firstName}</Typography>
+                    </div>
+                ))}
+            </div>
+        </>
+    );
 };
 
-export const WithoutFilters: Story = {
-    render: (args) => {
-        const [query, setQuery] = useState('');
-        const [columns, setColumns] = useState(['firstName', 'status', 'date']);
-        const rows = filterUsers(tableFlat, {
-            statuses: [],
-            name: '',
-            query,
-        });
-
-        return (
-            <>
-                <CollectionBar
-                    aria-label="User filters"
-                    {...args}
-                    end={(
-                        <>
-                            <SearchInput aria-label="Search the users" value={query} onChange={e => setQuery(e.target.value)} onClear={() => setQuery('')}/>
-                            <ColumnChooser columns={collectionBarColumns} value={columns} onChange={setColumns}/>
-                        </>
-                    )}
-                />
-                <DataTable
-                    columns={columns.map(key => dataColumnsUser.find(column => column.key === key))}
-                    data={rows as DataUser[]}
-                    primaryKey="id"
-                />
-            </>
-        );
-    },
+export const AboveThumbnails: Story = {
+    render: args => <UsersThumbnails {...args}/>,
 };
 
 // The stories below open a popup with a play function, so that the axe pass and the visual test cover it

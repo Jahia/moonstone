@@ -3,4 +3,4 @@
 "@jahia/moonstone": minor
 ---
 
-Add `CollectionBar`, `FilterChip`, `AddFilter`, `ClearFilters` and `ColumnChooser` in beta: one bar of filters and view controls above a table, thumbnails or any view
+Add `CollectionBar`, `Filters` and `ColumnChooser` in beta: filters and column choice above a table or thumbnails

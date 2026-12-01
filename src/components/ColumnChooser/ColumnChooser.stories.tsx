@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 import markdownNotes from './ColumnChooser.md?raw';
 import { ColumnChooser } from '~/components';
 import { collectionBarColumns } from '~/data/collectionBar';
@@ -10,7 +12,7 @@ const meta: Meta<typeof ColumnChooser> = {
     tags: ['beta'],
     parameters: {
         layout: 'centered',
-        componentSubtitle: 'Chooses which table columns show, and in what order.',
+        componentSubtitle: 'Chooses which table columns show.',
         docs: { description: { component: markdownNotes } },
     },
     args: { columns: collectionBarColumns },
@@ -19,4 +21,9 @@ export default meta;
 
 type Story = StoryObj<typeof ColumnChooser>;
 
-export const Playground: Story = {};
+export const Playground: Story = {
+    render: (args) => {
+        const [value, setValue] = useState(['firstName', 'status', 'date']);
+        return <ColumnChooser {...args} value={value} onChange={setValue}/>;
+    },
+};
