@@ -4,14 +4,19 @@ name: Update Visual Regression Screenshots
 on:
   workflow_dispatch: # manual trigger, on the branch to update
   pull_request:
-    types: [labeled] # the `update-screenshots` label, see the `if` of the job
+    types: [labeled] # the `update-screenshots` label, see the `if` of the jobs
 
 env:
   BRANCH: ${{ github.head_ref || github.ref_name }}
+  HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
   GH_REPO: ${{ github.repository }}
 
+# Each job states the rights of its token. The `render` job runs the code of the branch and of
+# its dependencies, so its token only reads. The jobs that write run no code of the branch.
+permissions: {}
+
 jobs:
-  update-screenshots:
+  render:
     # The reference screenshots depend on the fonts of this image. Change the image and the
     # reference screenshots in the same pull request, also in on-code-change.yml.
     runs-on: ubuntu-26.04
@@ -28,30 +33,27 @@ jobs:
       cancel-in-progress: true
 
     permissions:
-      contents: write # create the commit
-      pull-requests: write # remove the label
-      actions: write # dispatch on-code-change.yml
+      contents: read
 
     steps:
-      - name: Checkout the branch
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ env.BRANCH }}
-          # the history of the default branch, for the check below
-          fetch-depth: 0
-          # no step pushes with git, so the token stays out of .git/config
-          persist-credentials: false
-
       # The pull request checks render the merge of the branch into the default branch.
       # A branch that holds the default branch renders the same as that merge.
       - name: Check the branch holds the default branch
         env:
+          GH_TOKEN: ${{ github.token }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
-          if ! git merge-base --is-ancestor "origin/$DEFAULT_BRANCH" HEAD; then
+          behind=$(gh api "repos/$GH_REPO/compare/$DEFAULT_BRANCH...$HEAD_SHA" --jq .behind_by)
+          if [ "$behind" != 0 ]; then
             echo "::error::Merge $DEFAULT_BRANCH into $BRANCH first, then set the label again."
             exit 1
           fi
+
+      - name: Checkout the branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.HEAD_SHA }}
+          persist-credentials: false
 
       # toolchain comes from mise.toml
       - name: Setup toolchain
@@ -108,25 +110,66 @@ jobs:
             } >> "$GITHUB_STEP_SUMMARY"
           fi
 
+      # The `commit` job has no checkout: it gets the changed screenshots, and the list of the
+      # deleted ones, from this artifact.
+      - name: Collect the changed screenshots
+        run: |
+          mkdir "$RUNNER_TEMP/screenshots"
+          git add --all src/__screenshots__
+          git diff --cached --no-renames --name-only --diff-filter=D > "$RUNNER_TEMP/screenshots/deleted.txt"
+          git diff --cached --no-renames --name-only --diff-filter=d -z | xargs -0 --no-run-if-empty cp --parents -t "$RUNNER_TEMP/screenshots"
+
+      - name: Upload the changed screenshots
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: screenshots
+          path: ${{ runner.temp }}/screenshots
+          retention-days: 1
+
+  commit:
+    needs: render
+    runs-on: ubuntu-26.04
+
+    permissions:
+      contents: write # create the commit
+      actions: write # dispatch on-code-change.yml
+
+    steps:
+      - name: Download the changed screenshots
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: screenshots
+
+      # The artifact comes from a job that ran the code of the branch. This job commits a file
+      # only under src/__screenshots__, so that code cannot change a workflow or the library.
+      - name: Check the artifact holds only screenshots
+        run: |
+          find . -type f ! -path ./deleted.txt -printf '%P\n' > "$RUNNER_TEMP/changed"
+          if [ -n "$(find . ! -type f ! -type d)" ] ||
+            grep -qvE '^src/__screenshots__/[A-Za-z0-9._/-]+\.png$' "$RUNNER_TEMP/changed" deleted.txt ||
+            grep -qF -e .. "$RUNNER_TEMP/changed" deleted.txt; then
+            echo "::error::The artifact holds a file that is not a PNG file under src/__screenshots__."
+            exit 1
+          fi
+
       # GitHub signs a commit that its API creates, not a commit that `git push` sends.
       - name: Commit the changed screenshots
         env:
           GH_TOKEN: ${{ github.token }}
           CO_AUTHOR: ${{ github.actor }} <${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com>
         run: |
-          git add --all src/__screenshots__
-          if git diff --cached --quiet; then
+          if [ ! -s "$RUNNER_TEMP/changed" ] && [ ! -s deleted.txt ]; then
             echo "### No screenshot changed" >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
 
           # one JSON object per file, then one request: the API takes the content of a file in base64
           {
-            git diff --cached --no-renames --name-only --diff-filter=D | jq -R '{deletions: {path: .}}'
-            git diff --cached --no-renames --name-only --diff-filter=d | while IFS= read -r path; do
+            jq -R '{deletions: {path: .}}' deleted.txt
+            while IFS= read -r path; do
               base64 -w0 "$path" | jq -R --arg path "$path" '{additions: {path: $path, contents: .}}'
-            done
-          } | jq -s --arg repo "$GH_REPO" --arg branch "$BRANCH" --arg head "$(git rev-parse HEAD)" --arg coAuthor "$CO_AUTHOR" '{
+            done < "$RUNNER_TEMP/changed"
+          } | jq -s --arg repo "$GH_REPO" --arg branch "$BRANCH" --arg head "$HEAD_SHA" --arg coAuthor "$CO_AUTHOR" '{
             query: "mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { url } } }",
             variables: {input: {
               branch: {repositoryNameWithOwner: $repo, branchName: $branch},
@@ -140,15 +183,27 @@ jobs:
           {
             echo "### Screenshots updated on \`$BRANCH\`: $commit_url"
             echo '```'
-            git diff --cached --no-renames --name-status
+            sed 's/^/deleted: /' deleted.txt
+            sed 's/^/written: /' "$RUNNER_TEMP/changed"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
           # A commit made with GITHUB_TOKEN starts no workflow, except through workflow_dispatch.
           gh workflow run on-code-change.yml --ref "$BRANCH"
 
+  remove-label:
+    needs: commit
+    # also when the update failed, and with the conditions of the `render` job on a pull request
+    if: >-
+      always() && github.event.label.name == 'update-screenshots' &&
+      !github.event.pull_request.head.repo.fork
+    runs-on: ubuntu-26.04
+
+    permissions:
+      pull-requests: write # remove the label
+
+    steps:
       - name: Remove the label
-        if: always() && github.event_name == 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
           PULL_REQUEST: ${{ github.event.pull_request.number }}
