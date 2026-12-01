@@ -23,6 +23,13 @@ describe('Button keyboard', () => {
         expect(screen.getByRole('button', { name: 'Action' })).toHaveFocus();
     });
 
+    it('shows the focus ring after Tab', async () => {
+        renderButton();
+        screen.getByRole('button', { name: 'before' }).focus();
+        await userEvent.tab();
+        expect(screen.getByRole('button', { name: 'Action' }).matches(':focus-visible')).toBe(true);
+    });
+
     it('activates the focused button with Enter', async () => {
         const { onClick } = renderButton();
         screen.getByRole('button', { name: 'Action' }).focus();
