@@ -22,19 +22,11 @@ type ComposedStory = (() => JSX.Element) & { play?: (context: { canvasElement: H
 // Import all stories
 const stories = import.meta.glob<never>('./**/*.stories.{js,jsx,ts,tsx}', { eager: true });
 
-// These stories do not create a stable screenshot, skip for now
-const ignore = new Set([
-    './components/Menu/Menu.stories.tsx-Default',
-    './icons/Icons.stories.tsx-_Default',
-    // This story times out: https://github.com/Jahia/moonstone/issues/1710
-    './components/Menu/MenuItem.stories.tsx-Playground',
-    // The reversed rule of BaseInput applies only with the global styles, so the two suites render
-    // the search input differently and cannot share one reference.
-    './components/Menu/Menu.stories.tsx-Reversed',
-    // Unstable: the end of the italic placeholder moves by one pixel in some runs, in either suite.
-    './components/Fieldset/Fieldset.stories.tsx-SingleField',
-    // Unstable: differs from its reference by one pixel in some runs, with the global styles.
-    './components/Menu/Menu.stories.tsx-SmallImageMenuItems',
+// The quarantine: a story is here only while it is unstable, which means that on one commit it
+// fails in some runs and passes in others. Each entry links the issue that makes the story stable
+// again, and the story keeps its reference screenshot. A story that fails in every run is fixed.
+const ignore = new Map<string, `https://github.com/Jahia/moonstone/issues/${number}`>([
+    ['./components/Menu/MenuItem.stories.tsx-Playground', 'https://github.com/Jahia/moonstone/issues/1710'],
 ]);
 
 /**
