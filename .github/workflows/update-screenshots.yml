@@ -71,20 +71,42 @@ jobs:
       - name: Build library
         run: yarn build:lib
 
-      # `--update` keeps the reference of a story that no longer exists. Without any reference, the
-      # run writes one per story: a reference that does not come back has no story.
-      - name: Find the references that have no story
-        run: |
-          rm -r src/__screenshots__
-          yarn test:visual --update
-          git ls-files --deleted src/__screenshots__ > "$RUNNER_TEMP/orphans"
-          git restore src/__screenshots__
-
-      # With its reference, a story gets a new one only when its render changed.
+      # With its reference, a story gets a new one only when its render changed. A story that still
+      # fails then renders differently in the two suites, which share one reference, or is unstable.
       - name: Update Visual Regression Screenshots
         run: |
-          yarn test:visual --update
-          xargs --no-run-if-empty rm < "$RUNNER_TEMP/orphans"
+          yarn test:visual --update --reporter json --outputFile.json="$RUNNER_TEMP/update-run.json"
+          # A failed story is expected here, but a run that writes no result is not.
+          yarn test:visual --reporter json --outputFile.json="$RUNNER_TEMP/check-run.json" || test -s "$RUNNER_TEMP/check-run.json"
+
+      # `--update` keeps the reference of a removed story. Every story is in the result, the skipped
+      # ones of the `ignore` set too, so they keep their reference. Vitest names a reference after
+      # its story, without the dots: compare letters and digits only.
+      - name: Remove the references with no story, and keep out the references that still fail
+        run: |
+          key() { sed -E 's#^src/__screenshots__/visual\.spec\.tsx/##; s#-chromium-linux\.png$##' | tr -cd '[:alnum:]\n' | tr '[:upper:]' '[:lower:]'; }
+          jq -r '.testResults[].assertionResults[].fullName' "$RUNNER_TEMP/update-run.json" | key | sort -u > "$RUNNER_TEMP/stories"
+          jq -r '.testResults[].assertionResults[] | select(.status == "failed") | .fullName' "$RUNNER_TEMP/check-run.json" | key | sort -u > "$RUNNER_TEMP/failed"
+
+          git ls-files --cached --others --exclude-standard src/__screenshots__ | while IFS= read -r path; do
+            k=$(key <<< "$path")
+            if ! grep -qxF "$k" "$RUNNER_TEMP/stories"; then
+              rm "$path"
+            elif grep -qxF "$k" "$RUNNER_TEMP/failed"; then
+              git checkout HEAD -- "$path" 2>/dev/null || rm "$path"
+            fi
+          done
+
+          failed=$(jq -r '.testResults[] | (.name | split("/") | last) as $suite | .assertionResults[] | select(.status == "failed") | "- \(.fullName) (\($suite))"' "$RUNNER_TEMP/check-run.json" | sort)
+          if [ -n "$failed" ]; then
+            {
+              echo "### Not committed: these stories still fail with their new reference"
+              echo "- The story fails in some runs and passes in others on the same commit: open a Bug issue, and add the story to the \`ignore\` set of \`src/visualStoriesSuite.tsx\` with its link."
+              echo "- The story fails in the same suite only, in each run: the two suites share one reference, so fix the styles."
+              echo
+              echo "$failed"
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       # GitHub signs a commit that its API creates, not a commit that `git push` sends.
       - name: Commit the changed screenshots

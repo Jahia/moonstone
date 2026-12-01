@@ -40,6 +40,8 @@ Even if you don't have write access to the repositories, you can still do a Pull
 
 On repository page, click on "Fork" button on the top-right. Jahia Employees can directly fork private repositories, they can't make them public accidentally.
 
+On a pull request from a fork, the `update-screenshots` label does nothing, because the workflow cannot write to a fork. To update the reference screenshots from your fork: enable its Actions, sync its `main` with `Jahia/moonstone`, merge `main` into your branch, then run the Update Visual Regression Screenshots workflow on your branch from the Actions tab.
+
 ### Release process
 
 Each Release should start by creating a branch named according to the release version. All version (MAJOR, MINOR) should appear int he branch name except the PATCH version.
