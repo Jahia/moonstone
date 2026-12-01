@@ -29,8 +29,9 @@ $min-width: 40px;
         min-height: $big-size;
     }
 
-    // `moonstone-reversed` is a class of the color tokens, which no CSS module hashes
-    :global(.moonstone-reversed) & {
+    // An attribute selector names a class of another component: no CSS module hashes it,
+    // and the legacy bundle, which Sass builds alone, keeps it valid.
+    [class~='moonstone-reversed'] & {
         background-color: transparent;
     }
 
@@ -126,7 +127,7 @@ $min-width: 40px;
 //--
 // Reversed style
 //--
-:global(.moonstone-reversed):not(:has(:global(.moonstone-menu))) {
+[class~='moonstone-reversed']:not(:has([class~='moonstone-menu'])) {
     .moonstone-baseInput_icon,
     .moonstone-baseInput {
         color: var(--moon-color-white);

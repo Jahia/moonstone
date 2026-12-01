@@ -22,9 +22,7 @@ type ComposedStory = (() => JSX.Element) & { play?: (context: { canvasElement: H
 // Import all stories
 const stories = import.meta.glob<never>('./**/*.stories.{js,jsx,ts,tsx}', { eager: true });
 
-// The quarantine: a story is here only while it is unstable, which means that on one commit it
-// fails in some runs and passes in others. Each entry links the issue that makes the story stable
-// again, and the story keeps its reference screenshot. A story that fails in every run is fixed.
+// The quarantine of the unstable stories, each with its issue: step 4 of https://github.com/Jahia/moonstone/issues/1712
 const ignore = new Map<string, `https://github.com/Jahia/moonstone/issues/${number}`>([
     ['./components/Menu/MenuItem.stories.tsx-Playground', 'https://github.com/Jahia/moonstone/issues/1710'],
 ]);
