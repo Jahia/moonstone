@@ -15,8 +15,7 @@ serves none is removed.
 
 ## The stories of a component
 
-- **The first story of the file** is the preview of the Docs page: see *Wiring into Storybook* in
-  `structure.md`.
+- **The first story of the file**: see *Wiring into Storybook* in `structure.md`.
 - **One story for each feature or usage** of the component. A story shows one thing, and its name
   says which.
 - **One story for each `variant`, `color` and `size` prop**, which shows all its values side by
@@ -34,8 +33,7 @@ serves none is removed.
 
 ## The code of a story
 
-The manifest gives the code of a story to an agent as the way to use the component, so this code
-is a correct example:
+The code of a story is a correct example of the use of the component:
 
 - Type the meta and every story (`Meta<typeof Component>`, `StoryObj`), so the type check refuses
   an arg that the component refuses.
@@ -78,12 +76,12 @@ export const Sizes: Story = {
 
 ## The visual tests
 
-- **Every story has one screenshot**, unless its tags hold `!visual`.
-- **A story is static and deterministic**: no network request, no random image or value, no
-  current date, no animation. The same code gives the same screenshot on every run.
-- **The `!visual` tag takes a story out of the visual tests** in two cases only: its screenshot
-  repeats the screenshot of another story, or its content is dynamic and serves the Docs page
-  only. Never add `!visual` to a story because its test fails.
+- **Every story has one screenshot, and is static and deterministic**: no network request, no
+  random image or value, no current date, no animation. The same code gives the same screenshot
+  on every run.
+- **Only the `!visual` tag takes a story out of the visual tests**, in two cases only: its
+  screenshot repeats the screenshot of another story, or its content is dynamic and serves the
+  documentation only. Never add `!visual` to a story because its test fails.
 
 ```tsx
 export const Uncontrolled: Story = {
@@ -91,10 +89,12 @@ export const Uncontrolled: Story = {
 };
 ```
 
-- **A story whose test fails is fixed.** When it fails in one of the two suites only, the styles
-  have a defect: fix the styles. Only an unstable story, which fails in some runs and passes in
-  others on the same commit, goes to the `ignore` list of `src/visualStoriesSuite.tsx`, with the
-  link of its Bug issue.
+- **A story whose test fails stays in the visual tests.** When the change is intended, update
+  its reference with the `update-screenshots` label. Otherwise, fix the code. When it fails in
+  one of the two suites only (`src/visual.spec.tsx`, `src/visual-legacy.spec.tsx`), fix the
+  styles. Only an unstable story, which fails in some runs and passes in others on the same
+  commit, goes to the `ignore` set of `src/visualStoriesSuite.tsx`, with the link of its Bug
+  issue.
 
 ## Storybook 11 and CSF 4
 
