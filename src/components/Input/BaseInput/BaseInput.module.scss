@@ -29,7 +29,8 @@ $min-width: 40px;
         min-height: $big-size;
     }
 
-    .moonstone-reversed & {
+    // `moonstone-reversed` is a class of the color tokens, which no CSS module hashes
+    :global(.moonstone-reversed) & {
         background-color: transparent;
     }
 
@@ -125,7 +126,7 @@ $min-width: 40px;
 //--
 // Reversed style
 //--
-.moonstone-reversed:not(:has(.moonstone-menu)) {
+:global(.moonstone-reversed):not(:has(:global(.moonstone-menu))) {
     .moonstone-baseInput_icon,
     .moonstone-baseInput {
         color: var(--moon-color-white);
