@@ -41,16 +41,16 @@ jobs:
       contents: read
 
     steps:
-      # The pull request checks render the merge of the branch into the default branch.
-      # A branch that holds the default branch renders the same as that merge.
-      - name: Check the branch holds the default branch
+      # The pull request checks render the merge of the branch into its base branch.
+      # A branch that holds its base branch renders the same as that merge.
+      - name: Check the branch holds its base branch
         env:
           GH_TOKEN: ${{ github.token }}
-          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          BASE_BRANCH: ${{ github.event.pull_request.base.ref || github.event.repository.default_branch }}
         run: |
-          behind=$(gh api "repos/$GH_REPO/compare/$DEFAULT_BRANCH...$HEAD_SHA" --jq .behind_by)
+          behind=$(gh api "repos/$GH_REPO/compare/$BASE_BRANCH...$HEAD_SHA" --jq .behind_by)
           if [ "$behind" != 0 ]; then
-            echo "::error::Merge $DEFAULT_BRANCH into $BRANCH first, then start the update again."
+            echo "::error::Merge $BASE_BRANCH into $BRANCH first, then start the update again."
             exit 1
           fi
 
@@ -89,8 +89,17 @@ jobs:
         run: |
           key() { sed -E 's#^src/__screenshots__/visual\.spec\.tsx/##; s#-chromium-linux\.png$##' | tr -cd '[:alnum:]\n'; }
           jq -r '.testResults[].assertionResults[].fullName' "$RUNNER_TEMP/update-run.json" | key | sort -u > "$RUNNER_TEMP/stories"
-          # a run that found no story would remove every reference below
+          # The removal below trusts this list. A run that found no story, a test file that broke,
+          # or a screenshot of this run that matches no story mean that the list is not whole.
           test -s "$RUNNER_TEMP/stories"
+          if ! jq -e 'all(.testResults[]; .message == "")' "$RUNNER_TEMP/update-run.json" > /dev/null; then
+            echo "::error::A test file of the update run reports an error, so no reference is removed."
+            exit 1
+          fi
+          if git ls-files --modified --others --exclude-standard src/__screenshots__ | key | grep -vxFf "$RUNNER_TEMP/stories"; then
+            echo "::error::A screenshot of this run matches no story, so no reference is removed."
+            exit 1
+          fi
           jq -r '.testResults[].assertionResults[] | select(.status == "failed") | .fullName' "$RUNNER_TEMP/check-run.json" | key | sort -u > "$RUNNER_TEMP/failed"
 
           git ls-files --cached --others --exclude-standard src/__screenshots__ | while IFS= read -r path; do
@@ -105,9 +114,10 @@ jobs:
           failed=$(jq -r '.testResults[] | (.name | split("/") | last) as $suite | .assertionResults[] | select(.status == "failed") | "- \(.fullName) (\($suite))"' "$RUNNER_TEMP/check-run.json" | sort)
           if [ -n "$failed" ]; then
             {
-              echo "### Not committed: these stories still fail with their new reference"
+              echo "### Not committed: these stories still fail"
               echo "- The story fails in some runs and passes in others on the same commit: open a Bug issue, and add the story to the \`ignore\` set of \`src/visualStoriesSuite.tsx\` with its link."
               echo "- The story fails in the same suite only, in each run: the two suites share one reference, so fix the styles."
+              echo "- The story fails in both suites, in each run: the story is broken, so fix it."
               echo
               echo "$failed"
             } >> "$GITHUB_STEP_SUMMARY"
@@ -195,11 +205,8 @@ jobs:
           gh workflow run on-code-change.yml --ref "$BRANCH"
 
   remove-label:
-    needs: commit
-    # also when the update failed, and with the conditions of the `render` job on a pull request
-    if: >-
-      always() && github.event.label.name == 'update-screenshots' &&
-      !github.event.pull_request.head.repo.fork
+    needs: [render, commit]
+    if: always() && github.event_name == 'pull_request' && needs.render.result != 'skipped'
     runs-on: ubuntu-26.04
 
     permissions:
