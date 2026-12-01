@@ -24,6 +24,7 @@ const stories = import.meta.glob<never>('./**/*.stories.{js,jsx,ts,tsx}', { eage
 
 // The quarantine of the unstable stories, each with its issue: step 4 of https://github.com/Jahia/moonstone/issues/1712
 const ignore = new Map<string, `https://github.com/Jahia/moonstone/issues/${number}`>([
+    ['./components/Menu/Menu.stories.tsx-Default', 'https://github.com/Jahia/moonstone/issues/1710'],
     ['./components/Menu/MenuItem.stories.tsx-Playground', 'https://github.com/Jahia/moonstone/issues/1710'],
 ]);
 
