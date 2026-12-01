@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import { userEvent as storyUserEvent } from 'storybook/test';
 import { userEvent } from 'vitest/browser';
 
 import { Button } from './index';
@@ -23,10 +24,10 @@ describe('Button keyboard', () => {
         expect(screen.getByRole('button', { name: 'Action' })).toHaveFocus();
     });
 
-    it('shows the focus ring after Tab', async () => {
+    it('matches :focus-visible after the userEvent.tab() of a play function', async () => {
         renderButton();
         screen.getByRole('button', { name: 'before' }).focus();
-        await userEvent.tab();
+        await storyUserEvent.tab();
         expect(screen.getByRole('button', { name: 'Action' }).matches(':focus-visible')).toBe(true);
     });
 

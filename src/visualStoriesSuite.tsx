@@ -8,6 +8,7 @@ import * as projectAnnotations from '../.storybook/preview.jsx';
 import { forcePseudoStates } from './forcePseudoStates';
 
 import type { JSX } from 'react';
+import type { PseudoTypes } from 'storybook-addon-pseudo-states';
 
 declare module 'vitest/browser' {
     // oxlint-disable-next-line typescript/consistent-type-definitions -- declaration merging needs an interface
@@ -20,7 +21,7 @@ declare module 'vitest/browser' {
 // A composed story is a render function; Storybook attaches its `play` interaction (if any) to it.
 type ComposedStory = (() => JSX.Element) & {
     play?: (context: { canvasElement: HTMLElement }) => Promise<void>;
-    parameters: { pseudo?: Record<string, string | string[]> };
+    parameters: PseudoTypes['parameters'];
 };
 
 // Import all stories

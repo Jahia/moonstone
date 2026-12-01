@@ -10,7 +10,7 @@ describe('forcePseudoStates', () => {
     });
 
     it('names a state declared for the whole story, with no selector', async () => {
-        await expect(forcePseudoStates({ hover: true as unknown as string })).rejects.toThrow('parameters.pseudo: "hover" needs a CSS selector or a list of selectors, not true');
+        await expect(forcePseudoStates({ hover: true })).rejects.toThrow('parameters.pseudo: "hover" needs a CSS selector or a list of selectors, not true');
     });
 
     it('names a selector that matches no element', async () => {

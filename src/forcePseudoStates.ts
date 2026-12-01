@@ -2,6 +2,8 @@
 /// <reference types="@vitest/browser-playwright" />
 import { cdp } from 'vitest/browser';
 
+import type { PseudoTypes } from 'storybook-addon-pseudo-states';
+
 // The keys of `parameters.pseudo` (the declaration of storybook-addon-pseudo-states) and the CSS
 // pseudo-class that each key forces.
 const pseudoClasses: Record<string, string> = {
@@ -10,7 +12,7 @@ const pseudoClasses: Record<string, string> = {
     focusVisible: 'focus-visible',
 };
 
-export type DomNode = {
+type DomNode = {
     nodeId: number;
     documentURL?: string;
     children?: DomNode[];
@@ -50,7 +52,7 @@ export const findTestDocument = (root: DomNode): DomNode => {
  * with the "force element state" feature of the Chrome DevTools. A forced state applies to the
  * matched element only, not to its ancestors. Returns the function that removes the forced states.
  */
-export const forcePseudoStates = async (pseudo: Record<string, string | string[]>) => {
+export const forcePseudoStates = async (pseudo: NonNullable<PseudoTypes['parameters']['pseudo']>) => {
     const session = cdp();
     // DevTools names an element by its node id, and its CSS domain needs the DOM domain enabled first.
     await session.send('DOM.enable');
