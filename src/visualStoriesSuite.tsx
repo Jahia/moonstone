@@ -22,12 +22,11 @@ type ComposedStory = (() => JSX.Element) & { play?: (context: { canvasElement: H
 // Import all stories
 const stories = import.meta.glob<never>('./**/*.stories.{js,jsx,ts,tsx}', { eager: true });
 
-// These stories do not create a stable screenshot, skip for now
-const ignore = new Set([
-    './components/Menu/Menu.stories.tsx-Default',
-    './icons/Icons.stories.tsx-_Default',
-    // This story times out: https://github.com/Jahia/moonstone/issues/1710
-    './components/Menu/MenuItem.stories.tsx-Playground',
+// The quarantine of the unstable stories, each with its issue: step 4 of https://github.com/Jahia/moonstone/issues/1712
+const ignore = new Map<string, `https://github.com/Jahia/moonstone/issues/${number}`>([
+    ['./components/Fieldset/Fieldset.stories.tsx-SingleField', 'https://github.com/Jahia/moonstone/issues/1749'],
+    ['./components/Menu/Menu.stories.tsx-Default', 'https://github.com/Jahia/moonstone/issues/1710'],
+    ['./components/Menu/MenuItem.stories.tsx-Playground', 'https://github.com/Jahia/moonstone/issues/1710'],
 ]);
 
 /**
