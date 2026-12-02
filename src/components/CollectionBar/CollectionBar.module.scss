@@ -1,0 +1,32 @@
+// One row, which wraps when room lacks: the blocks at the end then go to a line of their own, at its end
+.collectionBar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--moon-spacing-small);
+    align-items: center;
+    padding: var(--moon-spacing-small);
+}
+
+.collectionBar_start,
+.collectionBar_end {
+    display: flex;
+    gap: var(--moon-spacing-small);
+    align-items: center;
+    min-width: 0;
+}
+
+.collectionBar_start {
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+}
+
+.collectionBar_end {
+    margin-left: auto;
+}
+
+// A SearchInput takes the full width of its row. In a zone of the bar it takes the width of the `searchInputWidth`
+// prop, or else the width of its content, so that the other blocks stay on its line
+.collectionBar_start > [role="search"],
+.collectionBar_end > [role="search"] {
+    width: var(--moon-collectionBar-searchInputWidth, auto);
+}

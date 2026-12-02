@@ -1,0 +1,97 @@
+@use '../../utils/index' as utils;
+
+$chip-maxWidth: 400px;
+
+// The chips wrap when room lacks
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--moon-spacing-small);
+    align-items: center;
+    min-width: 0;
+}
+
+// A chip is never wider than its line: a long value then ends with an ellipsis
+.filters_chip {
+    display: inline-flex;
+    min-width: 0;
+    max-width: min(#{$chip-maxWidth}, 100%);
+}
+
+// The chip restyles an outlined Button, as ButtonToggle does: same specificity, later in the bundle
+.filters_chipButton[data-variant] {
+    min-width: 0;
+
+    > svg {
+        flex: none;
+    }
+}
+
+.filters_chipTooltip {
+    display: flex;
+    min-width: 0;
+}
+
+.filters_clearTooltip {
+    display: flex;
+    flex: none;
+}
+
+.empty .filters_chipButton[data-variant] {
+    color: var(--moon-color-gray_dark);
+
+    border: 1px dashed var(--moon-color-gray40);
+    background-color: var(--moon-background-selector);
+}
+
+.filled .filters_chipButton[data-variant],
+.filled .filters_clearButton[data-variant] {
+    color: var(--moon-color-accent_dark);
+
+    border-color: var(--moon-color-accent_light_plain20);
+    background-color: var(--moon-color-accent_light_plain20);
+}
+
+.withClear .filters_chipButton[data-variant] {
+    border-radius: var(--moon-radius) 0 0 var(--moon-radius);
+}
+
+.filled .filters_clearButton[data-variant] {
+    border-left-color: var(--moon-color-accent_light_plain40);
+    border-radius: 0 var(--moon-radius) var(--moon-radius) 0;
+}
+
+// The states come after the looks, which they outrank
+.empty .filters_chipButton[data-variant]:hover:not(:disabled) {
+    color: var(--moon-color-gray_dark);
+
+    border: var(--moon-border-selector_hover);
+}
+
+// An open chip takes the border of an open Dropdown
+.empty .filters_chipButton[data-variant][aria-expanded="true"] {
+    border: var(--moon-border-selector_active);
+}
+
+.filled .filters_chipButton[data-variant]:hover:not(:disabled),
+.filled .filters_chipButton[data-variant][aria-expanded="true"],
+.filled .filters_clearButton[data-variant]:hover:not(:disabled) {
+    color: var(--moon-color-accent_dark_contrast);
+
+    border-color: var(--moon-color-accent_light_plain40);
+    background-color: var(--moon-color-accent_light_plain40);
+}
+
+.filled .filters_chipButton[data-variant]:active:not(:disabled),
+.filled .filters_clearButton[data-variant]:active:not(:disabled) {
+    color: var(--moon-color-accent_dark_contrast);
+
+    border-color: var(--moon-color-accent_light_plain60);
+    background-color: var(--moon-color-accent_light_plain60);
+}
+
+// The two buttons of a chip with a clear button touch: the focus ring stays inside the focused one, so it covers no part of the other
+.withClear .filters_chipButton[data-variant]:focus-visible:not(:disabled),
+.withClear .filters_clearButton[data-variant]:focus-visible:not(:disabled) {
+    @include utils.focus-ring(true);
+}

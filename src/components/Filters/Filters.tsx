@@ -1,0 +1,149 @@
+import clsx from 'clsx';
+import React, { useLayoutEffect, useRef, useState } from 'react';
+
+import { FilterChip } from './FilterChip';
+import { Button } from '~/components/Button';
+import { Menu, MenuItem } from '~/components/Menu';
+import { Filter } from '~/icons';
+
+import type { FiltersItem, FiltersProps } from './Filters.types';
+import type { PopoverCloseReason } from '~/components/Popover/Popover';
+
+import styles from './Filters.module.scss';
+
+// Stands for the Add filter menu where a filter key is expected: no key equals a symbol
+const ADD_FILTER = Symbol('addFilter');
+
+const menuAnchorPosition = {
+    top: 4,
+    left: 0,
+};
+
+// The max height of the menu of a default Dropdown
+const MENU_MAX_HEIGHT = '270px';
+
+const hasValue = (filter: FiltersItem) => Boolean(filter.valueLabel);
+
+export const Filters: React.FC<FiltersProps> = ({
+    filters,
+    onClearAll,
+    isDisabled = false,
+    i18n,
+    className,
+    ...props
+}) => {
+    // The one open popup: the key of a filter, or the Add filter menu
+    const [open, setOpen] = useState<string | typeof ADD_FILTER | null>(null);
+    const rootRef = useRef<HTMLDivElement>(null);
+    const chipButtons = useRef(new Map<string, HTMLButtonElement>());
+    const addFilterRef = useRef<HTMLButtonElement>(null);
+    const addFilterLabel = i18n?.addFilter || 'Add filter';
+
+    // An added chip shows while its popup is open or while it has a value
+    const shownFilters = filters.filter(filter => !filter.isAddable || hasValue(filter) || filter.key === open);
+    const filtersToAdd = filters.filter(filter => filter.isAddable && !shownFilters.includes(filter));
+
+    // A close or a clear can remove the control that has the focus: a popup, a clear button, a chip, Clear all.
+    // The next render then gives the focus to the chip of this key, or else to Add filter, or else to the first control
+    const focusAfter = useRef<string | typeof ADD_FILTER | null>(null);
+    useLayoutEffect(() => {
+        const key = focusAfter.current;
+        focusAfter.current = null;
+        if (key === null || document.activeElement !== document.body) {
+            return;
+        }
+
+        const chip = typeof key === 'string' ? chipButtons.current.get(key) : null;
+        const addFilter = addFilterRef.current?.disabled ? null : addFilterRef.current;
+        (chip ?? addFilter ?? rootRef.current?.querySelector<HTMLElement>('button:not(:disabled)'))?.focus();
+    });
+
+    // A click outside or a Tab out leaves the focus where the user put it; every other close gives it back to the chip.
+    // Only the popup that is still open closes: the click that opens another popup also closes this one
+    const close = (key: string | typeof ADD_FILTER, reason?: PopoverCloseReason) => {
+        if (reason !== 'outside') {
+            focusAfter.current = key;
+        }
+
+        setOpen(current => (current === key ? null : current));
+    };
+
+    return (
+        <div
+            className={clsx(styles.filters, className)}
+            ref={rootRef}
+            {...props}
+            data-moonstone="Filters"
+        >
+            {shownFilters.map(filter => (
+                <FilterChip
+                    isDisabled={isDisabled || Boolean(filter.isDisabled)}
+                    isOpen={open === filter.key}
+                    buttonRef={(button) => {
+                        if (button) {
+                            chipButtons.current.set(filter.key, button);
+                        } else {
+                            chipButtons.current.delete(filter.key);
+                        }
+                    }}
+                    filter={filter}
+                    key={filter.key}
+                    onClear={(event) => {
+                        focusAfter.current = filter.key;
+                        filter.onClear?.(event);
+                    }}
+                    onClose={reason => close(filter.key, reason)}
+                    onToggle={() => (open === filter.key ? close(filter.key) : setOpen(filter.key))}
+                />
+            ))}
+            {filters.some(filter => filter.isAddable) && (
+                <Button
+                    isDisabled={isDisabled || filtersToAdd.length === 0}
+                    aria-expanded={open === ADD_FILTER}
+                    aria-haspopup="menu"
+                    icon={<Filter/>}
+                    label={addFilterLabel}
+                    ref={addFilterRef}
+                    variant="outlined"
+                    onClick={() => setOpen(open === ADD_FILTER ? null : ADD_FILTER)}
+                />
+            )}
+            {open === ADD_FILTER && (
+                <Menu
+                    isDisplayed
+                    anchorEl={addFilterRef}
+                    anchorPosition={menuAnchorPosition}
+                    aria-label={addFilterLabel}
+                    maxHeight={MENU_MAX_HEIGHT}
+                    // Menu gives the focus back to the element that had it when it opened: a browser that does not focus a
+                    // clicked button leaves it on the page, so Escape also asks for the focus on Add filter
+                    onClose={event => close(ADD_FILTER, event.type === 'keydown' ? 'escape' : 'outside')}
+                >
+                    {filtersToAdd.map(filter => (
+                        <MenuItem
+                            isDisabled={filter.isDisabled}
+                            iconStart={filter.iconStart}
+                            key={filter.key}
+                            label={filter.label}
+                            onClick={() => setOpen(filter.key)}
+                        />
+                    ))}
+                </Menu>
+            )}
+            {onClearAll && filters.some(hasValue) && (
+                <Button
+                    isDisabled={isDisabled}
+                    label={i18n?.clearAll || 'Clear all'}
+                    variant="outlined"
+                    onClick={(event) => {
+                        // The button leaves with the values, so the focus goes to Add filter, or else to the first chip
+                        focusAfter.current = ADD_FILTER;
+                        onClearAll(event);
+                    }}
+                />
+            )}
+        </div>
+    );
+};
+
+Filters.displayName = 'Filters';
