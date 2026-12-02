@@ -15,6 +15,8 @@ Read `references/structure.md`, `references/style.md`, `references/ui-copy.md`, 
 `references/component-rules.md`. They hold
 every rule; this file only holds the workflow.
 
+The stories of a component obey the story rule, [`.agents/rules/stories.md`](../../rules/stories.md).
+
 Ground every claim in the code. Read `<Component>.types.ts` (props and JSDoc), `<Component>.tsx`,
 `<Component>.stories.*`, the existing `<Component>.md`, `index.ts` (plus sub-components), and
 `src/index.ts` for what is really exported. Ground in the actual behaviour, not only the JSDoc.
