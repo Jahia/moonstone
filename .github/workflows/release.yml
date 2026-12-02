@@ -8,6 +8,8 @@ on:
 
 jobs:
   publish-release:
+    # Publishes to npm, so only from main: a `workflow_dispatch` can name another ref.
+    if: github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-slim
     permissions:
       contents: write # chachalog creates the GitHub Release and its tag
