@@ -41,7 +41,8 @@ const ignore = new Set([
 export const runVisualStoriesSuite = () => {
     describe.for(Object.entries(stories))('%s', ([file, imports]) => {
         test.for(Object.entries<ComposedStory>(composeStories(imports, projectAnnotations)))('%s', async ([name, Story], { skip }) => {
-            skip(ignore.has(`${file}-${name}`) || !Story.tags.includes('test-visual'));
+            skip(ignore.has(`${file}-${name}`), 'unstable story, in the ignore set');
+            skip(!Story.tags.includes('test-visual'), 'the story has the !test-visual tag');
             // On Linux, Chromium hovers the element under a mouse that never moved, at the top-left
             // corner of the story. Move the mouse out before the render, so a `play` function can
             // still hover an element on purpose.

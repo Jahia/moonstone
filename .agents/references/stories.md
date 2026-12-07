@@ -10,7 +10,6 @@ A stories file uses the CSF 3 format, and never mixes it with another format.
 
 ```tsx
 import markdownNotes from './Button.md?raw';
-import { buttonSizes } from './Button.types';
 import { Button } from './index';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
@@ -31,7 +30,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default = {
-    args: { label: 'Button' },
+    args: { label: 'Save' },
 } satisfies Story;
 ```
 
@@ -79,7 +78,7 @@ A test tag is `test-` followed by the name of the test.
 
 | Tag | Where | When |
 |---|---|---|
-| `test-dark-theme` | meta | The component has an `isReversed` prop. The tests of the dark theme render only the stories of a meta with this tag. |
+| `test-dark-theme` | meta | The component, or the parent that its `Default` story renders it in, has an `isReversed` prop. The tests of the dark theme render only the stories of a meta with this tag. |
 | `!test-visual` | story | Only on `Controlled`: see *Two stories with the same screenshot*. The story leaves the visual tests. `.storybook/preview.jsx` gives the `test-visual` tag to every story, so a story never writes `test-visual`. Never add `!test-visual` to a story because its test fails. |
 
 ## The stories of a component
@@ -199,10 +198,6 @@ export const Sizes = {
 } satisfies Story;
 ```
 
-- An `overlay` component shows one overlay in each story. Each item of its `Overview`, `Reversed`
-  and `Sizes` stories becomes a story of its own instead, named after the props and the values,
-  such as `SizeSmall`.
-
 ## The states
 
 An item for each state, in this order:
@@ -227,7 +222,9 @@ A story opens an overlay or a popup in its `play` function, never with a prop. T
 not run the `play` functions, so it shows the story closed, and the reader opens it. Storybook and
 the tests run them, so the screenshot shows the overlay or the popup open.
 
-- `overlay`: every story opens the overlay.
+- `overlay`: every story opens the overlay, and one overlay at most is open in a story. Each item
+  of its `Overview`, `Reversed` and `Sizes` stories becomes a story of its own instead, named after
+  the props and the values, such as `SizeSmall`.
 - `combobox`:
   - `Default`, the `Overview`, `Sizes` and `Reversed` stories, and `Controlled` show the control
     closed. `Open` opens the popup.
@@ -272,6 +269,8 @@ The code of a story is an example of implementation: the manifest gives it to th
 - A prop that takes an array of data objects, such as `data`, `treeData` or `options`, gets a data
   set of `src/data/`, never data written in the story.
 - An icon prop gets an element, such as `icon: <Love/>`, never the name of an icon.
+- A story never adds `iconArgType` to its `argTypes`: `.storybook/preview.jsx` gives each icon
+  prop its control.
 - A story passes a callback prop only when the Example of `<Component>.md` or its usage passes it.
   A callback that the story passes and does not use gets `fn()` from `storybook/test` in the
   `args`, never `action()`.
@@ -282,8 +281,7 @@ The code of a story is an example of implementation: the manifest gives it to th
 - An `id` that a story adds to make each `id` unique is the `id` of `Default`, followed by `-` and
   the `data-state` of the item, or by `-` and its position from 1: `content-hover`, `content-1`.
 - A story never passes a prop with its default value, such as `isDisabled: false`.
-- A story holds no state, except `Controlled` and an example story that the human names for a
-  usage that needs a state.
+- A story holds no state, except `Controlled`.
 - The story gives the same screenshot on every run: no network request, no random value, no
   current date or time, no animation. A fixed date is allowed.
 - The story holds no code for a test: no `data-testid`, no delay, no mock of a Moonstone
@@ -300,6 +298,7 @@ Two reference screenshots never have the same bytes:
 ```tsx
 export const Controlled = {
     tags: ['!test-visual'],
+    args: { 'aria-label': 'Select row' },
     render: (args) => {
         const [checked, setChecked] = useState(false);
         return <Checkbox {...args} checked={checked} onChange={(event, value, isChecked) => setChecked(isChecked)}/>;

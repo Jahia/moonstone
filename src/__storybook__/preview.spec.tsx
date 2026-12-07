@@ -1,3 +1,7 @@
+import { composeStories } from '@storybook/react';
+
+// @ts-expect-error preview is js not ts
+import * as projectAnnotations from '../../.storybook/preview.jsx';
 // @ts-expect-error preview is js not ts
 import { decorators, parameters } from '../../.storybook/preview.jsx';
 import { iconElements } from './iconArgType';
@@ -32,5 +36,18 @@ describe('renderIconArgs', () => {
         const Story = vi.fn();
         renderIconArgs(Story, { args: { icon: undefined, label: 'Add' }, argTypes: { icon: { isIcon: true }, label: {} } });
         expect(Story).toHaveBeenCalledWith();
+    });
+});
+
+describe('tags', () => {
+    it('should keep every story in the visual tests, except a story with !test-visual', () => {
+        const stories = composeStories({
+            default: { title: 'Tags', component: () => null },
+            Kept: {},
+            Left: { tags: ['!test-visual'] },
+        }, projectAnnotations);
+
+        expect(stories.Kept.tags).toContain('test-visual');
+        expect(stories.Left.tags).not.toContain('test-visual');
     });
 });

@@ -14,8 +14,10 @@ Read `.agents/references/stories.md` whole. It holds every rule; this file only 
 workflow.
 
 Read `<Component>.types.ts`, `<Component>.tsx`, `<Component>.stories.tsx`, `<Component>.md`, and
-the reference screenshots of the component in
-`src/__screenshots__/visual.spec.tsx/components/<Component>/`.
+the reference screenshots of the component. They are in the folder of
+`src/__screenshots__/visual.spec.tsx/` that mirrors the folder of the stories file under `src/`,
+such as `components/SecondaryNav/SecondaryNavHeader/` for
+`src/components/SecondaryNav/SecondaryNavHeader/`.
 
 ## Write (default)
 
@@ -32,11 +34,12 @@ the reference screenshots of the component in
    value to.
 4. Remove each story that shows only what a required story shows. Correct the code of each
    example story so that it obeys the rules, and keep its usage. Write a new example story only
-   for a usage that the human names.
-5. When an `Overview` or `Sizes` story needs an `as const` constant that `<Component>.types.ts` lacks, add the
-   constant and derive the type of the prop from it. When `Default` needs a data set that
-   `src/data/` lacks, add `<component>Data` with the data of the Example, and export it from
-   `src/data/index.ts`. Change nothing else outside the stories file.
+   for a usage that the human names. Keep a state in an example story only when the human names
+   a usage that needs one, and report it.
+5. Add the `as const` constants that *The Overview and Reversed stories* and *The Sizes story*
+   require. When `Default` needs a data set that `src/data/` lacks, add `<component>Data` with the
+   data of the Example, and export it from `src/data/index.ts`. Change nothing else outside the
+   stories file.
 6. Change only what a rule names. Keep every other field of the meta and of the stories, and the
    value of each prop that no rule names, such as an existing `aria-label`.
 7. Verify: run `yarn lint` and `yarn exec tsc --noEmit -p tsconfig.json`, and report their real
@@ -52,5 +55,6 @@ For fresh eyes, run the review in a new session, not the one that wrote the stor
 ## Report
 
 For each component: the stories added, changed and removed, the tags of the meta, the `as const`
-constants added, the questions on the behaviour tags, the stories with `!test-visual`, and the
-result of each check.
+constants added, the questions on the behaviour tags, the stories with `!test-visual`, the
+reference screenshots that the change leaves missing or without a story, for a human to
+regenerate, and the result of each check.

@@ -33,7 +33,7 @@
 ## Skills
 
 Skills live in `.agents/skills/<name>/`: `SKILL.md` holds the workflow, `references/` holds the
-rules. `.claude/skills/<name>` is a symlink to that folder. Each rule is written once.
+rules of that skill. The rules that several skills share are in `.agents/references/`. `.claude/skills/<name>` is a symlink to that folder. Each rule is written once.
 
 Naming: `moon-<artifact>`, one skill per artifact, covering both writing and reviewing it.
 
@@ -50,4 +50,5 @@ skill names a file by its path from the root of the repository.
 
 A rule leaves no choice to its reader: it gives a closed list, or a criterion that the reader
 checks in the code. When a rule needs more and more exceptions, write it from the other side: list
-the cases that make the action happen. A rule states how things are done now, and names no ticket.
+the cases that make the action happen. A rule states how things are done now, and names no ticket and no role, such as a
+reviewer: the actions go in the skill.

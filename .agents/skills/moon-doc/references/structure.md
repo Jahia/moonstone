@@ -10,8 +10,8 @@ Each component lives in its own folder under `src/` (`src/components/<Component>
 - **The props' JSDoc in `<Component>.types.ts`** — rendered as the Props table (see *JSDoc*
   below).
 - **The doc wiring in `<Component>.stories.*`** — the `.md` import, `componentSubtitle`,
-  `docs.description.component` and `subcomponents` (see *Wiring into Storybook* below). The rest
-  of the stories file follows `.agents/references/stories.md`.
+  `docs.description.component` (see *Wiring into Storybook* below) and `subcomponents` (see
+  *Families* below). The rest of the stories file follows `.agents/references/stories.md`.
 
 There is **no per-component `.mdx`**. Every Docs page uses the one layout defined in
 `.storybook/preview.jsx` (`parameters.docs.page`), built from native Doc Blocks only. To change
@@ -227,6 +227,7 @@ parameters: {
   case. It must pass the obviousness test: if it would be true of any component of the same
   kind, it says nothing. No list of features, no prop names, no description of how it renders.
   Ground it in the code and in the Do section as a whole, never in one bullet.
-- The Docs page shows, in order: the title, the subtitle, the `Default` story with its Controls
-  in the Props table, then the `.md` prose.
+- The Docs page shows, in order: the title, the subtitle, the first story of the file with its
+  Controls in the Props table, then the `.md` prose. `.agents/references/stories.md` makes that
+  first story `Default`.
 - Never add a `<Component>.mdx`, and never use the `notes` parameter.
