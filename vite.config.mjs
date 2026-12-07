@@ -90,14 +90,27 @@ export default defineConfig({
                 test: {
                     name: 'visual',
                     include: ['src/visual*.spec.tsx'],
-                    // It's super fast to take a screenshot, but Vitest will wait until
-                    // the default timeout of 15s in case the screenshot does not match
+                    // A visual test renders one story and takes one screenshot in less than 1 second.
+                    // Keep the timeout of toMatchScreenshot in src/visualStoriesSuite.tsx below this value.
                     testTimeout: 3000,
                     browser: {
                         enabled: true,
                         headless: true,
                         provider: playwright(),
                         instances: [{ browser: 'chromium' }],
+                        commands: {
+                            // The orchestrator scales the tester iframe from the top-left corner of the
+                            // page, so the bottom-right corner of the page is outside the story
+                            moveMouseOutOfStory: async ({ page }) => {
+                                // A headed run (--browser.headless=false) sets no viewport
+                                const { width, height } = page.viewportSize()
+                                    ?? await page.evaluate(() => ({
+                                        width: window.innerWidth,
+                                        height: window.innerHeight,
+                                    }));
+                                await page.mouse.move(width - 1, height - 1);
+                            },
+                        },
                         expect: {
                             toMatchScreenshot: {
                                 // Resolve all screenshots to a single directory
