@@ -28,7 +28,7 @@ serves none is removed.
 - **One `States` story for an interactive component**, which shows its default, hover, active,
   focus and disabled states side by side. The state at rest is named `default`: in its label,
   and in its `id` or `value`.
-  <!-- PENDING Jahia/moonstone#1719: how a story declares a hover, active or focus state. -->
+  <!-- PENDING Jahia/moonstone#1732: how a story declares a hover, active or focus state. -->
 - **An overlay is shown open.** A menu, a modal, a tooltip or a calendar is shown open, not only
   its trigger. Open it with a prop when the component has one. Otherwise, open it with a `play`
   function. The story keeps the interaction of the component: it still opens and closes as the
