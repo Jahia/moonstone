@@ -231,16 +231,9 @@ export default {
   case. It must pass the obviousness test: if it would be true of any component of the same
   kind, it says nothing. No list of features, no prop names, no description of how it renders.
   Ground it in the code and in the Do section as a whole, never in one bullet.
-- The global page renders, in order: title, subtitle, the **first exported story** (preview),
-  the Props table (Controls of that story), then the `.md` prose. So the first story in the file
-  is the one shown: make it representative and driven by args.
+- The global page renders, in order: title, subtitle, the first story of the file (preview),
+  the Props table (Controls of that story), then the `.md` prose. The story rule,
+  `.agents/rules/stories.md`, states what the first story shows.
 - An internal component also gets `tags: ['internal', '!manifest'],` in the meta (see *Internal
   components*).
 - Never add a `<Component>.mdx`, and never use the `notes` parameter.
-
-### Element props (icon, children…) — clean Controls
-
-`.storybook/preview.jsx` gives every prop its control from its type, for every story: an icon
-prop (`icon`, `iconStart`, `iconEnd`…) gets the icon select, a `ReactNode` prop a text field, and
-`ref`, element, and `on*` props no control. Stories pass icons as elements (`icon: <Love/>`), as
-the types require; never add `iconArgType` to a story's `argTypes`.

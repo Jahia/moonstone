@@ -11,17 +11,18 @@ A story has three uses:
 A story that serves one of these uses stays, also when only the maintainers use it. A story that
 serves none is removed.
 
-`structure.md` below is `.agents/skills/moon-doc/references/structure.md`.
-
 ## The stories of a component
 
-- **The first story of the file**: see *Wiring into Storybook* in `structure.md`.
+- **The first story of the file is the preview of the Docs page**, above the Props table, whose
+  Controls are the args of that story. Make it representative of the component, and driven by its
+  args.
 - **One story for each feature or usage** of the component. A story shows one thing, and its name
   says which.
 - **One story for each `variant`, `color` and `size` prop**, which shows all its values side by
   side: see *The props stories*.
 - **One `States` story for an interactive component**, which shows its default, hover, active,
-  focus and disabled states side by side.
+  focus and disabled states side by side. The state at rest is named `default`, in the label of
+  its item and in its `id` or `value`.
   <!-- PENDING Jahia/moonstone#1719: how a story declares a hover, active or focus state. -->
 - **An overlay is shown open.** A menu, a modal, a tooltip or a calendar is shown open, not only
   its trigger. Open it with a prop when the component has one. Otherwise, open it with a `play`
@@ -37,7 +38,10 @@ The code of a story is a correct example of the use of the component:
 
 - Type the meta and every story (`Meta<typeof Component>`, `StoryObj`), so the type check refuses
   an arg that the component refuses.
-- Give an element prop, such as an icon, as *Element props* in `structure.md` states.
+- Give an icon as an element, `icon: <Love/>`, as the types require, never by its name.
+  `.storybook/preview.jsx` gives every prop its control from its type: an icon prop (`icon`,
+  `iconStart`, `iconEnd`…) gets the icon select, a `ReactNode` prop a text field, and `ref`,
+  element and `on*` props no control. Never add `iconArgType` to the `argTypes` of a story.
 - No workaround for a test: no `data-testid`, no delay, no mock of a component. A fixed value that
   makes the render the same on every run, such as a fixed date, is not a workaround.
 - A short `play` function. It only brings the story to what the story shows: the action that
@@ -51,8 +55,8 @@ play: async ({ canvasElement }) => {
 },
 ```
 
-- Every story stays in the manifest. Never add `!manifest` to a story, except to an internal
-  component: see *Internal components* in `structure.md`.
+- Every story stays in the manifest. Never add `!manifest` to a story. Only the meta of an
+  internal component has it, in `tags: ['internal', '!manifest']`.
 
 ## The props stories
 
@@ -70,7 +74,8 @@ export const Sizes: Story = {
 - Two props share one story only when their values change the render together, such as the
   `variant` and the `color` of `Button`. The story is named after both, `VariantsAndColors`, and
   `PropValues` renders a table with `rowProp` and `rowValues`. The ban of a combined matrix in
-  *The Appearance pattern* of `structure.md` covers the tables of `<Component>.md` only.
+  *The Appearance pattern* of `.agents/skills/moon-doc/references/structure.md` covers the tables
+  of `<Component>.md` only.
 - A component too big for one screenshot, such as a `Modal` that covers the page, has one story
   for each value, named after the prop and the value: `SizeSmall`, `SizeLarge`.
 
@@ -88,13 +93,6 @@ export const Uncontrolled: Story = {
     tags: ['!visual'],
 };
 ```
-
-- **A story whose test fails stays in the visual tests.** When the change is intended, update
-  its reference with the `update-screenshots` label. Otherwise, fix the code. When it fails in
-  one of the two suites only (`src/visual.spec.tsx`, `src/visual-legacy.spec.tsx`), fix the
-  styles. Only an unstable story, which fails in some runs and passes in others on the same
-  commit, goes to the `ignore` set of `src/visualStoriesSuite.tsx`, with the link of its Bug
-  issue.
 
 ## Storybook 11 and CSF 4
 
