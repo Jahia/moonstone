@@ -49,7 +49,7 @@ A release ships from `main`. On each push to `main`, the changelog bot updates t
 
 A patch of an older version ships from its maintenance branch, named `<major>_<minor>_x`, such as `2_21_x`:
 
-1. Create the maintenance branch from the release commit of that version, if it does not exist yet.
+1. Create the maintenance branch from the release commit of that version, if it does not exist yet. Its first commit copies `.github/workflows/` from `main`: a dispatched run reads the workflows of its own branch, so this gives the pull requests and the release pull request of the branch the checks of `main`, the visual tests included.
 2. Fix the bug on `main` first, then cherry-pick the fix and its `.chachalog/` entry into the maintenance branch through a pull request. When the code of `main` has changed too much, fix the bug on the maintenance branch only.
 3. From the Actions tab, run the Chachalog - Prepare Changelog workflow on the maintenance branch. The changelog bot opens the release pull request into that branch.
 4. Merge that pull request, then run the Release workflow on the maintenance branch from the Actions tab.

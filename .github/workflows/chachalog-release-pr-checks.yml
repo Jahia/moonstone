@@ -20,11 +20,20 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
+          # The release PR of main comes from `release`, and the one of a maintenance branch such
+          # as 2_21_x from `release-2_21_x`.
+          if [ "$BRANCH" = "$DEFAULT_BRANCH" ]; then
+            release=release
+          else
+            release="release-$BRANCH"
+          fi
           # no pending changeset → no release branch → nothing to check
-          if ! gh api "repos/$GH_REPO/branches/release" --silent; then
-            echo "No release branch, nothing to dispatch"
+          if ! gh api "repos/$GH_REPO/branches/$release" --silent; then
+            echo "No $release branch, nothing to dispatch"
             exit 0
           fi
-          gh workflow run on-code-change.yml --ref release
-          gh workflow run pkg-pr-new.yml --ref release
+          gh workflow run on-code-change.yml --ref "$release"
+          gh workflow run pkg-pr-new.yml --ref "$release"
