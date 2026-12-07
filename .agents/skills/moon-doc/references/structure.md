@@ -159,11 +159,8 @@ the parent's (a `<li>` needs the parent's list, a `role="tab"` needs a `tablist`
 to fill a part of the parent (SecondaryNavHeader, ModalHeader). A group of
 standalone components (ButtonGroup with Button, CheckboxGroup with CheckboxItem) is not a family.
 
-- Every component of a family has its own stories file and `.md`, so each page has its own
-  interactive Controls.
-- Titles are flat: `Components/TabItem`, never `Components/Tab/TabItem`.
-- The parent's meta declares `subcomponents: { TabItem }`: the manifest uses it to tie the family
-  together. A group of standalone components declares no `subcomponents`.
+- Every component of a family has its own `.md`. Its stories file, its title and the
+  `subcomponents` of the parent's meta follow the story rule, `.agents/rules/stories.md`.
 - Each piece of guidance lives on the page of the component it concerns. The parent's page
   covers the family: when to use it and how to compose it. It never restates a rule about a
   sub-component's own props, copy, or accessibility; that goes on the sub-component's page.

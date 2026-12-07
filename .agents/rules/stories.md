@@ -13,16 +13,21 @@ serves none is removed.
 
 ## The stories of a component
 
-- **The first story of the file is the preview of the Docs page**, above the Props table, whose
-  Controls are the args of that story. Make it representative of the component, and driven by its
-  args.
+- **The first story of the file is the preview of the Docs page.** Make it representative of the
+  component, and driven by its args.
+- **A family**, a parent and its sub-components as *Families* in
+  `.agents/skills/moon-doc/references/structure.md` defines it: every component of the family has
+  its own stories file, so each page has its own interactive Controls. Titles are flat,
+  `Components/TabItem` and never `Components/Tab/TabItem`. The parent's meta declares
+  `subcomponents: { TabItem }`, which the manifest uses to tie the family together. A group of
+  standalone components declares no `subcomponents`.
 - **One story for each feature or usage** of the component. A story shows one thing, and its name
   says which.
 - **One story for each `variant`, `color` and `size` prop**, which shows all its values side by
   side: see *The props stories*.
 - **One `States` story for an interactive component**, which shows its default, hover, active,
-  focus and disabled states side by side. The state at rest is named `default`, in the label of
-  its item and in its `id` or `value`.
+  focus and disabled states side by side. The state at rest is named `default`: in its label,
+  and in its `id` or `value`.
   <!-- PENDING Jahia/moonstone#1719: how a story declares a hover, active or focus state. -->
 - **An overlay is shown open.** A menu, a modal, a tooltip or a calendar is shown open, not only
   its trigger. Open it with a prop when the component has one. Otherwise, open it with a `play`
@@ -38,10 +43,8 @@ The code of a story is a correct example of the use of the component:
 
 - Type the meta and every story (`Meta<typeof Component>`, `StoryObj`), so the type check refuses
   an arg that the component refuses.
-- Give an icon as an element, `icon: <Love/>`, as the types require, never by its name.
-  `.storybook/preview.jsx` gives every prop its control from its type: an icon prop (`icon`,
-  `iconStart`, `iconEnd`…) gets the icon select, a `ReactNode` prop a text field, and `ref`,
-  element and `on*` props no control. Never add `iconArgType` to the `argTypes` of a story.
+- Give an icon as an element, `icon: <Love/>`, never by its name, and never add `iconArgType` to
+  the `argTypes` of a story: the Controls already give every icon prop its select.
 - No workaround for a test: no `data-testid`, no delay, no mock of a component. A fixed value that
   makes the render the same on every run, such as a fixed date, is not a workaround.
 - A short `play` function. It only brings the story to what the story shows: the action that
@@ -55,8 +58,9 @@ play: async ({ canvasElement }) => {
 },
 ```
 
-- Every story stays in the manifest. Never add `!manifest` to a story. Only the meta of an
-  internal component has it, in `tags: ['internal', '!manifest']`.
+- Every story stays in the manifest: never add `!manifest` to a story. The meta of an internal
+  component is the one exception: see *Internal components* in
+  `.agents/skills/moon-doc/references/structure.md`.
 
 ## The props stories
 
@@ -84,7 +88,7 @@ export const Sizes: Story = {
 - **Every story has one screenshot, and is static and deterministic**: no network request, no
   random image or value, no current date, no animation. The same code gives the same screenshot
   on every run.
-- **Only the `!visual` tag takes a story out of the visual tests**, in two cases only: its
+- **A story leaves the visual tests with the `!visual` tag**, in two cases only: its
   screenshot repeats the screenshot of another story, or its content is dynamic and serves the
   documentation only. Never add `!visual` to a story because its test fails.
 
