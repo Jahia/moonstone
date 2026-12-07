@@ -1,7 +1,7 @@
 name: Chachalog - Release PR Checks
 
 # Chachalog pushes the release PR with GITHUB_TOKEN, and events made with that token trigger no workflow
-# except workflow_dispatch: once the `release` branch is updated, dispatch the PR checks on it.
+# except workflow_dispatch: once the release branch is updated, dispatch the PR checks on it.
 # workflow_run only fires from the copy of this file on the default branch.
 on:
   workflow_run:

@@ -64,10 +64,12 @@ jobs:
             echo "- The render changed by mistake: fix the code."
             echo "- The change is intended, or the story is new: add the \`update-screenshots\` label to the pull request."
             echo "- The story fails in some runs and passes in others on the same commit: open a Bug issue, and add the story to the \`ignore\` set of \`src/visualStoriesSuite.tsx\` with its link."
-            echo "- The story fails in the same suite only, in each run: the two suites share one reference, so fix the styles."
+            echo "- The story fails in the same suite only, \`visual.spec.tsx\` or \`visual-legacy.spec.tsx\`, in each run: the two suites share one reference, so the label cannot fix it. Fix the styles."
             echo
             echo "The [visual-test-screenshots]($ARTIFACT_URL) artifact holds the reference, actual and diff images."
             echo
             echo "### Failed stories"
             echo "${failed:-- none: read the log of the \"Run visual tests\" step}"
           } >> "$GITHUB_STEP_SUMMARY"
+          # The annotation shows on the failed check of the pull request, and links the summary above.
+          echo "::error title=Visual tests failed::The summary lists the failed stories and what to do: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
