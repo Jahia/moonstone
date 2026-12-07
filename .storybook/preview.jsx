@@ -162,7 +162,8 @@ export const parameters = {
     },
 };
 
-export const tags = ['autodocs'];
+// `test-visual`: the visual tests take a screenshot of the story. A story removes it with `!test-visual`.
+export const tags = ['autodocs', 'test-visual'];
 
 export const argTypesEnhancers = [controlArgs, categorizeArgs];
 export const argsEnhancers = [nameIconArgs];
