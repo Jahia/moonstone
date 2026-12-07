@@ -34,8 +34,8 @@ such as `components/SecondaryNav/SecondaryNavHeader/` for
    value to.
 4. Remove each story that shows only what a required story shows. Correct the code of each
    example story so that it obeys the rules, and keep its usage. Write a new example story only
-   for a usage that the human names. Keep a state in an example story only when the human names
-   a usage that needs one, and report it.
+   for a usage that the human names. When the human names a usage that needs a state, the example
+   story keeps it, and its name starts with `Controlled`, such as `ControlledMultiple`.
 5. Add the `as const` constants that *The Overview and Reversed stories* and *The Sizes story*
    require. When `Default` needs a data set that `src/data/` lacks, add `<component>Data` with the
    data of the Example, and export it from `src/data/index.ts`. Change nothing else outside the
