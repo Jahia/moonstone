@@ -7,6 +7,10 @@ on:
     types: [opened, synchronize, reopened, labeled]
   workflow_dispatch: # dispatched by chachalog-release-pr-checks.yml and update-screenshots.yml
 
+# The job runs the code of the branch and of its dependencies, so its token only reads.
+permissions:
+  contents: read
+
 jobs:
   build-and-test:
     # The reference screenshots depend on the fonts of this image. Change the image and the

@@ -44,9 +44,14 @@ On a pull request from a fork, the `update-screenshots` label does nothing, beca
 
 ### Release process
 
-A release is published from `main` only. On each push to `main`, the changelog bot updates the release pull request from the entries of `.chachalog/`. The merge of that pull request starts the Release workflow, which publishes the new version to npm and creates the GitHub release and its tag.
+A release ships from `main`. On each push to `main`, the changelog bot updates the release pull request from the entries of `.chachalog/`. The merge of that pull request starts the Release workflow, which publishes the new version to npm and creates the GitHub release and its tag.
 
-No release branch is maintained: a fix is merged to `main` and ships in the next version.
+A patch of an older version ships from its maintenance branch, named `<major>_<minor>_x`, such as `2_21_x`:
+
+1. Create the maintenance branch from the release commit of that version, if it does not exist yet.
+2. Fix the bug on `main` first, then cherry-pick the fix and its `.chachalog/` entry into the maintenance branch through a pull request. When the code of `main` has changed too much, fix the bug on the maintenance branch only.
+3. From the Actions tab, run the Chachalog - Prepare Changelog workflow on the maintenance branch. The changelog bot opens the release pull request into that branch.
+4. Merge that pull request, then run the Release workflow on the maintenance branch from the Actions tab.
 
 ## <a name="rules"></a> Coding Rules
 
