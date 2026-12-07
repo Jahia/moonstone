@@ -30,7 +30,7 @@ export const Default = {
 export const States: StoryObj<typeof Tag> = {
     render: args => (
         <section className="storyGrid">
-            <Tag {...args} label="Rest"/>
+            <Tag {...args} label="Default"/>
             <Tag {...args} id="hover" label="Hover"/>
             <Tag {...args} id="active" label="Active"/>
             <Tag {...args} id="focus-visible" label="Focus"/>

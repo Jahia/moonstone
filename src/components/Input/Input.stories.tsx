@@ -65,7 +65,7 @@ export const InputWithDefaultValue: Story = {
 export const States: Story = {
     render: args => (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', padding: '8px' }}>
-            <Input {...args} placeholder="Rest"/>
+            <Input {...args} placeholder="Default"/>
             <Input {...args} id="hover" placeholder="Hover"/>
             <Input {...args} id="focus-visible" placeholder="Focus"/>
             <Input {...args} isDisabled placeholder="Disabled"/>

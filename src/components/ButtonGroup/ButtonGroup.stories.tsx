@@ -74,7 +74,7 @@ export const States: StoryObj<ButtonGroupProps> = {
     render: args => (
         <div style={{ padding: '8px' }}>
             <ButtonGroup {...args}>
-                <Button label="Rest"/>
+                <Button label="Default"/>
                 <Button id="hover" label="Hover"/>
                 <Button id="active" label="Active"/>
                 <Button id="focus-visible" label="Focus"/>

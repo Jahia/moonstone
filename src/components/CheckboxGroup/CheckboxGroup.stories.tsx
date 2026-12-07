@@ -63,7 +63,7 @@ export const States: StoryObj<CheckboxGroupProps> = {
     render: args => (
         <div style={{ display: 'grid', gap: '24px', padding: '8px' }}>
             <CheckboxGroup {...args} aria-label="Enabled" name="enabled">
-                <CheckboxItem label="Rest" value="rest"/>
+                <CheckboxItem label="Default" value="default"/>
                 <CheckboxItem id="hover" label="Hover" value="hover"/>
                 <CheckboxItem defaultChecked label="Checked" value="checked"/>
                 <CheckboxItem defaultChecked id="checked-hover" label="Checked and hover" value="checked-hover"/>

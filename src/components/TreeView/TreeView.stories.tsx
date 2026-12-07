@@ -195,7 +195,7 @@ export const States: StoryObj<typeof TreeView> = {
             <TreeView
                 {...args}
                 data={[
-                    { id: 'rest', label: 'Rest' },
+                    { id: 'default', label: 'Default' },
                     { id: 'hover', label: 'Hover' },
                     { id: 'focus', label: 'Focus' },
                     { id: 'selected', label: 'Selected' },

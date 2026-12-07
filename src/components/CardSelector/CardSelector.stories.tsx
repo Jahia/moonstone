@@ -94,7 +94,7 @@ export const Error: Story = {
 export const States: Story = {
     render: args => (
         <div style={{ display: 'grid', gap: '8px', padding: '8px' }}>
-            <CardSelector {...args} displayName="Rest"/>
+            <CardSelector {...args} displayName="Default"/>
             <CardSelector {...args} displayName="Hover" id="hover"/>
             <CardSelector {...args} displayName="Active" id="active"/>
             <CardSelector {...args} displayName="Focus" id="focus-visible"/>

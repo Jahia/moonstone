@@ -69,7 +69,7 @@ export const WithHeaderComponent = {
 export const States: StoryObj<typeof SecondaryNav> = {
     render: args => (
         <>
-            <SecondaryNav {...args} header="Rest"/>
+            <SecondaryNav {...args} header="Default"/>
             <SecondaryNav {...args} header="Hover" id="hover"/>
             <SecondaryNav {...args} header="Focus" id="focus-visible"/>
         </>

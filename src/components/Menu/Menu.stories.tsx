@@ -317,7 +317,7 @@ export const States: StoryObj<MenuProps> = {
             <Menu {...args}>
                 {/* The menu focuses its first item when it shows, so the Focus item comes first. */}
                 <MenuItem id="focus-visible" label="Focus"/>
-                <MenuItem label="Rest"/>
+                <MenuItem label="Default"/>
                 <MenuItem id="hover" label="Hover"/>
                 <MenuItem id="active" label="Active"/>
                 <MenuItem isDisabled label="Disabled"/>

@@ -221,7 +221,7 @@ export const Reversed = {
 export const States: StoryObj<AccordionProps> = {
     render: args => (
         <Accordion {...args}>
-            <AccordionItem id="rest" label="Rest">Content</AccordionItem>
+            <AccordionItem id="default" label="Default">Content</AccordionItem>
             <AccordionItem id="hover" label="Hover">Content</AccordionItem>
             <AccordionItem id="active" label="Active">Content</AccordionItem>
             <AccordionItem id="focus-visible" label="Focus">Content</AccordionItem>

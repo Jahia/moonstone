@@ -147,7 +147,7 @@ export const States: StoryObj<TabProps> = {
     render: args => (
         <Tab {...args}>
             <TabItem isSelected label="Selected"/>
-            <TabItem label="Rest"/>
+            <TabItem label="Default"/>
             <TabItem id="hover" label="Hover"/>
             <TabItem id="active" label="Active"/>
             <TabItem id="focus-visible" label="Focus"/>

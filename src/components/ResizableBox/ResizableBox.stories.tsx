@@ -87,7 +87,7 @@ export const States: Story = {
     render: args => (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <ResizableBox {...args}>
-                <div style={{ height: '64px', background: 'yellow' }}>Rest</div>
+                <div style={{ height: '64px', background: 'yellow' }}>Default</div>
             </ResizableBox>
             <ResizableBox {...args} id="hover">
                 <div style={{ height: '64px', background: 'yellow' }}>Hover</div>

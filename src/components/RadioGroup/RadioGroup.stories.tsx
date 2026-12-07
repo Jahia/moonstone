@@ -95,7 +95,7 @@ export const States: StoryObj<typeof RadioGroup> = {
     render: args => (
         <div style={{ padding: '8px' }}>
             <RadioGroup {...args}>
-                <RadioItem label="Rest" value="rest"/>
+                <RadioItem label="Default" value="default"/>
                 <RadioItem id="hover" label="Hover" value="hover"/>
                 <RadioItem id="focus-visible" label="Focus" value="focus"/>
                 <RadioItem label="Checked" value="checked"/>

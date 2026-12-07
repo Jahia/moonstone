@@ -41,7 +41,7 @@ export const States: StoryObj<BreadcrumbProps> = {
             <BreadcrumbItem id="hover" label="Hover"/>
             <BreadcrumbItem id="active" label="Active"/>
             <BreadcrumbItem id="focus-visible" label="Focus"/>
-            <BreadcrumbItem label="Rest"/>
+            <BreadcrumbItem label="Default"/>
         </Breadcrumb>
     ),
 

@@ -66,7 +66,7 @@ export const Controlled: StoryObj<typeof ListSelector> = {
 export const States: StoryObj<typeof ListSelector> = {
     args: {
         options: [
-            { value: '1', label: 'Rest' },
+            { value: '1', label: 'Default' },
             { value: '2', label: 'Hover' },
             { value: '3', label: 'Focus' },
             { value: '4', label: 'Right list' },

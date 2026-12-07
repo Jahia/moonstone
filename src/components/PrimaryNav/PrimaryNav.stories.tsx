@@ -111,7 +111,7 @@ export const States: Story = {
             <PrimaryNav
                 top={(
                     <PrimaryNavItemsGroup>
-                        <PrimaryNavItem {...args} icon={<Feather/>} label="Rest"/>
+                        <PrimaryNavItem {...args} icon={<Feather/>} label="Default"/>
                         <PrimaryNavItem {...args} icon={<Feather/>} id="hover" label="Hover"/>
                         <PrimaryNavItem {...args} icon={<Feather/>} id="focus-visible" label="Focus"/>
                         <PrimaryNavItem {...args} isSelected icon={<Feather/>} label="Selected"/>

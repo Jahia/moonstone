@@ -42,7 +42,7 @@ export const Controlled: StoryObj<SwitchProps> = {
 export const States: StoryObj<SwitchProps> = {
     render: args => (
         <section className="storyGrid">
-            <Switch {...args} aria-label="Rest"/>
+            <Switch {...args} aria-label="Default"/>
             <Switch {...args} aria-label="Hover" id="hover"/>
             <Switch {...args} aria-label="Focus" id="focus-visible"/>
             <Switch {...args} defaultChecked aria-label="Checked"/>
