@@ -181,7 +181,7 @@ export const Disabled = {
 export const States: Story = {
     render: args => (
         <section className="storyGrid">
-            <Button {...args} label="Rest"/>
+            <Button {...args} label="Default"/>
             <Button {...args} id="hover" label="Hover"/>
             <Button {...args} id="active" label="Active"/>
             <Button {...args} id="focus-visible" label="Focus"/>
