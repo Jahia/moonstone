@@ -6,6 +6,7 @@ on:
   pull_request:
   workflow_dispatch: # dispatched by chachalog-release-pr-checks.yml and update-screenshots.yml
 
+# The jobs run the code of the branch and of its dependencies, so their token only reads.
 permissions:
   contents: read
 

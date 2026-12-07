@@ -4,14 +4,24 @@ name: Update Visual Regression Screenshots
 on:
   workflow_dispatch: # manual trigger, on the branch to update
   pull_request:
-    types: [labeled] # the `update-screenshots` label, see the `if` of the job
+    types: [labeled] # the `update-screenshots` label, see the `if` of the jobs
 
 env:
   BRANCH: ${{ github.head_ref || github.ref_name }}
+  HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
   GH_REPO: ${{ github.repository }}
 
+# Each job states the rights of its token. The `render` job runs the code of the branch and of
+# its dependencies, so its token only reads. The jobs that write run no code of the branch.
+permissions: {}
+
+# With a named shell, a step also stops when a command of a pipeline fails (`pipefail`).
+defaults:
+  run:
+    shell: bash
+
 jobs:
-  update-screenshots:
+  render:
     # The reference screenshots depend on the fonts of this image. Change the image and the
     # reference screenshots in the same pull request, also in on-code-change.yml.
     runs-on: ubuntu-26.04
@@ -28,39 +38,31 @@ jobs:
       cancel-in-progress: true
 
     permissions:
-      contents: write # create the commit
-      pull-requests: write # remove the label
-      actions: write # dispatch on-code-change.yml
+      contents: read
 
     steps:
+      # The pull request checks render the merge of the branch into its base branch.
+      # A branch that holds its base branch renders the same as that merge.
+      - name: Check the branch holds its base branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_BRANCH: ${{ github.event.pull_request.base.ref || github.event.repository.default_branch }}
+        run: |
+          behind=$(gh api "repos/$GH_REPO/compare/$BASE_BRANCH...$HEAD_SHA" --jq .behind_by)
+          if [ "$behind" != 0 ]; then
+            echo "::error::Merge $BASE_BRANCH into $BRANCH first, then start the update again."
+            exit 1
+          fi
+
       - name: Checkout the branch
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ env.BRANCH }}
-          # the history of the default branch, for the check below
-          fetch-depth: 0
-          # no step pushes with git, so the token stays out of .git/config
+          ref: ${{ env.HEAD_SHA }}
           persist-credentials: false
-
-      # The pull request checks render the merge of the branch into the default branch.
-      # A branch that holds the default branch renders the same as that merge.
-      - name: Check the branch holds the default branch
-        env:
-          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-        run: |
-          if ! git merge-base --is-ancestor "origin/$DEFAULT_BRANCH" HEAD; then
-            echo "::error::Merge $DEFAULT_BRANCH into $BRANCH first, then set the label again."
-            exit 1
-          fi
 
       # toolchain comes from mise.toml
       - name: Setup toolchain
         uses: jdx/mise-action@7e36c90d9ab29c415a2384db3006f3ec8a8cc654 # v4.2.4
-
-      # mise-action gives the job token to every later step, as MISE_GITHUB_TOKEN.
-      # The steps that install, build and test do not need it.
-      - name: Hide the token from the next steps
-        run: echo "MISE_GITHUB_TOKEN=" >> "$GITHUB_ENV"
 
       - name: Install dependencies
         run: yarn install && yarn playwright install chromium --only-shell
@@ -71,20 +73,97 @@ jobs:
       - name: Build library
         run: yarn build:lib
 
-      # `--update` keeps the reference of a story that no longer exists. Without any reference, the
-      # run writes one per story: a reference that does not come back has no story.
-      - name: Find the references that have no story
-        run: |
-          rm -r src/__screenshots__
-          yarn test:visual --update
-          git ls-files --deleted src/__screenshots__ > "$RUNNER_TEMP/orphans"
-          git restore src/__screenshots__
-
-      # With its reference, a story gets a new one only when its render changed.
+      # With its reference, a story gets a new one only when its render changed. A story that still
+      # fails then renders differently in the two suites, which share one reference, or is unstable.
       - name: Update Visual Regression Screenshots
         run: |
-          yarn test:visual --update
-          xargs --no-run-if-empty rm < "$RUNNER_TEMP/orphans"
+          # A failed story is expected in both runs, but a run that writes no result is not.
+          # An unstable story fails with `--update` too.
+          yarn test:visual --update --reporter json --outputFile.json="$RUNNER_TEMP/update-run.json" || test -s "$RUNNER_TEMP/update-run.json"
+          yarn test:visual --reporter json --outputFile.json="$RUNNER_TEMP/check-run.json" || test -s "$RUNNER_TEMP/check-run.json"
+
+      # `--update` keeps the reference of a removed story. Every story is in the result, the skipped
+      # ones of the `ignore` set too, so they keep their reference. Vitest names a reference after
+      # its story, without the dots: compare letters and digits only.
+      - name: Remove the references with no story, and keep out the references that still fail
+        run: |
+          key() { sed -E 's#^src/__screenshots__/visual\.spec\.tsx/##; s#-chromium-linux\.png$##' | tr -cd '[:alnum:]\n'; }
+          jq -r '.testResults[].assertionResults[].fullName' "$RUNNER_TEMP/update-run.json" | key | sort -u > "$RUNNER_TEMP/stories"
+          # The removal below trusts this list. A run that found no story, a test file that broke,
+          # or a screenshot of this run that matches no story mean that the list is not whole.
+          test -s "$RUNNER_TEMP/stories"
+          if ! jq -e 'all(.testResults[]; .message == "")' "$RUNNER_TEMP/update-run.json" > /dev/null; then
+            echo "::error::A test file of the update run reports an error, so no reference is removed."
+            exit 1
+          fi
+          if git ls-files --modified --others --exclude-standard src/__screenshots__ | key | grep -vxFf "$RUNNER_TEMP/stories"; then
+            echo "::error::A screenshot of this run matches no story, so no reference is removed."
+            exit 1
+          fi
+          jq -r '.testResults[].assertionResults[] | select(.status == "failed") | .fullName' "$RUNNER_TEMP/check-run.json" | key | sort -u > "$RUNNER_TEMP/failed"
+
+          git ls-files --cached --others --exclude-standard src/__screenshots__ | while IFS= read -r path; do
+            k=$(key <<< "$path")
+            if ! grep -qxF "$k" "$RUNNER_TEMP/stories"; then
+              rm "$path"
+            elif grep -qxF "$k" "$RUNNER_TEMP/failed"; then
+              git checkout HEAD -- "$path" 2>/dev/null || rm "$path"
+            fi
+          done
+
+          failed=$(jq -r '.testResults[] | (.name | split("/") | last) as $suite | .assertionResults[] | select(.status == "failed") | "- \(.fullName) (\($suite))"' "$RUNNER_TEMP/check-run.json" | sort)
+          if [ -n "$failed" ]; then
+            {
+              echo "### Not committed: these stories still fail"
+              echo "- The story fails in some runs and passes in others on the same commit: open a Bug issue, and add the story to the \`ignore\` set of \`src/visualStoriesSuite.tsx\` with its link."
+              echo "- The story fails in the same suite only, in each run: the two suites share one reference, so fix the styles."
+              echo "- The story fails in both suites, in each run: the story is broken, so fix it."
+              echo
+              echo "$failed"
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      # The `commit` job has no checkout: it gets the changed screenshots, and the list of the
+      # deleted ones, from this artifact.
+      - name: Collect the changed screenshots
+        run: |
+          mkdir "$RUNNER_TEMP/screenshots"
+          git add --all src/__screenshots__
+          git diff --cached --no-renames --name-only --diff-filter=D > "$RUNNER_TEMP/screenshots/deleted.txt"
+          git diff --cached --no-renames --name-only --diff-filter=d -z | xargs -0 --no-run-if-empty cp --parents -t "$RUNNER_TEMP/screenshots"
+
+      - name: Upload the changed screenshots
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: screenshots
+          path: ${{ runner.temp }}/screenshots
+          retention-days: 1
+
+  commit:
+    needs: render
+    runs-on: ubuntu-26.04
+
+    permissions:
+      contents: write # create the commit
+      actions: write # dispatch on-code-change.yml
+
+    steps:
+      - name: Download the changed screenshots
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: screenshots
+
+      # The artifact comes from a job that ran the code of the branch. This job commits a file
+      # only under src/__screenshots__, so that code cannot change a workflow or the library.
+      - name: Check the artifact holds only screenshots
+        run: |
+          find . -type f ! -path ./deleted.txt -printf '%P\n' > "$RUNNER_TEMP/changed"
+          if [ -n "$(find . ! -type f ! -type d)" ] ||
+            grep -qvE '^src/__screenshots__/[A-Za-z0-9._/-]+\.png$' "$RUNNER_TEMP/changed" deleted.txt ||
+            grep -qF -e .. "$RUNNER_TEMP/changed" deleted.txt; then
+            echo "::error::The artifact holds a file that is not a PNG file under src/__screenshots__."
+            exit 1
+          fi
 
       # GitHub signs a commit that its API creates, not a commit that `git push` sends.
       - name: Commit the changed screenshots
@@ -92,19 +171,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           CO_AUTHOR: ${{ github.actor }} <${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com>
         run: |
-          git add --all src/__screenshots__
-          if git diff --cached --quiet; then
+          if [ ! -s "$RUNNER_TEMP/changed" ] && [ ! -s deleted.txt ]; then
             echo "### No screenshot changed" >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
 
           # one JSON object per file, then one request: the API takes the content of a file in base64
           {
-            git diff --cached --no-renames --name-only --diff-filter=D | jq -R '{deletions: {path: .}}'
-            git diff --cached --no-renames --name-only --diff-filter=d | while IFS= read -r path; do
+            jq -R '{deletions: {path: .}}' deleted.txt
+            while IFS= read -r path; do
               base64 -w0 "$path" | jq -R --arg path "$path" '{additions: {path: $path, contents: .}}'
-            done
-          } | jq -s --arg repo "$GH_REPO" --arg branch "$BRANCH" --arg head "$(git rev-parse HEAD)" --arg coAuthor "$CO_AUTHOR" '{
+            done < "$RUNNER_TEMP/changed"
+          } | jq -s --arg repo "$GH_REPO" --arg branch "$BRANCH" --arg head "$HEAD_SHA" --arg coAuthor "$CO_AUTHOR" '{
             query: "mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { url } } }",
             variables: {input: {
               branch: {repositoryNameWithOwner: $repo, branchName: $branch},
@@ -118,15 +196,24 @@ jobs:
           {
             echo "### Screenshots updated on \`$BRANCH\`: $commit_url"
             echo '```'
-            git diff --cached --no-renames --name-status
+            sed 's/^/deleted: /' deleted.txt
+            sed 's/^/written: /' "$RUNNER_TEMP/changed"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
           # A commit made with GITHUB_TOKEN starts no workflow, except through workflow_dispatch.
           gh workflow run on-code-change.yml --ref "$BRANCH"
 
+  remove-label:
+    needs: [render, commit]
+    if: always() && github.event_name == 'pull_request' && needs.render.result != 'skipped'
+    runs-on: ubuntu-26.04
+
+    permissions:
+      pull-requests: write # remove the label
+
+    steps:
       - name: Remove the label
-        if: always() && github.event_name == 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
           PULL_REQUEST: ${{ github.event.pull_request.number }}

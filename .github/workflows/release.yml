@@ -8,6 +8,9 @@ on:
 
 jobs:
   publish-release:
+    # Publishes to npm, so only from main or from a maintenance branch such as 2_21_x:
+    # a `workflow_dispatch` can name another ref.
+    if: github.ref_name == github.event.repository.default_branch || endsWith(github.ref_name, '_x')
     runs-on: ubuntu-slim
     permissions:
       contents: write # chachalog creates the GitHub Release and its tag
@@ -29,8 +32,8 @@ jobs:
 
   deploy-storybook:
     needs: publish-release
-    # only run when chachalog released @jahia/moonstone
-    if: needs.publish-release.outputs.released_moonstone
+    # only run when chachalog released @jahia/moonstone, and not for a patch of an older version
+    if: needs.publish-release.outputs.released_moonstone && github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     permissions:
       contents: read # required for actions/checkout
