@@ -269,8 +269,6 @@ The code of a story is an example of implementation: the manifest gives it to th
 - A prop that takes an array of data objects, such as `data`, `treeData` or `options`, gets a data
   set of `src/data/`, never data written in the story.
 - An icon prop gets an element, such as `icon: <Love/>`, never the name of an icon.
-- A story never adds `iconArgType` to its `argTypes`: `.storybook/preview.jsx` gives each icon
-  prop its control.
 - A story passes a callback prop only when the Example of `<Component>.md` or its usage passes it.
   A callback that the story passes and does not use gets `fn()` from `storybook/test` in the
   `args`, never `action()`.

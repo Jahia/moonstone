@@ -33,22 +33,12 @@
 ## Skills
 
 Skills live in `.agents/skills/<name>/`: `SKILL.md` holds the workflow, `references/` holds the
-rules of that skill. The rules that several skills share are in `.agents/references/`. `.claude/skills/<name>` is a symlink to that folder. Each rule is written once.
+rules. Each rule is written once.
+The rules that several skills share are in `.agents/references/`.
 
 Naming: `moon-<artifact>`, one skill per artifact, covering both writing and reviewing it.
 
 - `moon-doc` — a component's `.md`, the props' JSDoc, and the doc fields of its stories meta.
 - `moon-story` — a component's stories.
 
-## References
-
-`.agents/references/` holds the rules that several skills apply, one file for each subject. A
-skill names a file by its path from the root of the repository.
-
-- `stories.md` — the stories file of a component: its skeleton, its tags, its stories and their
-  code.
-
-A rule leaves no choice to its reader: it gives a closed list, or a criterion that the reader
-checks in the code. When a rule needs more and more exceptions, write it from the other side: list
-the cases that make the action happen. A rule states how things are done now, and names no ticket and no role, such as a
-reviewer: the actions go in the skill.
+A rule of `.agents/references/` leaves no choice to its reader: it gives a closed list, or a criterion that the reader checks in the code. When a rule needs more and more exceptions, write it from the other side: list the cases that make the action happen. A rule states how things are done now, and names no ticket.
