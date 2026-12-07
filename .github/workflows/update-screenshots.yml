@@ -74,7 +74,8 @@ jobs:
         run: yarn build:lib
 
       # With its reference, a story gets a new one only when its render changed. A story that still
-      # fails then renders differently in the two suites, which share one reference, or is unstable.
+      # fails then renders differently in the two suites, which share one reference, or is unstable,
+      # or is broken, and fails in both suites.
       - name: Update Visual Regression Screenshots
         run: |
           # A failed story is expected in both runs, but a run that writes no result is not.
