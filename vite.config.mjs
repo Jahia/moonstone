@@ -96,10 +96,19 @@ export default defineConfig({
                     browser: {
                         enabled: true,
                         headless: true,
-                        provider: playwright(),
+                        // The page is as tall as the 414x896 tester iframe, so the orchestrator does
+                        // not scale the iframe: a scale puts text on fractional pixels
+                        provider: playwright({
+                            contextOptions: {
+                                viewport: {
+                                    width: 1280,
+                                    height: 896,
+                                },
+                            },
+                        }),
                         instances: [{ browser: 'chromium' }],
                         commands: {
-                            // The orchestrator scales the tester iframe from the top-left corner of the
+                            // The orchestrator puts the tester iframe at the top-left corner of the
                             // page, so the bottom-right corner of the page is outside the story
                             moveMouseOutOfStory: async ({ page }) => {
                                 // A headed run (--browser.headless=false) sets no viewport
