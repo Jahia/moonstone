@@ -22,9 +22,9 @@ type ComposedStory = (() => JSX.Element) & { play?: (context: { canvasElement: H
 // Import all stories
 const stories = import.meta.glob<never>('./**/*.stories.{js,jsx,ts,tsx}', { eager: true });
 
-// These stories do not create a stable screenshot, skip for now
-const ignore = new Set([
-    './icons/Icons.stories.tsx-_Default',
+// The unstable stories that the visual tests skip, each with its issue: step 4 of https://github.com/Jahia/moonstone/issues/1712
+const ignore = new Map<string, `https://github.com/Jahia/moonstone/issues/${number}`>([
+    ['./components/Fieldset/Fieldset.stories.tsx-SingleField', 'https://github.com/Jahia/moonstone/issues/1749'],
 ]);
 
 /**
