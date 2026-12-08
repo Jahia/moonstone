@@ -221,6 +221,7 @@ describe('TreeView', () => {
             <TreeView
                 data={tree}
                 data-custom="test"
+                data-moonstone="Foo"
                 data-testid="moonstone-treeView"
             />,
         );

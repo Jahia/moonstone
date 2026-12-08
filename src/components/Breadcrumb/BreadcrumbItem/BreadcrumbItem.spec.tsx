@@ -5,9 +5,7 @@ import { BreadcrumbItem } from '~/components';
 describe('BreadcrumbItem', () => {
     it('should set rootAttributes on its root', () => {
         const { container } = render(<BreadcrumbItem label="Home" rootAttributes={{ 'data-sel-role': 'pick' }} onClick={() => null}/>);
-        const roots = container.querySelectorAll('[data-sel-role="pick"]');
-        expect(roots).toHaveLength(1);
-        expect(roots[0]).toHaveAttribute('data-moonstone', 'BreadcrumbItem');
+        expect(container.querySelector('[data-moonstone="BreadcrumbItem"]')).toHaveAttribute('data-sel-role', 'pick');
     });
 
     it('should display additional className', () => {

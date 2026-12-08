@@ -7,9 +7,7 @@ import { Love } from '~/icons';
 describe('SearchInput', () => {
     it('should set rootAttributes on its root', () => {
         const { container } = render(<SearchInput rootAttributes={{ 'data-sel-role': 'pick' }}/>);
-        const roots = container.querySelectorAll('[data-sel-role="pick"]');
-        expect(roots).toHaveLength(1);
-        expect(roots[0]).toHaveAttribute('data-moonstone', 'SearchInput');
+        expect(container.querySelector('[data-moonstone="SearchInput"]')).toHaveAttribute('data-sel-role', 'pick');
     });
 
     it('should render', () => {

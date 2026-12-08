@@ -15,7 +15,7 @@ describe('Table', () => {
 
 describe('TableHead', () => {
     it('should display', () => {
-        render(<TableHead data-testid="moonstone-TableHead"/>);
+        render(<TableHead data-moonstone="Foo" data-testid="moonstone-TableHead"/>);
         expect(screen.getByTestId('moonstone-TableHead')).toBeInTheDocument();
         expect(screen.getByTestId('moonstone-TableHead')).toHaveAttribute('data-moonstone', 'TableHead');
     });
@@ -32,7 +32,7 @@ describe('TableHead', () => {
 
 describe('TableBody', () => {
     it('should display', () => {
-        render(<TableBody data-testid="moonstone-TableBody"/>);
+        render(<TableBody data-moonstone="Foo" data-testid="moonstone-TableBody"/>);
         expect(screen.getByTestId('moonstone-TableBody')).toBeInTheDocument();
         expect(screen.getByTestId('moonstone-TableBody')).toHaveAttribute('data-moonstone', 'TableBody');
     });
@@ -45,7 +45,7 @@ describe('TableBody', () => {
 
 describe('TableRow', () => {
     it('should display', () => {
-        render(<TableRow data-testid="moonstone-TableRow"/>);
+        render(<TableRow data-moonstone="Foo" data-testid="moonstone-TableRow"/>);
         expect(screen.getByTestId('moonstone-TableRow')).toBeInTheDocument();
         expect(screen.getByTestId('moonstone-TableRow')).toHaveAttribute('data-moonstone', 'TableRow');
     });

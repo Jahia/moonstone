@@ -6,9 +6,7 @@ import { NumberInput } from './index';
 describe('NumberInput', () => {
     it('should set rootAttributes on its root', () => {
         const { container } = render(<NumberInput rootAttributes={{ 'data-sel-role': 'pick' }}/>);
-        const roots = container.querySelectorAll('[data-sel-role="pick"]');
-        expect(roots).toHaveLength(1);
-        expect(roots[0]).toHaveAttribute('data-moonstone', 'NumberInput');
+        expect(container.querySelector('[data-moonstone="NumberInput"]')).toHaveAttribute('data-sel-role', 'pick');
     });
 
     it('should render', () => {

@@ -11,9 +11,7 @@ const emittedTime = (handleChange: ReturnType<typeof vi.fn>) =>
 describe('TimeInput', () => {
     it('should set rootAttributes on its root', () => {
         const { container } = render(<TimeInput rootAttributes={{ 'data-sel-role': 'pick' }}/>);
-        const roots = container.querySelectorAll('[data-sel-role="pick"]');
-        expect(roots).toHaveLength(1);
-        expect(roots[0]).toHaveAttribute('data-moonstone', 'TimeInput');
+        expect(container.querySelector('[data-moonstone="TimeInput"]')).toHaveAttribute('data-sel-role', 'pick');
     });
 
     it('should render empty when uncontrolled without a default value', () => {

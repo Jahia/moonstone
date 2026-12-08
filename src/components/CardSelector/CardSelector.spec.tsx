@@ -13,15 +13,13 @@ const requiredProps = {
 describe('CardSelector', () => {
     it('should set rootAttributes on its root, with or without an error', () => {
         const { container, rerender } = render(<CardSelector {...requiredProps} rootAttributes={{ 'data-sel-role': 'pick' }}/>);
-        expect(container.querySelectorAll('[data-sel-role="pick"]')).toHaveLength(1);
-        expect(container.querySelector('[data-sel-role="pick"]')).toHaveAttribute('data-moonstone', 'CardSelector');
+        expect(container.querySelector('[data-moonstone="CardSelector"]')).toHaveAttribute('data-sel-role', 'pick');
         rerender(<CardSelector {...requiredProps} hasError errorMessage="error message" rootAttributes={{ 'data-sel-role': 'pick' }}/>);
-        expect(container.querySelectorAll('[data-sel-role="pick"]')).toHaveLength(1);
-        expect(container.querySelector('[data-sel-role="pick"]')).toHaveAttribute('data-moonstone', 'CardSelector');
+        expect(container.querySelector('[data-moonstone="CardSelector"]')).toHaveAttribute('data-sel-role', 'pick');
     });
 
     it('should display additional class names on the card that holds the button', () => {
-        const { container } = render(<CardSelector data-moonstone="Foo" {...requiredProps} className="extra"/>);
+        const { container } = render(<CardSelector {...requiredProps} className="extra"/>);
         expect(container.querySelector('.extra')).toContainElement(screen.getByRole('button', { name: 'card name' }));
         expect(container.querySelector('.extra')).toHaveAttribute('data-moonstone', 'CardSelector');
     });

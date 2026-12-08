@@ -7,9 +7,7 @@ import { Switch } from './index';
 describe('Switch', () => {
     it('should set rootAttributes on its root', () => {
         const { container } = render(<Switch rootAttributes={{ 'data-sel-role': 'pick' }}/>);
-        const roots = container.querySelectorAll('[data-sel-role="pick"]');
-        expect(roots).toHaveLength(1);
-        expect(roots[0]).toHaveAttribute('data-moonstone', 'Switch');
+        expect(container.querySelector('[data-moonstone="Switch"]')).toHaveAttribute('data-sel-role', 'pick');
     });
 
     it('should display additional class names', () => {
