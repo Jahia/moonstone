@@ -14,8 +14,6 @@ import { Button } from './index';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-import '~/__storybook__/storybook.scss';
-
 const meta = {
     title: 'Components/Button',
     component: Button,
@@ -37,9 +35,8 @@ export const Default = {
 - The meta ends with `satisfies Meta<typeof <Component>>`, and each story with `satisfies Story`,
   where `type Story = StoryObj<typeof meta>`. The type check then refuses an arg that the
   component refuses, and a missing required arg.
-- The title is `Components/<Component>`, or `Layouts/<Layout>` for a layout of `src/layouts/`. It
-  has one level under its group, also for a sub-component: `Components/TabItem`, never
-  `Components/Tab/TabItem`.
+- The title is `Components/<Component>`, `Layouts/<Layout>` for a layout of `src/layouts/`, or `Utilities/<Component>` for `GlobalStyle`, `ImgWrapper` and `SvgWrapper`.
+  It has one level under its group, also for a sub-component: `Components/TabItem`, never `Components/Tab/TabItem`.
 - The file imports `~/__storybook__/storybook.scss` when a story uses one of its classes.
 
 ## Tags
@@ -142,9 +139,8 @@ whose element the component renders only when the prop is set, such as `icon`, `
   `<Component>.types.ts`, such as `buttonVariants`, and the type of each prop derives from its
   constant. When a constant is missing, add it to `<Component>.types.ts` and derive the type of
   the prop from it.
-- When the component has an `isReversed` prop, each `Overview` story has a `Reversed` story with
-  the same items and `isReversed: true`. It is named `Reversed` followed by the same value, such as `ReversedGhost`, or `Reversed` when the
-  component has one `Overview` story.
+- When the component has an `isReversed` prop, each `Overview` story has a `Reversed` story with the same items and `isReversed: true`.
+  It is named `Reversed` followed by the same value, such as `ReversedGhost`, or `Reversed` when the component has one `Overview` story.
 
 ```tsx
 export const OverviewGhost = {
@@ -264,8 +260,8 @@ The code of a story is an example of implementation: the manifest gives it to th
   as `Default.args` or a shared `play` function.
 - A `render` function passes its `args` to the component.
 - A story never passes a prop marked `@deprecated`.
-- A prop that takes an array of data objects, such as `data`, `treeData` or `options`, gets a data
-  set of `src/data/`, never data written in the story.
+- A prop that takes an array of data objects, such as `data`, `treeData` or `options`, gets a data set of `src/data/`, never data written in the story.
+  Data written in the story is replaced by the data set named after the component that has the prop, such as `dropdownData`.
 - An icon prop gets an element, such as `icon: <Love/>`, never the name of an icon.
 - A story passes a callback prop only when the Example of `<Component>.md` or its usage passes it.
   A callback that the story passes and does not use gets `fn()` from `storybook/test` in the
@@ -276,7 +272,7 @@ The code of a story is an example of implementation: the manifest gives it to th
   lacks, takes its value in `Default`.
 - An `id` that a story adds to make each `id` unique is the `id` of `Default`, followed by `-` and
   the `data-state` of the item, or by `-` and its position from 1: `content-hover`, `content-1`.
-- A story never passes a prop with its default value, such as `isDisabled: false`.
+- A story never gives a prop its default value as a literal, such as `isDisabled: false`.
 - A story holds no state, except `Controlled` and an example story whose name starts with
   `Controlled`, such as `ControlledMultiple`.
 - The story gives the same screenshot on every run: no network request, no random value, no

@@ -39,8 +39,8 @@ such as `components/SecondaryNav/SecondaryNavHeader/` for
    require. When `Default` needs a data set that `src/data/` lacks, add `<component>Data` with the
    data of the Example, and export it from `src/data/index.ts`. Change nothing else outside the
    stories file.
-6. Change only what a rule names. Keep every other field of the meta and of the stories, and the
-   value of each prop that no rule names, such as an existing `aria-label`.
+6. Change only what a rule names.
+   Keep every other field of the meta and of the stories, and the value of each prop that no rule names.
 7. Verify: run `yarn lint` and `yarn exec tsc --noEmit -p tsconfig.json`, and report their real
    result. In a checkout with no `src/icons/components/`, run `yarn build:icons` first. Never
    change or delete a reference screenshot.
