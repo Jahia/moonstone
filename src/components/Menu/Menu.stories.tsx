@@ -1,6 +1,6 @@
 import clsx from 'clsx';
 import React, { useState } from 'react';
-import { userEvent, within } from 'storybook/test';
+import { screen, userEvent, within } from 'storybook/test';
 
 import { Menu, MenuItem } from './index';
 import markdownNotes from './Menu.md?raw';
@@ -59,7 +59,7 @@ export const ContextualMenu: StoryObj<MenuProps> = {
                 clientY: rect.y + (rect.height / 2),
             },
         });
-        await within(document.body).findByRole('list');
+        await screen.findByRole('list');
     },
     render: () => {
         const [isDisplayed, setIsDisplayed] = useState<boolean>(false);
@@ -106,7 +106,7 @@ export const ContextualMenu: StoryObj<MenuProps> = {
 export const AnchorElOrigin: StoryObj<MenuProps> = {
     play: async ({ canvasElement }) => {
         await userEvent.click(within(canvasElement).getByRole('button', { name: 'Display menu' }));
-        await within(document.body).findByRole('list');
+        await screen.findByRole('list');
     },
     render: () => {
         const [isDisplayed, setIsDisplayed] = useState(false);
