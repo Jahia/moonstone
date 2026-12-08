@@ -1,4 +1,4 @@
-import { userEvent, within } from 'storybook/test';
+import { screen, userEvent, within } from 'storybook/test';
 
 import { Tooltip } from './index';
 import markdownNotes from './Tooltip.md?raw';
@@ -11,7 +11,7 @@ import type { Meta, StoryFn, StoryObj } from '@storybook/react-vite';
 export default {
     title: 'Components/Tooltip',
     component: Tooltip,
-    tags: ['new'],
+    tags: ['new', 'overlay'],
     parameters: {
         componentSubtitle: 'A short hint attached to an element.',
         docs: { description: { component: markdownNotes } },
@@ -27,17 +27,12 @@ const Template: StoryFn<typeof Tooltip> = args => (
 );
 
 type Story = StoryObj<typeof Tooltip>;
-type Canvas = ReturnType<typeof within>;
-
-// Hovers the trigger, then waits for the tooltip, so the screenshot shows the tooltip open.
-const showTooltip = (getTrigger: (canvas: Canvas) => HTMLElement): Story['play'] => async ({ canvasElement }) => {
-    await userEvent.hover(getTrigger(within(canvasElement)));
-    await within(document.body).findByRole('tooltip');
-};
-
 export const IconButtonTooltip: Story = {
     render: Template,
-    play: showTooltip(canvas => canvas.getByRole('button', { name: 'Home' })),
+    play: async ({ canvasElement }) => {
+        await userEvent.hover(within(canvasElement).getByRole('button', { name: 'Home' }));
+        await screen.findByRole('tooltip');
+    },
     args: {
         label: 'Home',
         children: <Button aria-label="Home" icon={<Home/>} variant="outlined"/>,
@@ -46,7 +41,10 @@ export const IconButtonTooltip: Story = {
 
 export const ButtonTooltip: Story = {
     render: Template,
-    play: showTooltip(canvas => canvas.getByRole('button', { name: 'Home button' })),
+    play: async ({ canvasElement }) => {
+        await userEvent.hover(within(canvasElement).getByRole('button', { name: 'Home button' }));
+        await screen.findByRole('tooltip');
+    },
     args: {
         label: 'Home',
         children: <Button icon={<Home/>} label="Home button" variant="outlined"/>,
@@ -55,7 +53,10 @@ export const ButtonTooltip: Story = {
 
 export const DisabledButtonTooltip: Story = {
     render: Template,
-    play: showTooltip(canvas => canvas.getByRole('button', { name: 'Disabled button' })),
+    play: async ({ canvasElement }) => {
+        await userEvent.hover(within(canvasElement).getByRole('button', { name: 'Disabled button' }));
+        await screen.findByRole('tooltip');
+    },
     args: {
         children: <Button isDisabled icon={<Home/>} label="Disabled button" variant="outlined"/>,
     },
@@ -63,7 +64,10 @@ export const DisabledButtonTooltip: Story = {
 
 export const LongTooltip: Story = {
     render: Template,
-    play: showTooltip(canvas => canvas.getByRole('button', { name: 'Home' })),
+    play: async ({ canvasElement }) => {
+        await userEvent.hover(within(canvasElement).getByRole('button', { name: 'Home' }));
+        await screen.findByRole('tooltip');
+    },
     args: {
         label: 'Very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very long tooltip',
         children: <Button aria-label="Home" icon={<Home/>} variant="outlined"/>,
@@ -72,7 +76,10 @@ export const LongTooltip: Story = {
 
 export const ChipTooltip: Story = {
     render: Template,
-    play: showTooltip(canvas => canvas.getByText('Chip')),
+    play: async ({ canvasElement }) => {
+        await userEvent.hover(within(canvasElement).getByText('Chip'));
+        await screen.findByRole('tooltip');
+    },
     args: {
         children: <Chip icon={<Home/>} label="Chip"/>,
     },
@@ -80,7 +87,10 @@ export const ChipTooltip: Story = {
 
 export const TextTooltip: Story = {
     render: Template,
-    play: showTooltip(canvas => canvas.getByText(/^Lorem ipsum/)),
+    play: async ({ canvasElement }) => {
+        await userEvent.hover(within(canvasElement).getByText(/^Lorem ipsum/));
+        await screen.findByRole('tooltip');
+    },
     args: {
         label: 'That is a long text',
         children: <p style={{ width: '400px', margin: 0 }}>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nunc dictum velit orci, a condimentum erat eleifend vel. Nam eu urna in libero gravida consequat nec non elit. Nulla maximus vestibulum mauris, quis volutpat metus rutrum ac. In eu libero a justo vulputate viverra at quis lacus. Duis volutpat sapien ac rhoncus elementum. Quisque id mollis tellus. Nunc sit amet magna hendrerit, convallis risus vitae, condimentum ante.</p>,
@@ -92,7 +102,7 @@ export const BadgeTooltip: Story = {
     // A Badge has `pointer-events: none`: the hover reaches the wrapper of the tooltip, as with a mouse
     play: async ({ canvasElement }) => {
         await userEvent.hover(within(canvasElement).getByText('Badge'), { pointerEventsCheck: 0 });
-        await within(document.body).findByRole('tooltip');
+        await screen.findByRole('tooltip');
     },
     args: {
         children: <Badge label="Badge"/>,
@@ -154,5 +164,8 @@ const PrimaryNavTemplate = () => {
 
 export const PrimaryNavTooltip: Story = {
     render: PrimaryNavTemplate,
-    play: showTooltip(canvas => canvas.getByRole('button', { name: /^My profile/ })),
+    play: async ({ canvasElement }) => {
+        await userEvent.hover(within(canvasElement).getByRole('button', { name: 'My profile username as a subtitle' }));
+        await screen.findByRole('tooltip');
+    },
 };

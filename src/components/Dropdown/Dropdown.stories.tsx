@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { action } from 'storybook/actions';
-import { userEvent, within } from 'storybook/test';
+import { screen, userEvent, within } from 'storybook/test';
 
 import markdownNotes from './Dropdown.md?raw';
 import { Dropdown } from './index';
@@ -23,7 +23,7 @@ import type { StoryObj } from '@storybook/react-vite';
 export default {
     title: 'Components/Dropdown',
     component: Dropdown,
-
+    tags: ['combobox'],
     parameters: {
         layout: 'centered',
         componentSubtitle: 'A select that also handles multiple and nested values.',
@@ -39,7 +39,7 @@ type Story = StoryObj<typeof Dropdown>;
 export const FlatData: Story = {
     play: async ({ canvasElement }) => {
         await userEvent.click(within(canvasElement).getByRole('listbox', { name: 'Select something' }));
-        await within(document.body).findByRole('list');
+        await screen.findByRole('list');
     },
     render: (args: Omit<DropdownProps, 'value' | 'values' | 'data' | 'treeData'>) => {
         const [currentOption, setCurrentOption] = useState<DropdownDataOption | null>(null);
@@ -103,7 +103,11 @@ export const FlatData: Story = {
     },
 };
 
-export const FlatDataMultiple = {
+export const FlatDataMultiple: Story = {
+    play: async ({ canvasElement }) => {
+        await userEvent.click(within(canvasElement).getByRole('listbox', { name: 'Select something' }));
+        await screen.findByRole('list');
+    },
     render: (args: Omit<DropdownProps, 'value' | 'values' | 'data' | 'treeData'>) => {
         const [currentOptionData, setCurrentOptionData] = useState<DropdownDataOption[]>([]);
         const [currentPill, setCurrentPill] = useState<DropdownDataOption[]>([]);
@@ -153,7 +157,11 @@ export const FlatDataMultiple = {
     },
 };
 
-export const GroupedData = {
+export const GroupedData: Story = {
+    play: async ({ canvasElement }) => {
+        await userEvent.click(within(canvasElement).getByRole('listbox', { name: 'Select something' }));
+        await screen.findByRole('list');
+    },
     render: (args: Omit<DropdownProps, 'value' | 'values' | 'data' | 'treeData'>) => {
         const [currentOptionGrouped, setCurrentOptionGrouped] = useState<DropdownDataOption | null>(null);
         const [currentImage, setCurrentImage] = useState<DropdownDataOption | null>(null);
@@ -210,7 +218,11 @@ export const GroupedData = {
     },
 };
 
-export const GroupedDataMultiple = {
+export const GroupedDataMultiple: Story = {
+    play: async ({ canvasElement }) => {
+        await userEvent.click(within(canvasElement).getByRole('listbox', { name: 'Select something' }));
+        await screen.findByRole('list');
+    },
     render: (args: Omit<DropdownProps, 'value' | 'values' | 'data' | 'treeData'>) => {
         const [currentOptionDataGrouped, setCurrentOptionDataGrouped] = useState<DropdownDataOption[]>([]);
         const [currentPill, setCurrentPill] = useState<DropdownDataOption[]>([]);
@@ -259,7 +271,11 @@ export const GroupedDataMultiple = {
     },
 };
 
-export const TreeData = {
+export const TreeData: Story = {
+    play: async ({ canvasElement }) => {
+        await userEvent.click(within(canvasElement).getByRole('listbox', { name: 'Select something' }));
+        await screen.findByRole('list');
+    },
     render: (args: Omit<DropdownProps, 'value' | 'values' | 'data' | 'treeData'>) => {
         const [currentOptionTree, setCurrentOptionTree] = useState<DropdownDataOption | null>(null);
         const [currentLanguage, setCurrentLanguage] = useState<DropdownDataOption | null>(null);
@@ -300,7 +316,11 @@ export const TreeData = {
     },
 };
 
-export const TreeDataMultiple = {
+export const TreeDataMultiple: Story = {
+    play: async ({ canvasElement }) => {
+        await userEvent.click(within(canvasElement).getByRole('listbox', { name: 'Select something' }));
+        await screen.findByRole('list');
+    },
     render: (args: Omit<DropdownProps, 'value' | 'values' | 'data' | 'treeData'>) => {
         const [currentOptionDataMultiple, setCurrentOptionDataMultiple] = useState<DropdownDataOption[]>([]);
         const [currentPill, setCurrentPill] = useState<DropdownDataOption[]>([]);

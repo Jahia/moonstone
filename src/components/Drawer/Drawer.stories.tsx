@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { userEvent, within } from 'storybook/test';
+import { screen, userEvent, within } from 'storybook/test';
 
 import { Drawer } from './Drawer';
 import markdownNotes from './Drawer.md?raw';
@@ -10,7 +10,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 const meta = {
     title: 'Components/Drawer',
     component: Drawer,
-    tags: ['beta'],
+    tags: ['beta', 'overlay'],
     parameters: {
         layout: 'fullscreen',
         componentSubtitle: 'Supplementary content beside the page.',
@@ -24,7 +24,7 @@ type Story = StoryObj<typeof meta>;
 export const Playground: Story = {
     play: async ({ canvasElement }) => {
         await userEvent.click(within(canvasElement).getByRole('button', { name: 'Toggle drawer' }));
-        await within(canvasElement).findByRole('complementary', { name: 'Drawer title' });
+        await screen.findByRole('complementary', { name: 'Drawer title' });
     },
     render: (args) => {
         const [open, setOpen] = useState(false);

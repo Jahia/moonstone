@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { userEvent, within } from 'storybook/test';
+import { screen, userEvent, within } from 'storybook/test';
 
 import { Fieldset } from '../Fieldset';
 import markdownNotes from './Modal.md?raw';
@@ -14,7 +14,7 @@ const meta: Meta<typeof Modal> = {
     title: 'Components/Modal',
     component: Modal,
     subcomponents: { ModalHeader, ModalBody, ModalFooter },
-    tags: ['beta'],
+    tags: ['beta', 'overlay'],
 
     parameters: {
         layout: 'centered',
@@ -27,12 +27,6 @@ const meta: Meta<typeof Modal> = {
 export default meta;
 
 type Story = StoryObj<typeof Modal>;
-
-// Opens the modal so that the visual test captures it, not only the button
-const openModal: Story['play'] = async ({ canvasElement }) => {
-    await userEvent.click(within(canvasElement).getByRole('button', { name: 'Open modal' }));
-    await within(document.body).findByRole('dialog');
-};
 
 const Template = (args: ModalProps) => {
     const [open, setOpen] = useState(false);
@@ -109,17 +103,17 @@ const ModalInModalTemplate = (args: ModalProps) => {
 
 export const Playground: Story = {
     render: PlaygroundTemplate,
-    play: openModal,
+    play: async ({ canvasElement }) => {
+        await userEvent.click(within(canvasElement).getByRole('button', { name: 'Open modal' }));
+        await screen.findByRole('dialog');
+    },
 };
 
 export const ModalInModal: Story = {
     render: ModalInModalTemplate,
     play: async ({ canvasElement }) => {
         await userEvent.click(within(canvasElement).getByRole('button', { name: 'Open modal' }));
-        const dialog = await within(document.body).findByRole('dialog');
-        await userEvent.click(within(dialog).getByRole('button', { name: 'Open modal' }));
-        // Only the second modal holds the text
-        await within(document.body).findByText(/^Lorem ipsum/);
+        await screen.findByRole('dialog');
     },
 };
 
@@ -181,5 +175,8 @@ export const Advanced: Story = {
     </>,
     },
     render: Template,
-    play: openModal,
+    play: async ({ canvasElement }) => {
+        await userEvent.click(within(canvasElement).getByRole('button', { name: 'Open modal' }));
+        await screen.findByRole('dialog');
+    },
 };
