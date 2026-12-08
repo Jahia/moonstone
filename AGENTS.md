@@ -42,7 +42,8 @@ each exported component. It is public: never rename or remove it.
 - Where the props go to an inner element (`Checkbox`, `CheckboxItem`, `Switch`, `RadioItem`,
   `BreadcrumbItem`, the inputs, `CardSelector`), `rootAttributes` carries the `data-*` attributes
   of the root, such as `data-sel-role`.
-- The spec of each component passes `data-moonstone="Foo"` and checks the name on its root.
+- The spec of each component checks the name on its root. When the name comes after `{...props}`,
+  the check passes `data-moonstone="Foo"`.
 - Not named: inner parts, such as the overlay of `Menu` or the bubble of `Tooltip`, the layouts and
   `GlobalStyle`. A `Dropdown` list shows `Menu` with `data`, `TreeViewMenu` with `treeData`.
 
