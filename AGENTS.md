@@ -30,6 +30,22 @@
 - Files synced from the org's `.github` repo (such as `.github/instructions/changelog.instructions.md`)
   are out of scope: do not edit them.
 
+## `data-moonstone`
+
+Product tests select a component by `data-moonstone="<ComponentName>"`, set on the root element of
+each exported component. It is public: never rename or remove it.
+
+- The name comes after `{...props}`, so a consumer cannot replace it.
+- A component that another Moonstone component uses as its root sets the name before `{...props}`,
+  so the outer component shows its own name: `Typography`, `ListItem`, `Table`, `Button`, `Paper`,
+  `Dropdown`, `SearchInput`, `ResizableBox` and the two `ButtonToggle` variants.
+- Where the props go to an inner element (`Checkbox`, `CheckboxItem`, `Switch`, `RadioItem`,
+  `BreadcrumbItem`, the inputs, `CardSelector`), `rootAttributes` carries the `data-*` attributes
+  of the root, such as `data-sel-role`.
+- The spec of each component passes `data-moonstone="Foo"` and checks the name on its root.
+- Not named: inner parts, such as the overlay of `Menu` or the bubble of `Tooltip`, the layouts and
+  `GlobalStyle`. A `Dropdown` list shows `Menu` with `data`, `TreeViewMenu` with `treeData`.
+
 ## Skills
 
 Skills live in `.agents/skills/<name>/`: `SKILL.md` holds the workflow, `references/` holds the
