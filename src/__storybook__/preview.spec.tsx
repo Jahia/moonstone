@@ -38,7 +38,7 @@ describe('renderIconArgs', () => {
 });
 
 describe('tags', () => {
-    it('should keep every story in the visual tests, except a story with !test-visual', () => {
+    it('should add the test-visual tag to every story, except a story with !test-visual', () => {
         const stories = composeStories({
             default: { title: 'Tags', component: () => null },
             Kept: {},
