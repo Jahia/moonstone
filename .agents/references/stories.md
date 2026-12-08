@@ -45,7 +45,6 @@ export const Default = {
 ## Tags
 
 A tag is in lowercase: one word, or words joined by hyphens. A component can have several tags.
-Each family below states the form of the name of its tags.
 
 ### Status
 
@@ -88,7 +87,7 @@ example stories come after them.
 
 | Story | When | What it shows |
 |---|---|---|
-| `Default` | always | The component rendered from its `args`, which are the props of the Example of `<Component>.md`, except a data set: `Default` takes the data set of `src/data/` named after the component, such as `dropdownData`. When the component has both modes, `Default` uses the uncontrolled mode: it passes no prop of the controlled mode. It has a `render` function only to add what the component needs around it: the trigger of an `overlay`, or the parent of a sub-component. The Docs page shows it first, and its Controls act on it. |
+| `Default` | always | The component rendered from its `args`, which are the props of the Example of `<Component>.md`, except a data set: `Default` takes the data set of `src/data/` named after the component, such as `dropdownData`. When the component has both modes, `Default` uses the uncontrolled mode: it passes no prop of the controlled mode. It has a `render` function only to add what the component needs around it: the trigger of an `overlay`, or the parent of a sub-component. |
 | `Overview` | the component has a `variant` prop, a `color` prop, an optional part or the `interactive` tag | The component with each optional part, in each variant, color and state: see *The Overview and Reversed stories*. |
 | `Sizes` | the component has a `size` prop | Every value of `size`: see *The Sizes story*. |
 | `Reversed` | the component has an `isReversed` prop | The `Overview` stories with `isReversed: true`, or `Default` with `isReversed: true` when the component has no `Overview` story. |
@@ -100,7 +99,7 @@ A component has both modes when it has a prop for a value and a prop for the ini
 that value, whose name starts with `default` or `isDefault`: `value` and `defaultValue`,
 `isPressed` and `defaultPressed`, `isExpanded` and `isDefaultExpanded`. The first prop of each
 pair is a prop of the controlled mode, which only `Controlled` passes. A component with both
-modes has no `Uncontrolled` story: `Default` shows the uncontrolled mode.
+modes has no `Uncontrolled` story.
 
 ### Example stories
 
@@ -212,7 +211,6 @@ An item for each state, in this order:
 
 - The label of an item is its `label` prop. An item of a component with no `label` prop, or with
   a `@deprecated` one, has no label.
-- The state at rest is named `default`, in the label of its item and in its `data-state`.
 - `parameters.pseudo` selects the items of each forced state by their `data-state`, and forces
   the state in Storybook and in the screenshot. A `play` function cannot show the hover and active states.
 

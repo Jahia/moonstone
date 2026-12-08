@@ -205,8 +205,7 @@ The props' JSDoc is user-facing: the IDE shows it, and Storybook renders it as t
 
 ## Wiring into Storybook
 
-The meta of `<Component>.stories.*` holds these fields of the documentation. The rest of the file
-follows `.agents/references/stories.md`.
+The meta of `<Component>.stories.*` holds these fields of the documentation.
 
 ```tsx
 import markdownNotes from './<Component>.md?raw';

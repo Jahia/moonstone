@@ -1,9 +1,7 @@
 import { composeStories } from '@storybook/react';
 
 // @ts-expect-error preview is js not ts
-import * as projectAnnotations from '../../.storybook/preview.jsx';
-// @ts-expect-error preview is js not ts
-import { decorators, parameters } from '../../.storybook/preview.jsx';
+import { decorators, parameters, tags } from '../../.storybook/preview.jsx';
 import { iconElements } from './iconArgType';
 
 const sortTitles = (titles: string[]) => titles.map(title => ({ title })).sort(parameters.options.storySort).map(({ title }) => title);
@@ -45,7 +43,7 @@ describe('tags', () => {
             default: { title: 'Tags', component: () => null },
             Kept: {},
             Left: { tags: ['!test-visual'] },
-        }, projectAnnotations);
+        }, { tags });
 
         expect(stories.Kept.tags).toContain('test-visual');
         expect(stories.Left.tags).not.toContain('test-visual');
