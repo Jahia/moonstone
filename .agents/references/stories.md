@@ -273,8 +273,9 @@ The code of a story is an example of implementation: the manifest gives it to th
 - An `id` that a story adds to make each `id` unique is the `id` of `Default`, followed by `-` and
   the `data-state` of the item, or by `-` and its position from 1: `content-hover`, `content-1`.
 - A story never gives a prop its default value as a literal, such as `isDisabled: false`.
-- A story holds no state, except `Controlled` and an example story whose name starts with
-  `Controlled`, such as `ControlledMultiple`.
+- A story holds no state, except `Controlled`, an example story whose name starts with
+  `Controlled`, and a story of an `overlay` that opens through a prop: it holds that prop in a
+  state, and its trigger sets it.
 - The story gives the same screenshot on every run: no network request, no random value, no
   current date or time, no animation. A fixed date is allowed.
 - The story holds no code for a test: no `data-testid`, no delay, no mock of a Moonstone
