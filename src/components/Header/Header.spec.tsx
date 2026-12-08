@@ -14,7 +14,7 @@ describe('Header', () => {
     });
 
     it('should display additional attributes', () => {
-        render(<Header data-custom="test" data-testid="test-header" title="title"/>);
+        render(<Header data-custom="test" data-moonstone="Foo" data-testid="test-header" title="title"/>);
         expect(screen.getByTestId('test-header')).toHaveAttribute('data-custom', 'test');
         expect(screen.getByTestId('test-header')).toHaveAttribute('data-moonstone', 'Header');
     });

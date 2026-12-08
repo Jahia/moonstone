@@ -9,6 +9,7 @@ describe('ButtonToggle', () => {
     it('should render', () => {
         render(
             <ButtonToggle
+                data-moonstone="Foo"
                 data-testid="moonstone-buttonToggle"
                 label="test me"
             />,
@@ -28,6 +29,11 @@ describe('ButtonToggle', () => {
         );
         expect(screen.getByTestId('controlled')).toHaveAttribute('data-moonstone', 'ControlledButtonToggle');
         expect(screen.getByTestId('uncontrolled')).toHaveAttribute('data-moonstone', 'UncontrolledButtonToggle');
+    });
+
+    it('should name a pressed ButtonToggle', () => {
+        render(<ButtonToggle isPressed data-moonstone="Foo" data-testid="moonstone-buttonToggle" label="test me"/>);
+        expect(screen.getByTestId('moonstone-buttonToggle')).toHaveAttribute('data-moonstone', 'ButtonToggle');
     });
 
     it('should display additional className', () => {

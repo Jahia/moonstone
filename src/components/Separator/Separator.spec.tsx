@@ -35,7 +35,7 @@ describe('Separator', () => {
     });
 
     it('should add extra attribute', () => {
-        render(<Separator data-custom="extra"/>);
+        render(<Separator data-custom="extra" data-moonstone="Foo"/>);
         expect(screen.getByRole('separator')).toHaveAttribute('data-custom', 'extra');
         expect(screen.getByRole('separator')).toHaveAttribute('data-moonstone', 'Separator');
     });

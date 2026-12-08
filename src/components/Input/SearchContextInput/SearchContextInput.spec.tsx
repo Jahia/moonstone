@@ -17,13 +17,20 @@ const requiredProps = {
 };
 
 describe('SearchContextInput', () => {
+    it('should set rootAttributes on its root', () => {
+        const { container } = render(<SearchContextInput {...requiredProps} rootAttributes={{ 'data-sel-role': 'pick' }}/>);
+        const roots = container.querySelectorAll('[data-sel-role="pick"]');
+        expect(roots).toHaveLength(1);
+        expect(roots[0]).toHaveAttribute('data-moonstone', 'SearchContextInput');
+    });
+
     it('should render', () => {
         render(<SearchContextInput {...requiredProps} data-testid="moonstone-input"/>);
         expect(screen.getByTestId('moonstone-input')).toBeInTheDocument();
     });
 
     it('should have the role search', () => {
-        render(<SearchContextInput {...requiredProps}/>);
+        render(<SearchContextInput data-moonstone="Foo" {...requiredProps}/>);
         expect(screen.getByRole('search')).toBeInTheDocument();
         expect(screen.getByRole('search')).toHaveAttribute('data-moonstone', 'SearchContextInput');
     });

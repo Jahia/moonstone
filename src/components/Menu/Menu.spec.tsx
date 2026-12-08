@@ -5,7 +5,7 @@ import { Menu, MenuItem } from './index';
 
 describe('Menu', () => {
     it('should not display the menu if isDisplayed is false', () => {
-        render(<Menu isDisplayed={false} data-testid="moonstone-menu">Here is my content</Menu>);
+        render(<Menu isDisplayed={false} data-moonstone="Foo" data-testid="moonstone-menu">Here is my content</Menu>);
         expect(screen.getByTestId('moonstone-menu')).toHaveClass('moonstone-hidden');
         expect(screen.getByTestId('moonstone-menu')).toHaveAttribute('data-moonstone', 'Menu');
     });

@@ -5,6 +5,13 @@ import { Input } from './index';
 import { Love } from '~/icons';
 
 describe('Input', () => {
+    it('should set rootAttributes on its root', () => {
+        const { container } = render(<Input rootAttributes={{ 'data-sel-role': 'pick' }}/>);
+        const roots = container.querySelectorAll('[data-sel-role="pick"]');
+        expect(roots).toHaveLength(1);
+        expect(roots[0]).toHaveAttribute('data-moonstone', 'Input');
+    });
+
     it('should render', () => {
         render(<Input data-testid="moonstone-input"/>);
         expect(screen.getByTestId('moonstone-input')).toBeInTheDocument();
@@ -16,7 +23,7 @@ describe('Input', () => {
     });
 
     it('should display additional attributes', () => {
-        const { container } = render(<Input data-test="test"/>);
+        const { container } = render(<Input data-moonstone="Foo" data-test="test"/>);
         expect(
             container.querySelector('[data-test="test"]'),
         ).toBeInTheDocument();
@@ -67,8 +74,8 @@ describe('Input', () => {
     });
 
     it('should display SearchInput when variant is set to search', () => {
-        render(<Input variant="search"/>);
-        expect(screen.getByRole('search')).toBeInTheDocument();
+        render(<Input data-moonstone="Foo" variant="search"/>);
+        expect(screen.getByRole('search')).toHaveAttribute('data-moonstone', 'Input');
     });
 });
 

@@ -9,7 +9,7 @@ describe('Badge', () => {
     });
 
     it('should add additional attributes', () => {
-        render(<Badge data-custom="test" data-testid="moonstone-badge" label="3"/>);
+        render(<Badge data-custom="test" data-moonstone="Foo" data-testid="moonstone-badge" label="3"/>);
         expect(screen.getByTestId('moonstone-badge')).toHaveAttribute('data-custom', 'test');
         expect(screen.getByTestId('moonstone-badge')).toHaveAttribute('data-moonstone', 'Badge');
     });

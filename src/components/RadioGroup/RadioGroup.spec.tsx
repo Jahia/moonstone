@@ -23,6 +23,7 @@ describe('RadioGroup', () => {
     it('should display additional attributes', () => {
         render(
             <RadioGroup
+                data-moonstone="Foo"
                 {...requiredProps}
                 data-testid="moonstone-radioGroup"
             >

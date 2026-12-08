@@ -8,6 +8,7 @@ describe('CustomDropdown', () => {
     it('should display', () => {
         render(
             <CustomDropdown
+                data-moonstone="Foo"
                 data-testid="moonstone-dropdown"
                 label="dropdown action"
             >

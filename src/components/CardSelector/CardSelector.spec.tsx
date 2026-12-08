@@ -11,8 +11,17 @@ const requiredProps = {
 };
 
 describe('CardSelector', () => {
+    it('should set rootAttributes on its root, with or without an error', () => {
+        const { container, rerender } = render(<CardSelector {...requiredProps} rootAttributes={{ 'data-sel-role': 'pick' }}/>);
+        expect(container.querySelectorAll('[data-sel-role="pick"]')).toHaveLength(1);
+        expect(container.querySelector('[data-sel-role="pick"]')).toHaveAttribute('data-moonstone', 'CardSelector');
+        rerender(<CardSelector {...requiredProps} hasError errorMessage="error message" rootAttributes={{ 'data-sel-role': 'pick' }}/>);
+        expect(container.querySelectorAll('[data-sel-role="pick"]')).toHaveLength(1);
+        expect(container.querySelector('[data-sel-role="pick"]')).toHaveAttribute('data-moonstone', 'CardSelector');
+    });
+
     it('should display additional class names on the card that holds the button', () => {
-        const { container } = render(<CardSelector {...requiredProps} className="extra"/>);
+        const { container } = render(<CardSelector data-moonstone="Foo" {...requiredProps} className="extra"/>);
         expect(container.querySelector('.extra')).toContainElement(screen.getByRole('button', { name: 'card name' }));
         expect(container.querySelector('.extra')).toHaveAttribute('data-moonstone', 'CardSelector');
     });
@@ -158,10 +167,19 @@ describe('CardSelector', () => {
     });
 
     it('should display errorCardSelector if hasError', () => {
-        render(<CardSelector {...requiredProps} hasError data-testid="card-selector" errorMessage="error message"/>);
+        render(
+            <CardSelector
+                {...requiredProps}
+                hasError
+                data-moonstone="Foo"
+                data-testid="card-selector"
+                errorMessage="error message"
+            />,
+        );
         expect(screen.getByTestId('card-selector')).toHaveClass(
             'moonstone-cardSelector_error',
         );
+        expect(screen.getByTestId('card-selector')).toHaveAttribute('data-moonstone', 'CardSelector');
     });
 
     it('should be disabled even if hasError', () => {

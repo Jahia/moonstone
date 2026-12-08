@@ -19,7 +19,7 @@ describe('TablePagination', () => {
 
     it('should display', () => {
         render(
-            <TablePagination {...requiredProps} data-testid="table-pagination"/>,
+            <TablePagination data-moonstone="Foo" {...requiredProps} data-testid="table-pagination"/>,
         );
         expect(screen.getByTestId('table-pagination')).toBeInTheDocument();
         expect(screen.getByTestId('table-pagination')).toHaveAttribute('data-moonstone', 'TablePagination');

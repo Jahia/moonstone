@@ -1,7 +1,8 @@
 import type React from 'react';
 import type { ThumbnailSrc, ThumbnailVariant } from '~/components/Thumbnail/Thumbnail.types';
+import type { RootAttributes } from '~/types/DataAttributes.types';
 
-type BasicProps = Omit<React.ComponentPropsWithRef<'button'>, 'className' | 'id' | 'onClick'> & {
+type BasicProps = Omit<React.ComponentPropsWithRef<'button'>, 'className' | 'id' | 'onClick'> & RootAttributes & {
     /** Thumbnail URL or React element */
     thumbnail?: ThumbnailSrc;
     /** Alt text for thumbnail image */

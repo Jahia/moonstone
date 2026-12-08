@@ -18,6 +18,7 @@ describe('CheckboxGroup', () => {
     it('should display additional attributes', () => {
         render(
             <CheckboxGroup
+                data-moonstone="Foo"
                 data-testid="moonstone-checkboxGroup"
                 name="test-grouped-checkboxes"
             >

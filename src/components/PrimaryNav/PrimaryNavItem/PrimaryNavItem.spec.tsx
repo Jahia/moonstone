@@ -13,7 +13,7 @@ describe('NavItem', () => {
 
     it('should add extra attribute', () => {
         render(
-            <PrimaryNavItem data-custom="extra" data-testid="primaryNav-item"/>,
+            <PrimaryNavItem data-custom="extra" data-moonstone="Foo" data-testid="primaryNav-item"/>,
         );
         expect(screen.getByTestId('primaryNav-item')).toHaveAttribute(
             'data-custom',

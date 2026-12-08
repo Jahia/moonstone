@@ -23,7 +23,7 @@ describe('Accordion', () => {
 
     it('should add extra attribute on Accordion', () => {
         render(
-            <Accordion data-custom="extra" data-testid="id"><div/></Accordion>,
+            <Accordion data-custom="extra" data-moonstone="Foo" data-testid="id"><div/></Accordion>,
         );
         expect(screen.getByTestId('id')).toHaveAttribute(
             'data-custom',

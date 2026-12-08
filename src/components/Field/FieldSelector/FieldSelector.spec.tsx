@@ -18,6 +18,7 @@ describe('FieldSelector', () => {
         render(
             <FieldSelector
                 className="extra"
+                data-moonstone="Foo"
                 data-testid="field-selector"
                 selector={<textarea placeholder="Input value"/>}
             />,

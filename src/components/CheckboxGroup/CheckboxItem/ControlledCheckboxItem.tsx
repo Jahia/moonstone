@@ -10,7 +10,7 @@ import type { ControlledCheckboxItemProps } from './CheckboxItem.types';
 import styles from './CheckboxItem.module.scss';
 
 export const ControlledCheckboxItem: React.FC<ControlledCheckboxItemProps> = ({
-    className, id, value, label, description, isDisabled, isReadOnly, onChange, name, ...props
+    className, id, value, label, description, isDisabled, isReadOnly, onChange, name, rootAttributes, ...props
 }) => {
     const context = React.useContext(CheckboxGroupContext);
 
@@ -29,6 +29,7 @@ export const ControlledCheckboxItem: React.FC<ControlledCheckboxItemProps> = ({
                 className,
             )}
             component="label"
+            {...rootAttributes}
             data-moonstone="CheckboxItem"
             ref={containerRef}
             variant="body"

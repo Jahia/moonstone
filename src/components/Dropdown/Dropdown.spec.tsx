@@ -549,6 +549,11 @@ describe('DropdownMenu', () => {
             screen.queryByTestId('moonstone-dropdownMenu'),
         ).not.toBeInTheDocument();
     });
+
+    it('should name its menu Menu', () => {
+        render(<DropdownMenu isDisplayed data={[{ label: 'Option 1', value: '1' }]} handleKeyPress={vi.fn()} handleSelect={vi.fn()}/>);
+        expect(screen.getByRole('list')).toHaveAttribute('data-moonstone', 'Menu');
+    });
 });
 
 const TreeViewMenuSizes = ['minWidth', 'maxWidth', 'maxHeight'];

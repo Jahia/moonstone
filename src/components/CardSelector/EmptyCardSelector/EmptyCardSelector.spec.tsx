@@ -9,6 +9,7 @@ describe('EmptyCardSelector', () => {
         render(
             <EmptyCardSelector
                 className="extra"
+                data-moonstone="Foo"
                 data-testid="empty-card-selector"
             />,
         );

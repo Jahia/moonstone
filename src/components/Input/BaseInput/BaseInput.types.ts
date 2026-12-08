@@ -1,8 +1,8 @@
 import React from 'react';
 
-import type { DataAttributes } from '~/types/DataAttributes.types';
+import type { DataAttributes, RootAttributes } from '~/types/DataAttributes.types';
 
-type BasicBaseInputProps = Omit<React.ComponentPropsWithRef<'input'>, 'size' | 'value' | 'role' | 'placeholder' | 'className'> & DataAttributes & {
+type BasicBaseInputProps = Omit<React.ComponentPropsWithRef<'input'>, 'size' | 'value' | 'role' | 'placeholder' | 'className'> & DataAttributes & RootAttributes & {
     /**
      * ID of the input
      */

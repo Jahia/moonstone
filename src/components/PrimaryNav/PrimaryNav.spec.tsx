@@ -36,7 +36,7 @@ describe('PrimaryNav', () => {
     });
 
     it('should add extra attribute', () => {
-        render(<PrimaryNav data-custom="extra" {...props}/>);
+        render(<PrimaryNav data-custom="extra" data-moonstone="Foo" {...props}/>);
         expect(screen.getByRole('navigation')).toHaveAttribute('data-custom', 'extra');
         expect(screen.getByRole('navigation')).toHaveAttribute('data-moonstone', 'PrimaryNav');
     });

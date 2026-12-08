@@ -8,6 +8,7 @@ describe('EmptyData', () => {
         render(
             <EmptyData
                 className="extra"
+                data-moonstone="Foo"
                 data-testid="empty-data"
                 message="Empty"
             />,

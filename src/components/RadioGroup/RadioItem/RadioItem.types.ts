@@ -1,6 +1,8 @@
 import React from 'react';
 
-export type RadioItemProps = Omit<React.ComponentPropsWithoutRef<'input'>, 'className' | 'id' | 'value' | 'onFocus' | 'onBlur'> & {
+import type { RootAttributes } from '~/types/DataAttributes.types';
+
+export type RadioItemProps = Omit<React.ComponentPropsWithoutRef<'input'>, 'className' | 'id' | 'value' | 'onFocus' | 'onBlur'> & RootAttributes & {
     /**
      * Id of the radio input. It also links the input to its label and description.
      */

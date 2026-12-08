@@ -4,7 +4,7 @@ import { SortIndicator } from './index';
 
 describe('SortIndicator', () => {
     it('should display', () => {
-        render(<SortIndicator data-testid="moonstone-SortIndicator"/>);
+        render(<SortIndicator data-moonstone="Foo" data-testid="moonstone-SortIndicator"/>);
         expect(screen.getByTestId('moonstone-SortIndicator')).toBeInTheDocument();
         expect(screen.getByTestId('moonstone-SortIndicator')).toHaveAttribute('data-moonstone', 'SortIndicator');
     });

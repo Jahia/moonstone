@@ -4,7 +4,7 @@ import { Chip } from './index';
 
 describe('Chip', () => {
     it('should render', () => {
-        render(<Chip data-testid="moonstone-chip"/>);
+        render(<Chip data-moonstone="Foo" data-testid="moonstone-chip"/>);
         expect(screen.getByTestId('moonstone-chip')).toBeInTheDocument();
         expect(screen.getByTestId('moonstone-chip')).toHaveAttribute('data-moonstone', 'Chip');
     });

@@ -98,6 +98,7 @@ describe('DataTable', () => {
             <DataTable
                 columns={columns}
                 data={data}
+                data-moonstone="Foo"
                 primaryKey="id"
             />,
         );

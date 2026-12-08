@@ -16,7 +16,7 @@ describe('Textarea', () => {
     });
 
     it('should display additional attributes', () => {
-        const { container } = render(<Textarea data-test="test"/>);
+        const { container } = render(<Textarea data-moonstone="Foo" data-test="test"/>);
         expect(
             container.querySelector('[data-test="test"]'),
         ).toBeInTheDocument();

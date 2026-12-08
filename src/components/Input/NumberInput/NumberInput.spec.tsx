@@ -4,8 +4,15 @@ import userEvent from '@testing-library/user-event';
 import { NumberInput } from './index';
 
 describe('NumberInput', () => {
+    it('should set rootAttributes on its root', () => {
+        const { container } = render(<NumberInput rootAttributes={{ 'data-sel-role': 'pick' }}/>);
+        const roots = container.querySelectorAll('[data-sel-role="pick"]');
+        expect(roots).toHaveLength(1);
+        expect(roots[0]).toHaveAttribute('data-moonstone', 'NumberInput');
+    });
+
     it('should render', () => {
-        const { container } = render(<NumberInput data-testid="moonstone-numberInput"/>);
+        const { container } = render(<NumberInput data-moonstone="Foo" data-testid="moonstone-numberInput"/>);
         expect(screen.getByTestId('moonstone-numberInput')).toBeInTheDocument();
         expect(container.firstChild).toHaveAttribute('data-moonstone', 'NumberInput');
     });

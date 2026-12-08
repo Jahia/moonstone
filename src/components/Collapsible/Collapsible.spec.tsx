@@ -8,6 +8,7 @@ describe('Collapsible', () => {
         render(
             <Collapsible
                 className="extra"
+                data-moonstone="Foo"
                 data-testid="moonstone-collapsible"
                 label="test"
             >

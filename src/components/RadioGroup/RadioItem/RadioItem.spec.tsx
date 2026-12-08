@@ -5,6 +5,13 @@ import { RadioGroup } from '../RadioGroup';
 import { RadioItem } from './index';
 
 describe('radio', () => {
+    it('should set rootAttributes on its root', () => {
+        const { container } = render(<RadioGroup name="test-name"><RadioItem id="radio-01" label="radio 01" rootAttributes={{ 'data-sel-role': 'pick' }} value="01"/><RadioItem id="radio-02" label="radio 02" value="02"/></RadioGroup>);
+        const roots = container.querySelectorAll('[data-sel-role="pick"]');
+        expect(roots).toHaveLength(1);
+        expect(roots[0]).toHaveAttribute('data-moonstone', 'RadioItem');
+    });
+
     it('should display additional class names', () => {
         const className = 'test';
         const { container } = render(

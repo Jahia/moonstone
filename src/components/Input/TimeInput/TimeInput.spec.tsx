@@ -9,6 +9,13 @@ const emittedTime = (handleChange: ReturnType<typeof vi.fn>) =>
     (handleChange.mock.lastCall?.[1] as Temporal.PlainTime | null)?.toString({ smallestUnit: 'minute' }) ?? null;
 
 describe('TimeInput', () => {
+    it('should set rootAttributes on its root', () => {
+        const { container } = render(<TimeInput rootAttributes={{ 'data-sel-role': 'pick' }}/>);
+        const roots = container.querySelectorAll('[data-sel-role="pick"]');
+        expect(roots).toHaveLength(1);
+        expect(roots[0]).toHaveAttribute('data-moonstone', 'TimeInput');
+    });
+
     it('should render empty when uncontrolled without a default value', () => {
         const { container } = render(<TimeInput/>);
 

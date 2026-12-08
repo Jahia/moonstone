@@ -19,7 +19,7 @@ describe('SecondaryNav', () => {
 
     it('should add extra attribute', () => {
         render(
-            <SecondaryNav {...requiredProps} data-custom="extra" data-testid="secondary-nav">
+            <SecondaryNav data-moonstone="Foo" {...requiredProps} data-custom="extra" data-testid="secondary-nav">
                 content here
             </SecondaryNav>,
         );

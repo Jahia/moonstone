@@ -66,7 +66,7 @@ describe('ButtonGroup', () => {
 
     it('should add additional attribute', () => {
         render(
-            <ButtonGroup data-custom="extra">
+            <ButtonGroup data-custom="extra" data-moonstone="Foo">
                 <Button label="One" onClick={() => null}/>
                 <Button label="One" onClick={() => null}/>
             </ButtonGroup>,

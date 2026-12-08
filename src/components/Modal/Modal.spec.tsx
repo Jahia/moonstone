@@ -12,7 +12,7 @@ describe('Modal', () => {
     });
 
     it('should add extra classname', () => {
-        render(<Modal isOpen className="extra" data-testid="moonstone-modal"><ModalBody>Modal content</ModalBody></Modal>);
+        render(<Modal isOpen className="extra" data-moonstone="Foo" data-testid="moonstone-modal"><ModalBody>Modal content</ModalBody></Modal>);
         expect(screen.getByTestId('moonstone-modal')).toHaveClass('extra');
         expect(screen.getByTestId('moonstone-modal')).toHaveAttribute('data-moonstone', 'Modal');
     });

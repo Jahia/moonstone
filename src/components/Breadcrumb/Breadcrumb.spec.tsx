@@ -14,7 +14,7 @@ describe('Breadcrumb', () => {
 
     it('should display additional attributes', () => {
         render(
-            <Breadcrumb data-custom="extra" data-testid="breadcrumb">
+            <Breadcrumb data-custom="extra" data-moonstone="Foo" data-testid="breadcrumb">
                 <BreadcrumbItem label="item 1" onClick={() => null}/>
             </Breadcrumb>,
         );

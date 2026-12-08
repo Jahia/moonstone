@@ -10,7 +10,7 @@ describe('Tab', () => {
     });
 
     it('should pass props to the element', () => {
-        render(<Tab title="tabulation">toto</Tab>);
+        render(<Tab data-moonstone="Foo" title="tabulation">toto</Tab>);
         expect(screen.getByTitle('tabulation')).toBeInTheDocument();
         expect(screen.getByTitle('tabulation')).toHaveAttribute('data-moonstone', 'Tab');
     });
