@@ -29,7 +29,6 @@
 @forward './components/Paper/Paper.module.scss';
 @forward './components/Drawer/Drawer.module.scss';
 @forward './components/Thumbnail/Thumbnail.module.scss';
-@forward './components/Dropdown/CustomDropdown/CustomDropdown.module.scss';
 @forward './components/Pagination/Pagination.module.scss';
 @forward './components/CardSelector/CardSelector.module.scss';
 @forward './components/CardSelector/EmptyCardSelector/EmptyCardSelector.module.scss';
@@ -68,6 +67,9 @@
 @forward './components/Collapsible/Collapsible.module.scss';
 @forward './components/Menu/MenuItem.module.scss';
 @forward './components/Menu/Menu.module.scss';
+
+// After Menu, as its module imports it: its padding overrides the padding of the menu
+@forward './components/Dropdown/CustomDropdown/CustomDropdown.module.scss';
 @forward './components/Fieldset/Fieldset.module.scss';
 @forward './components/Typography/Typography.module.scss';
 @forward './components/Switch/Switch.module.scss';
