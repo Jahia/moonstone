@@ -91,9 +91,10 @@ export default defineConfig({
                     name: 'visual',
                     include: ['src/visual*.spec.tsx'],
                     // A visual test renders one story and takes one screenshot in less than 1 second, but
-                    // the screenshot of `Icons > _Default`, 34,000 pixels high, takes about 5 seconds.
+                    // the screenshot of `Icons > _Default`, 42,688 pixels high, takes about 6 seconds, and
+                    // about 18 seconds when it fails and makes its diff.
                     // Keep the timeout of toMatchScreenshot in src/visualStoriesSuite.tsx below this value.
-                    testTimeout: 10000,
+                    testTimeout: 30000,
                     browser: {
                         enabled: true,
                         headless: true,
@@ -119,6 +120,18 @@ export default defineConfig({
                                         height: window.innerHeight,
                                     }));
                                 await page.mouse.move(width - 1, height - 1);
+                            },
+                            // The orchestrator scales a tester iframe taller than the page
+                            setPageHeight: async ({ page }, height) => {
+                                const viewport = page.viewportSize();
+                                // A headed run with the UI sets no viewport and scales a tall iframe down:
+                                // debug a tall story with --browser.headless=false --browser.ui=false
+                                if (viewport) {
+                                    await page.setViewportSize({
+                                        ...viewport,
+                                        height,
+                                    });
+                                }
                             },
                         },
                         expect: {

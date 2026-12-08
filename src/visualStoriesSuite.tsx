@@ -1,7 +1,7 @@
 import { composeStories } from '@storybook/react';
 import { describe, expect, test } from 'vitest';
 import { render } from 'vitest-browser-react';
-import { commands, page } from 'vitest/browser';
+import { commands, page, server } from 'vitest/browser';
 
 // @ts-expect-error preview is js not ts
 import * as projectAnnotations from '../.storybook/preview.jsx';
@@ -13,6 +13,7 @@ declare module 'vitest/browser' {
     interface BrowserCommands {
         // Defined in the visual project of vite.config.mjs
         moveMouseOutOfStory: () => Promise<void>;
+        setPageHeight: (height: number) => Promise<void>;
     }
 }
 
@@ -26,6 +27,9 @@ const stories = import.meta.glob<never>('./**/*.stories.{js,jsx,ts,tsx}', { eage
 const ignore = new Map<string, `https://github.com/Jahia/moonstone/issues/${number}`>([
 ]);
 
+// The size of the tester iframe, which a story taller than it changes for its screenshot
+const { width, height } = server.config.browser.viewport;
+
 /**
  * Registers one visual test per story: move the mouse out of the story, render it, run its
  * `play` interaction if it has one, then compare a screenshot. Shared by visual.spec.tsx and
@@ -33,8 +37,14 @@ const ignore = new Map<string, `https://github.com/Jahia/moonstone/issues/${numb
  */
 export const runVisualStoriesSuite = () => {
     describe.for(Object.entries(stories))('%s', ([file, imports]) => {
-        test.for(Object.entries<ComposedStory>(composeStories(imports, projectAnnotations)))('%s', async ([name, Story], { skip }) => {
+        test.for(Object.entries<ComposedStory>(composeStories(imports, projectAnnotations)))('%s', async ([name, Story], { skip, signal }) => {
             skip(ignore.has(`${file}-${name}`));
+            // A tall story whose test timed out left the page and the iframe tall
+            if (window.innerHeight !== height) {
+                await page.viewport(width, height);
+                await commands.setPageHeight(height);
+            }
+
             // On Linux, Chromium hovers the element under a mouse that never moved, at the top-left
             // corner of the story. Move the mouse out before the render, so a `play` function can
             // still hover an element on purpose.
@@ -54,14 +64,31 @@ export const runVisualStoriesSuite = () => {
             // no height. An element with no height gives no screenshot, so that story is
             // screenshotted full-page too.
             const screenshotTarget = Story.play || container.offsetHeight === 0 ? document.body : container;
+            // The tester iframe paints only what it shows, so a story taller than the iframe gets a
+            // blank bottom: make the page, then the iframe, as tall as the story for its screenshot.
+            const storyHeight = Math.ceil(screenshotTarget.getBoundingClientRect().bottom);
+            const tall = storyHeight > height;
+            if (tall) {
+                await commands.setPageHeight(storyHeight);
+                await page.viewport(width, storyHeight);
+            }
+
             // Give expect.element a locator, not an element. With an element, expect.element runs a
             // failed toMatchScreenshot again until the test times out. Then the error shows only
             // "Test timed out". With a locator, toMatchScreenshot runs one time and shows its error.
             // The timeout of toMatchScreenshot is less than the testTimeout in vite.config.mjs, so an
             // unstable screenshot also shows its own error.
-            await expect
-                .element(page.elementLocator(screenshotTarget))
-                .toMatchScreenshot(`${file}-${name}`, { timeout: 8000 });
+            try {
+                await expect
+                    .element(page.elementLocator(screenshotTarget))
+                    .toMatchScreenshot(`${file}-${name}`, { timeout: 8000 });
+            } finally {
+                // A test that timed out leaves the restore to the next test, which may already run
+                if (tall && !signal.aborted) {
+                    await page.viewport(width, height);
+                    await commands.setPageHeight(height);
+                }
+            }
         });
     });
 };
