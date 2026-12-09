@@ -3,10 +3,9 @@ import React from 'react';
 import type { TreeViewData } from '~/components/TreeView/TreeView.types';
 
 export const dropdownVariants = ['ghost', 'outlined'] as const;
-export const dropdownSizes = ['small', 'medium'] as const;
-
 type DropdownVariant = typeof dropdownVariants[number];
 
+export const dropdownSizes = ['small', 'medium'] as const;
 type DropdownSize = typeof dropdownSizes[number];
 
 type DropdownImageSize = 'small' | 'big';

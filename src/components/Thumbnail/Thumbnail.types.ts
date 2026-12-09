@@ -1,10 +1,11 @@
 import type React from 'react';
 
-export const thumbnailSizes = ['small', 'default'] as const;
-export const thumbnailVariants = ['preview', 'icon'] as const;
-
 export type ThumbnailSrc = string | React.ReactElement;
+
+export const thumbnailSizes = ['small', 'default'] as const;
 export type ThumbnailSize = typeof thumbnailSizes[number];
+
+export const thumbnailVariants = ['preview', 'icon'] as const;
 export type ThumbnailVariant = typeof thumbnailVariants[number];
 
 // Extra props are spread on the root div

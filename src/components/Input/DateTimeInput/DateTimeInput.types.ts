@@ -8,14 +8,14 @@ import type { DateTimeValue, DateTimeValueInput } from './dateTimeValue';
 import type { Temporal } from 'temporal-polyfill';
 import type { DataAttributes } from '~/types/DataAttributes.types';
 
+export const dateTimeInputVariants = ['ghost', 'outlined'] as const;
+
 /**
  * Selects the component's mode, which fields it renders, and the emitted value type:
  * - `'date'`: calendar only, gives a `Temporal.PlainDate`
  * - `'dateTime'`: calendar and time, gives a `Temporal.PlainDateTime`
  * - `'zonedDateTime'`: calendar, time, and zone, gives a `Temporal.Instant` (the zone is display-only)
  */
-export const dateTimeInputVariants = ['ghost', 'outlined'] as const;
-
 export type DateTimeInputType = 'date' | 'dateTime' | 'zonedDateTime';
 
 /**
