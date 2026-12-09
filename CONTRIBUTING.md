@@ -93,8 +93,6 @@ When the job fails, its summary lists the failed stories, and its `visual-test-s
 -   The story fails in some runs and passes in others on the same commit: the story is unstable. Open a Bug issue, and add the story to the `ignore` set of `src/visualStoriesSuite.tsx` with its link.
 -   The story fails in the same suite only, `visual.spec.tsx` or `visual-legacy.spec.tsx`, in each run: the two suites share one reference, so the label cannot fix it. Fix the styles.
 
-After the commit of the workflow, GitHub shows workflows that wait for an approval on that commit. You do not need to approve them: the workflow already runs the visual tests on the commit.
-
 A new story has no reference screenshot, so its test fails until the `update-screenshots` label adds one.
 
 Never commit a screenshot made on a local machine: the fonts differ from the fonts of the CI, so the test would fail. Locally, `yarn test:visual` fails on many stories for the same reason.
