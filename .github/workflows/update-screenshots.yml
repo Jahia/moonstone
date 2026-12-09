@@ -146,7 +146,7 @@ jobs:
 
     permissions:
       contents: write # create the commit
-      actions: write # dispatch on-code-change.yml
+      actions: write # dispatch the checks, and delete the runs that wait for an approval
 
     steps:
       - name: Download the changed screenshots
@@ -184,7 +184,7 @@ jobs:
               base64 -w0 "$path" | jq -R --arg path "$path" '{additions: {path: $path, contents: .}}'
             done < "$RUNNER_TEMP/changed"
           } | jq -s --arg repo "$GH_REPO" --arg branch "$BRANCH" --arg head "$HEAD_SHA" --arg coAuthor "$CO_AUTHOR" '{
-            query: "mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { url } } }",
+            query: "mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid url } } }",
             variables: {input: {
               branch: {repositoryNameWithOwner: $repo, branchName: $branch},
               expectedHeadOid: $head,
@@ -192,7 +192,7 @@ jobs:
               fileChanges: {additions: map(.additions // empty), deletions: map(.deletions // empty)}
             }}
           }' > "$RUNNER_TEMP/commit.json"
-          commit_url=$(gh api graphql --input "$RUNNER_TEMP/commit.json" --jq .data.createCommitOnBranch.commit.url)
+          { read -r commit_sha; read -r commit_url; } < <(gh api graphql --input "$RUNNER_TEMP/commit.json" --jq '.data.createCommitOnBranch.commit | .oid, .url')
 
           {
             echo "### Screenshots updated on \`$BRANCH\`: $commit_url"
@@ -202,8 +202,19 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
-          # A commit made with GITHUB_TOKEN starts no workflow, except through workflow_dispatch.
+          # The pull_request runs of a commit of github-actions[bot] wait for an approval, so dispatch
+          # the checks, then delete these runs: the pull request shows no "Approve workflows" button.
           gh workflow run on-code-change.yml --ref "$BRANCH"
+          gh workflow run pkg-pr-new.yml --ref "$BRANCH"
+          waiting() { gh api "repos/$GH_REPO/actions/runs?head_sha=$commit_sha&event=pull_request&status=action_required" --jq '.workflow_runs[].id'; }
+          for attempt in $(seq 12); do
+            sleep 5
+            [ -n "$(waiting)" ] && break
+          done
+          sleep 5 # GitHub creates these runs together: let a late one arrive
+          for id in $(waiting); do
+            gh api --method DELETE "repos/$GH_REPO/actions/runs/$id" || echo "::warning::Run $id still waits for an approval: it is not needed."
+          done
 
   remove-label:
     needs: [render, commit]
