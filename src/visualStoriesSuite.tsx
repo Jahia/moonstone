@@ -20,6 +20,7 @@ declare module 'vitest/browser' {
 // A composed story is a render function; Storybook attaches its `play` interaction (if any) to it.
 // `parameters.visual.width` widens the tester iframe for its screenshot, as for the icons.
 type ComposedStory = (() => JSX.Element) & {
+    tags: string[];
     play?: (context: { canvasElement: HTMLElement }) => Promise<void>;
     parameters?: { visual?: { width?: number } };
 };
@@ -49,7 +50,8 @@ const resize = async (newWidth: number, newHeight: number) => {
 export const runVisualStoriesSuite = () => {
     describe.for(Object.entries(stories))('%s', ([file, imports]) => {
         test.for(Object.entries<ComposedStory>(composeStories(imports, projectAnnotations)))('%s', async ([name, Story], { skip, signal }) => {
-            skip(ignore.has(`${file}-${name}`));
+            skip(ignore.has(`${file}-${name}`), 'unstable story, in the ignore set');
+            skip(!Story.tags.includes('test-visual'), 'the story has the !test-visual tag');
             // The iframe takes the width of the story, and its default height: a test that timed
             // out left the page and the iframe large
             const storyWidth = Story.parameters?.visual?.width ?? width;
