@@ -1,2 +1,2 @@
 export * from './TableStructuredCell';
-export * from './TableStructuredCell.types';
+export type * from './TableStructuredCell.types';

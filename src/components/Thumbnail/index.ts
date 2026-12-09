@@ -1,2 +1,2 @@
 export * from './Thumbnail';
-export * from './Thumbnail.types';
+export type * from './Thumbnail.types';

@@ -14,6 +14,8 @@ import type { DataAttributes } from '~/types/DataAttributes.types';
  * - `'dateTime'`: calendar and time, gives a `Temporal.PlainDateTime`
  * - `'zonedDateTime'`: calendar, time, and zone, gives a `Temporal.Instant` (the zone is display-only)
  */
+export const dateTimeInputVariants = ['ghost', 'outlined'] as const;
+
 export type DateTimeInputType = 'date' | 'dateTime' | 'zonedDateTime';
 
 /**
@@ -124,7 +126,7 @@ export type DateTimeInputSharedProps = Omit<BaseInputProps,
     | 'disabled'
     | 'readOnly'
 > & {
-    variant?: 'ghost' | 'outlined';
+    variant?: typeof dateTimeInputVariants[number];
 
     /** Lower bound of the calendar (inclusive). Dates before this are disabled. */
     minDate?: CalendarDate;

@@ -1,2 +1,2 @@
 export * from './TableCellActions';
-export * from './TableCellActions.types';
+export type * from './TableCellActions.types';

@@ -1,2 +1,2 @@
 export * from './TableCell';
-export * from './TableCell.types';
+export type * from './TableCell.types';

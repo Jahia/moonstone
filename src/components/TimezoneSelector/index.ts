@@ -1,2 +1,2 @@
 export * from './TimezoneSelector';
-export * from './TimezoneSelector.types';
+export type * from './TimezoneSelector.types';

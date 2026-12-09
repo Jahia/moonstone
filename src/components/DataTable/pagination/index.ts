@@ -1,1 +1,1 @@
-export * from './dataTablePagination.types';
+export type * from './dataTablePagination.types';

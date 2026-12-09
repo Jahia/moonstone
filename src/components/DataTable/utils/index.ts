@@ -1,2 +1,2 @@
 export * from './renderCells';
-export * from './renderCells.types';
+export type * from './renderCells.types';

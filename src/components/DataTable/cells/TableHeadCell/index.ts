@@ -1,2 +1,2 @@
 export * from './TableHeadCell';
-export * from './TableHeadCell.types';
+export type * from './TableHeadCell.types';

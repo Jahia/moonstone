@@ -1,2 +1,2 @@
 export * from './TableCellStatus';
-export * from './TableCellStatus.types';
+export type * from './TableCellStatus.types';

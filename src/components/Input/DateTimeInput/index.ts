@@ -1,2 +1,2 @@
 export * from './DateTimeInput';
-export * from './DateTimeInput.types';
+export type * from './DateTimeInput.types';
