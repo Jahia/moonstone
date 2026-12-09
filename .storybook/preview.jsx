@@ -32,14 +32,14 @@ const renderIconArgs = (Story, { args, argTypes }) => {
     });
 };
 
-// Dark theme runs: stories tagged `dark-theme` render their reversed variant unless they set it.
+// Dark theme runs: stories tagged `test-dark-theme` render their reversed variant unless they set it.
 // Reversed stories get the dark canvas in the same render (a globals update would wait for the a11y run).
 export const decorators = [
     renderIconArgs,
     (Story, {
         globals, args, tags, viewMode,
     }) => {
-        const themeReversed = globals.theme === 'dark' && tags.includes('dark-theme') && args.isReversed === undefined;
+        const themeReversed = globals.theme === 'dark' && tags.includes('test-dark-theme') && args.isReversed === undefined;
         // In docs, only the block that renders this style (several blocks can show the same story)
         const selector = viewMode === 'docs' ? '.docs-story:has(style[data-reversed])' : 'body';
         return (
@@ -162,7 +162,8 @@ export const parameters = {
     },
 };
 
-export const tags = ['autodocs'];
+// `test-visual`: the visual tests take a screenshot of the story. A story removes it with `!test-visual`.
+export const tags = ['autodocs', 'test-visual'];
 
 export const argTypesEnhancers = [controlArgs, categorizeArgs];
 export const argsEnhancers = [nameIconArgs];
