@@ -9,7 +9,7 @@ export default {
     title: 'Components/SecondaryNav',
     component: SecondaryNav,
     subcomponents: { SecondaryNavHeader },
-    tags: ['dark-theme'],
+    tags: ['test-dark-theme'],
     decorators: [
         StoryCmp => (
             <div
