@@ -9,7 +9,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 const meta = {
     title: 'Components/Drawer',
     component: Drawer,
-    tags: ['beta', 'overlay'],
+    tags: ['beta'],
     parameters: {
         layout: 'fullscreen',
         componentSubtitle: 'Supplementary content beside the page.',
