@@ -27,12 +27,9 @@ type ComposedStory = (() => JSX.Element) & {
 // Import all stories
 const stories = import.meta.glob<never>('./**/*.stories.{js,jsx,ts,tsx}', { eager: true });
 
-// These stories do not create a stable screenshot, skip for now
-const ignore = new Set([
-    './components/Menu/Menu.stories.tsx-Default',
-    './icons/Icons.stories.tsx-_Default',
-    // This story times out: https://github.com/Jahia/moonstone/issues/1710
-    './components/Menu/MenuItem.stories.tsx-Playground',
+// The unstable stories that the visual tests skip, each with its issue: step 4 of https://github.com/Jahia/moonstone/issues/1712
+const ignore = new Map<string, `https://github.com/Jahia/moonstone/issues/${number}`>([
+    ['./components/Fieldset/Fieldset.stories.tsx-SingleField', 'https://github.com/Jahia/moonstone/issues/1749'],
 ]);
 
 /**
@@ -60,7 +57,10 @@ export const runVisualStoriesSuite = () => {
 
             // Overlays (menus, calendars) render outside the container's bounding box, so any
             // story with a play function is screenshotted full-page instead of container-only.
-            const screenshotTarget = Story.play ? document.body : container;
+            // A story that renders only an overlay, such as an open menu, leaves the container with
+            // no height. An element with no height gives no screenshot, so that story is
+            // screenshotted full-page too.
+            const screenshotTarget = Story.play || container.offsetHeight === 0 ? document.body : container;
             const clearPseudoStates = Story.parameters.pseudo && await forcePseudoStates(Story.parameters.pseudo);
             // Give expect.element a locator, not an element. With an element, expect.element runs a
             // failed toMatchScreenshot again until the test times out. Then the error shows only
