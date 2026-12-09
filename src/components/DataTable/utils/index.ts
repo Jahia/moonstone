@@ -1,2 +1,6 @@
 export * from './renderCells';
-export type * from './renderCells.types';
+export type {
+    CustomColumnMeta,
+    RenderCellProps,
+    RenderHeadCellProps,
+} from './renderCells.types';

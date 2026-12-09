@@ -1,1 +1,4 @@
-export type * from './dataTablePagination.types';
+export type {
+    DataTablePaginationProps,
+    PaginationUncontrolledProps,
+} from './dataTablePagination.types';

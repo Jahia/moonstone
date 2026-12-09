@@ -1,2 +1,9 @@
 export * from './TimeInput';
-export type * from './TimeInput.types';
+export type {
+    ControlledTimeInputProps,
+    Meridiem,
+    TimeFormat,
+    TimeInputMeridiemDropdownProps,
+    TimeInputProps,
+    UncontrolledTimeInputProps,
+} from './TimeInput.types';

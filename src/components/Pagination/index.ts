@@ -1,2 +1,4 @@
 export * from './Pagination';
-export type * from './Pagination.types';
+export type {
+    PaginationProps,
+} from './Pagination.types';
