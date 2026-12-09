@@ -37,7 +37,6 @@ export const ControlledTimeInput = React.forwardRef<HTMLInputElement, Controlled
     isDisabled,
     isReadOnly,
     i18n,
-    rootAttributes,
     ...props
 }, ref) => {
     const time = toPlainTime(value);
@@ -106,7 +105,7 @@ export const ControlledTimeInput = React.forwardRef<HTMLInputElement, Controlled
     };
 
     return (
-        <div className={clsx(styles.timeInput, layout.flexRow_nowrap, layout.alignCenter, className)} {...rootAttributes} data-moonstone="TimeInput">
+        <div className={clsx(styles.timeInput, layout.flexRow_nowrap, layout.alignCenter, className)} data-moonstone="TimeInput">
             <BaseInput
                 ref={handleRef}
                 {...mergeHandlers(props, { onKeyDown: handleKeyDown })}

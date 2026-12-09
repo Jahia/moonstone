@@ -1,8 +1,6 @@
 import React from 'react';
 
-import type { RootAttributes } from '~/types/DataAttributes.types';
-
-export type BasicCheckboxProps = Omit<React.ComponentPropsWithRef<'input'>, 'value' | 'onChange' | 'onFocus' | 'onBlur' | 'checked' | 'className' | 'size'> & RootAttributes & {
+export type BasicCheckboxProps = Omit<React.ComponentPropsWithRef<'input'>, 'value' | 'onChange' | 'onFocus' | 'onBlur' | 'checked' | 'className' | 'size'> & {
     /**
      * The value of the input element, used when submitting an HTML form
      */

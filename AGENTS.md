@@ -39,9 +39,6 @@ each exported component. It is public: never rename or remove it.
 - A component that another Moonstone component uses as its root sets the name before `{...props}`,
   so the outer component shows its own name: `Typography`, `ListItem`, `Table`, `Button`, `Paper`,
   `Dropdown`, `SearchInput`, `ResizableBox` and the two `ButtonToggle` variants.
-- Where the props go to an inner element (`Checkbox`, `CheckboxItem`, `Switch`, `RadioItem`,
-  `BreadcrumbItem`, the inputs, `CardSelector`), `rootAttributes` carries the `data-*` attributes
-  of the root, such as `data-sel-role`.
 - The spec of each component checks the name on its root. When the name comes after `{...props}`,
   the check passes `data-moonstone="Foo"`.
 - Not named: inner parts, such as the overlay of `Menu` or the bubble of `Tooltip`, the layouts and

@@ -1,8 +1,6 @@
 import React from 'react';
 
-import type { RootAttributes } from '~/types/DataAttributes.types';
-
-type BasicProps = Omit<React.ComponentPropsWithRef<'input'>, 'onChange' | 'value' | 'className'> & RootAttributes & {
+type BasicProps = Omit<React.ComponentPropsWithRef<'input'>, 'onChange' | 'value' | 'className'> & {
     /**
      * The value of the input element, used when submitting an HTML form
      */

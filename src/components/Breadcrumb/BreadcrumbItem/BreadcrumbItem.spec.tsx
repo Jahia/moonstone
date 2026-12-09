@@ -3,11 +3,6 @@ import { render, screen } from '@testing-library/react';
 import { BreadcrumbItem } from '~/components';
 
 describe('BreadcrumbItem', () => {
-    it('should set rootAttributes on its root', () => {
-        const { container } = render(<BreadcrumbItem label="Home" rootAttributes={{ 'data-sel-role': 'pick' }} onClick={() => null}/>);
-        expect(container.querySelector('[data-moonstone="BreadcrumbItem"]')).toHaveAttribute('data-sel-role', 'pick');
-    });
-
     it('should display additional className', () => {
         render(<BreadcrumbItem className="extra" data-testid="breadcrumb-item" onClick={() => null}/>);
         expect(screen.getByTestId('breadcrumb-item')).toHaveClass('extra');

@@ -4,11 +4,6 @@ import userEvent from '@testing-library/user-event';
 import { NumberInput } from './index';
 
 describe('NumberInput', () => {
-    it('should set rootAttributes on its root', () => {
-        const { container } = render(<NumberInput rootAttributes={{ 'data-sel-role': 'pick' }}/>);
-        expect(container.querySelector('[data-moonstone="NumberInput"]')).toHaveAttribute('data-sel-role', 'pick');
-    });
-
     it('should render', () => {
         const { container } = render(<NumberInput data-moonstone="Foo" data-testid="moonstone-numberInput"/>);
         expect(screen.getByTestId('moonstone-numberInput')).toBeInTheDocument();

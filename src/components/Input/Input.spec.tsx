@@ -5,11 +5,6 @@ import { Input } from './index';
 import { Love } from '~/icons';
 
 describe('Input', () => {
-    it('should set rootAttributes on its root', () => {
-        const { container } = render(<Input rootAttributes={{ 'data-sel-role': 'pick' }}/>);
-        expect(container.querySelector('[data-moonstone="Input"]')).toHaveAttribute('data-sel-role', 'pick');
-    });
-
     it('should render', () => {
         render(<Input data-testid="moonstone-input"/>);
         expect(screen.getByTestId('moonstone-input')).toBeInTheDocument();

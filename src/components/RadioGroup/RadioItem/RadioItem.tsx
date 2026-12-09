@@ -11,7 +11,7 @@ import type { RadioItemProps } from './RadioItem.types';
 import styles from './RadioItem.module.scss';
 
 export const RadioItem: React.FC<RadioItemProps> = ({
-    className, id, value, label, description, isDisabled, isReadOnly, onChange, rootAttributes, ...props
+    className, id, value, label, description, isDisabled, isReadOnly, onChange, ...props
 }) => {
     const context = React.useContext(RadioGroupContext);
     const isDisabledItem = (typeof context.isDisabled === 'undefined') ? isDisabled : context.isDisabled;
@@ -29,7 +29,6 @@ export const RadioItem: React.FC<RadioItemProps> = ({
                 className,
             )}
             component="label"
-            {...rootAttributes}
             data-moonstone="RadioItem"
             ref={containerRef}
             variant="body"

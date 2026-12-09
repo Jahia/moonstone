@@ -8,7 +8,7 @@ import type { ControlledCheckboxProps } from './Checkbox.types';
 import styles from './Checkbox.module.scss';
 
 export const ControlledCheckbox = React.forwardRef<HTMLInputElement, ControlledCheckboxProps>(({
-    className, checked, indeterminate = false, size = 'default', isDisabled, isReadOnly, onChange, value, rootAttributes, ...props
+    className, checked, indeterminate = false, size = 'default', isDisabled, isReadOnly, onChange, value, ...props
 }, ref) => {
     const inputRef = useRef<HTMLInputElement>(null);
     useImperativeHandle(ref, () => inputRef.current!, []);
@@ -19,7 +19,7 @@ export const ControlledCheckbox = React.forwardRef<HTMLInputElement, ControlledC
     }, [indeterminate]);
 
     return (
-        <div className={clsx('moonstone-checkbox', styles['moonstone-checkbox'], className)} {...rootAttributes} data-moonstone="Checkbox">
+        <div className={clsx('moonstone-checkbox', styles['moonstone-checkbox'], className)} data-moonstone="Checkbox">
             <input
                 {...props}
                 disabled={isDisabled}

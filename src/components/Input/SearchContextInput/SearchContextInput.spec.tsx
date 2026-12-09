@@ -17,11 +17,6 @@ const requiredProps = {
 };
 
 describe('SearchContextInput', () => {
-    it('should set rootAttributes on its root', () => {
-        const { container } = render(<SearchContextInput {...requiredProps} rootAttributes={{ 'data-sel-role': 'pick' }}/>);
-        expect(container.querySelector('[data-moonstone="SearchContextInput"]')).toHaveAttribute('data-sel-role', 'pick');
-    });
-
     it('should render', () => {
         render(<SearchContextInput {...requiredProps} data-testid="moonstone-input"/>);
         expect(screen.getByTestId('moonstone-input')).toBeInTheDocument();

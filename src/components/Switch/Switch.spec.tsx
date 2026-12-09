@@ -5,11 +5,6 @@ import { createRef } from 'react';
 import { Switch } from './index';
 
 describe('Switch', () => {
-    it('should set rootAttributes on its root', () => {
-        const { container } = render(<Switch rootAttributes={{ 'data-sel-role': 'pick' }}/>);
-        expect(container.querySelector('[data-moonstone="Switch"]')).toHaveAttribute('data-sel-role', 'pick');
-    });
-
     it('should display additional class names', () => {
         const { container } = render(<Switch className="class-switch"/>);
         expect(container.getElementsByClassName('class-switch')).toBeTruthy();

@@ -10,11 +10,6 @@ const initProps = {
 };
 
 describe('CheckboxItem', () => {
-    it('should set rootAttributes on its root', () => {
-        const { container } = render(<CheckboxItem {...initProps} rootAttributes={{ 'data-sel-role': 'pick' }}/>);
-        expect(container.querySelector('[data-moonstone="CheckboxItem"]')).toHaveAttribute('data-sel-role', 'pick');
-    });
-
     it('should display additional class names', () => {
         const className = 'test';
         const { container } = render(

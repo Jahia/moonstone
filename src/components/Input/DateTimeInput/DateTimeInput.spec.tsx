@@ -30,11 +30,6 @@ const spyOnDocumentKeyDown = () => {
 };
 
 describe('DateTimeInput', () => {
-    it('should set rootAttributes on its root', () => {
-        const { container } = render(<DateTimeInput {...localeProps} rootAttributes={{ 'data-sel-role': 'pick' }} type="date"/>);
-        expect(container.querySelector('[data-moonstone="DateTimeInput"]')).toHaveAttribute('data-sel-role', 'pick');
-    });
-
     // Zoned values are displayed in the browser's zone: pin it so the expectations hold everywhere.
     beforeEach(() => {
         vi.spyOn(Temporal.Now, 'timeZoneId').mockReturnValue('Europe/Paris');

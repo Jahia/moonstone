@@ -13,7 +13,6 @@ const ControlledSwitchForwardRef: React.ForwardRefRenderFunction<HTMLInputElemen
     value,
     onChange,
     isDisabled,
-    rootAttributes,
     ...other
 }, ref) => {
     // A native checkbox toggles with Space only; the switch pattern allows Enter too
@@ -36,7 +35,6 @@ const ControlledSwitchForwardRef: React.ForwardRefRenderFunction<HTMLInputElemen
                 isDisabled && ['moonstone-switch_disabled', styles['moonstone-switch_disabled']],
                 className,
             )}
-            {...rootAttributes}
             data-moonstone="Switch"
         >
             <input
