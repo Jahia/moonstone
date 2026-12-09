@@ -6,8 +6,8 @@ on:
       - main
   workflow_dispatch: null
 
-# Each job states the rights of its token. The `build` job runs the code of the branch and of its
-# dependencies, so its token only reads. The jobs that write build nothing: they take its artifacts.
+# The `build` job runs the code of the branch and of its dependencies, so its token only reads.
+# The jobs that write build nothing: they take its artifacts.
 permissions: {}
 
 jobs:
@@ -62,7 +62,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # The build job can write the cache of the tools: a job that writes never reads it.
+      # The build job runs the code of the branch and can fill the tool cache: a job with a write
+      # token does not restore it.
       - uses: jdx/mise-action@7e36c90d9ab29c415a2384db3006f3ec8a8cc654 # v4.2.4
         with:
           cache: false
