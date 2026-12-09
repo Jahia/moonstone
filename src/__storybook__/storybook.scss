@@ -45,6 +45,15 @@
     margin: var(--moon-spacing-big);
 }
 
+.storyGrid_dense {
+    gap: var(--moon-spacing-large);
+
+    .storyGridItem {
+        height: 56px;
+        margin: 0;
+    }
+}
+
 .storyColumn {
     display: flex;
     flex-direction: column;

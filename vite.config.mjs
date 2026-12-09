@@ -90,11 +90,9 @@ export default defineConfig({
                 test: {
                     name: 'visual',
                     include: ['src/visual*.spec.tsx'],
-                    // A visual test renders one story and takes one screenshot in less than 1 second, but
-                    // the screenshot of `Icons > _Default`, 42,688 pixels high, takes about 6 seconds, and
-                    // about 18 seconds when it fails and makes its diff.
+                    // A visual test renders one story and takes one screenshot in less than 1 second.
                     // Keep the timeout of toMatchScreenshot in src/visualStoriesSuite.tsx below this value.
-                    testTimeout: 30000,
+                    testTimeout: 3000,
                     browser: {
                         enabled: true,
                         headless: true,
@@ -121,14 +119,14 @@ export default defineConfig({
                                     }));
                                 await page.mouse.move(width - 1, height - 1);
                             },
-                            // The orchestrator scales a tester iframe taller than the page
-                            setPageHeight: async ({ page }, height) => {
-                                const viewport = page.viewportSize();
-                                // A headed run with the UI sets no viewport and scales a tall iframe down:
-                                // debug a tall story with --browser.headless=false --browser.ui=false
-                                if (viewport) {
+                            // The orchestrator scales a tester iframe larger than the page. The page
+                            // stays wider than the iframe, so moveMouseOutOfStory stays outside it.
+                            setPageSize: async ({ page }, width, height) => {
+                                // A headed run with the UI sets no viewport and scales a large iframe down:
+                                // debug a large story with --browser.headless=false --browser.ui=false
+                                if (page.viewportSize()) {
                                     await page.setViewportSize({
-                                        ...viewport,
+                                        width: Math.max(1280, width + 1),
                                         height,
                                     });
                                 }
