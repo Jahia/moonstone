@@ -10,7 +10,7 @@ import '~/__storybook__/storybook.scss';
 const meta: Meta<typeof Button> = {
     title: 'Components/Button',
     component: Button,
-    tags: ['test-dark-theme'],
+    tags: ['interactive', 'test-dark-theme'],
 
     parameters: {
         layout: 'centered',
