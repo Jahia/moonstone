@@ -8,6 +8,12 @@ import sbom from 'rollup-plugin-sbom';
 import { defineConfig } from 'vite';
 import { patchCssModules } from 'vite-css-modules';
 
+// The tester iframe of the visual tests
+const visualViewport = {
+    width: 414,
+    height: 896,
+};
+
 export default defineConfig({
     plugins: [
         patchCssModules(),
@@ -96,13 +102,14 @@ export default defineConfig({
                     browser: {
                         enabled: true,
                         headless: true,
-                        // The page is as tall as the 414x896 tester iframe, so the orchestrator does
-                        // not scale the iframe: a scale puts text on fractional pixels
+                        viewport: visualViewport,
+                        // The page is as tall as the tester iframe, so the orchestrator does not
+                        // scale the iframe: a scale puts text on fractional pixels
                         provider: playwright({
                             contextOptions: {
                                 viewport: {
                                     width: 1280,
-                                    height: 896,
+                                    height: visualViewport.height,
                                 },
                             },
                         }),

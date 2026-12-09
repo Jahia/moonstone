@@ -35,11 +35,10 @@ const ignore = new Map<string, `https://github.com/Jahia/moonstone/issues/${numb
 // The size of the tester iframe, which a wide or tall story changes for its screenshot
 const { width, height } = server.config.browser.viewport;
 
-// The page stays larger than the iframe while the iframe changes size, so it is never scaled
+// The orchestrator computes the scale of the iframe when page.viewport runs, so the page takes its size first
 const resize = async (newWidth: number, newHeight: number) => {
-    await commands.setPageSize(Math.max(newWidth, window.innerWidth), Math.max(newHeight, window.innerHeight));
-    await page.viewport(newWidth, newHeight);
     await commands.setPageSize(newWidth, newHeight);
+    await page.viewport(newWidth, newHeight);
 };
 
 /**
@@ -49,11 +48,11 @@ const resize = async (newWidth: number, newHeight: number) => {
  */
 export const runVisualStoriesSuite = () => {
     describe.for(Object.entries(stories))('%s', ([file, imports]) => {
-        test.for(Object.entries<ComposedStory>(composeStories(imports, projectAnnotations)))('%s', async ([name, Story], { skip, signal }) => {
+        test.for(Object.entries<ComposedStory>(composeStories(imports, projectAnnotations)))('%s', async ([name, Story], { skip }) => {
             skip(ignore.has(`${file}-${name}`), 'unstable story, in the ignore set');
             skip(!Story.tags.includes('test-visual'), 'the story has the !test-visual tag');
-            // The iframe takes the width of the story, and its default height: a test that timed
-            // out left the page and the iframe large
+            // The iframe takes the width of the story, and its default height: the test before may
+            // have left the page and the iframe large
             const storyWidth = Story.parameters?.visual?.width ?? width;
             if (window.innerWidth !== storyWidth || window.innerHeight !== height) {
                 await resize(storyWidth, height);
@@ -90,16 +89,9 @@ export const runVisualStoriesSuite = () => {
             // "Test timed out". With a locator, toMatchScreenshot runs one time and shows its error.
             // The timeout of toMatchScreenshot is less than the testTimeout in vite.config.mjs, so an
             // unstable screenshot also shows its own error.
-            try {
-                await expect
-                    .element(page.elementLocator(screenshotTarget))
-                    .toMatchScreenshot(`${file}-${name}`, { timeout: 2000 });
-            } finally {
-                // A test that timed out leaves the restore to the next test, which may already run
-                if ((window.innerWidth !== width || window.innerHeight !== height) && !signal.aborted) {
-                    await resize(width, height);
-                }
-            }
+            await expect
+                .element(page.elementLocator(screenshotTarget))
+                .toMatchScreenshot(`${file}-${name}`, { timeout: 2000 });
         });
     });
 };
