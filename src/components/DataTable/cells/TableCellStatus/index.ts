@@ -1,2 +1,2 @@
 export * from './TableCellStatus';
-export type * from './TableCellStatus.types';
+export type { TableCellStatusProps } from './TableCellStatus.types';
