@@ -44,17 +44,17 @@ export const Icon: Story = {
 export const States: Story = {
     render: args => (
         <div style={{ display: 'grid', gap: '8px', padding: '8px' }}>
-            <EmptyCardSelector {...args} label="Default"/>
-            <EmptyCardSelector {...args} id="hover" label="Hover"/>
-            <EmptyCardSelector {...args} id="focus-visible" label="Focus"/>
-            <EmptyCardSelector {...args} isDisabled label="Disabled"/>
+            <EmptyCardSelector {...args} data-state="default" label="Default"/>
+            <EmptyCardSelector {...args} data-state="hover" label="Hover"/>
+            <EmptyCardSelector {...args} data-state="focus-visible" label="Focus"/>
+            <EmptyCardSelector {...args} isDisabled data-state="disabled" label="Disabled"/>
         </div>
     ),
 
     parameters: {
         pseudo: {
-            hover: '#hover',
-            focusVisible: '#focus-visible',
+            hover: '[data-state="hover"]',
+            focusVisible: '[data-state="focus-visible"]',
         },
     },
 };

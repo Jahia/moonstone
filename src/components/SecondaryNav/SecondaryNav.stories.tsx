@@ -70,16 +70,16 @@ export const States: StoryObj<typeof SecondaryNav> = {
     render: args => (
         <>
             <SecondaryNav {...args} header="Default"/>
-            <SecondaryNav {...args} header="Hover" id="hover"/>
-            <SecondaryNav {...args} header="Focus" id="focus-visible"/>
+            <SecondaryNav {...args} data-state="hover" header="Hover"/>
+            <SecondaryNav {...args} data-state="focus-visible" header="Focus"/>
         </>
     ),
 
     parameters: {
         pseudo: {
-            // The id goes to the nav, and the hover and focus styles are on its toggle button
-            hover: '#hover button[aria-expanded]',
-            focusVisible: '#focus-visible button[aria-expanded]',
+            // The data-state goes to the nav, and the hover and focus styles are on its toggle button
+            hover: '[data-state="hover"] button[aria-expanded]',
+            focusVisible: '[data-state="focus-visible"] button[aria-expanded]',
         },
     },
 };

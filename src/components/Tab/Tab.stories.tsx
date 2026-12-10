@@ -147,18 +147,18 @@ export const States: StoryObj<TabProps> = {
     render: args => (
         <Tab {...args}>
             <TabItem isSelected label="Selected"/>
-            <TabItem label="Default"/>
-            <TabItem id="hover" label="Hover"/>
-            <TabItem id="active" label="Active"/>
-            <TabItem id="focus-visible" label="Focus"/>
-            <TabItem isDisabled label="Disabled"/>
+            <TabItem data-state="default" label="Default"/>
+            <TabItem data-state="hover" label="Hover"/>
+            <TabItem data-state="active" label="Active"/>
+            <TabItem data-state="focus-visible" label="Focus"/>
+            <TabItem isDisabled data-state="disabled" label="Disabled"/>
         </Tab>
     ),
     parameters: {
         pseudo: {
-            hover: '#hover',
-            active: '#active',
-            focusVisible: '#focus-visible',
+            hover: '[data-state="hover"]',
+            active: '[data-state="active"]',
+            focusVisible: '[data-state="focus-visible"]',
         },
     },
 };

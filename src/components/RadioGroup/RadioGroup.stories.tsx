@@ -95,11 +95,11 @@ export const States: StoryObj<typeof RadioGroup> = {
     render: args => (
         <div style={{ padding: '8px' }}>
             <RadioGroup {...args}>
-                <RadioItem label="Default" value="default"/>
-                <RadioItem id="hover" label="Hover" value="hover"/>
-                <RadioItem id="focus-visible" label="Focus" value="focus"/>
+                <RadioItem data-state="default" label="Default" value="default"/>
+                <RadioItem data-state="hover" label="Hover" value="hover"/>
+                <RadioItem data-state="focus-visible" label="Focus" value="focus"/>
                 <RadioItem label="Checked" value="checked"/>
-                <RadioItem isDisabled label="Disabled" value="disabled"/>
+                <RadioItem isDisabled data-state="disabled" label="Disabled" value="disabled"/>
                 <RadioItem isReadOnly label="Read-only" value="read-only"/>
             </RadioGroup>
         </div>
@@ -112,8 +112,8 @@ export const States: StoryObj<typeof RadioGroup> = {
 
     parameters: {
         pseudo: {
-            hover: '#hover',
-            focusVisible: '#focus-visible',
+            hover: '[data-state="hover"]',
+            focusVisible: '[data-state="focus-visible"]',
         },
     },
 };

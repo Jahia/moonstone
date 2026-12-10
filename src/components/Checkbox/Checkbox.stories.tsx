@@ -49,18 +49,18 @@ export const Controlled: StoryObj<CheckboxProps> = {
 export const States: StoryObj<CheckboxProps> = {
     render: args => (
         <div style={{ display: 'flex', gap: '16px', padding: '8px' }}>
-            <Checkbox {...args} aria-label="Default"/>
-            <Checkbox {...args} aria-label="Hover" id="hover"/>
-            <Checkbox {...args} aria-label="Focus" id="focus-visible"/>
+            <Checkbox {...args} aria-label="Default" data-state="default"/>
+            <Checkbox {...args} aria-label="Hover" data-state="hover"/>
+            <Checkbox {...args} aria-label="Focus" data-state="focus-visible"/>
             <Checkbox {...args} defaultChecked aria-label="Checked"/>
-            <Checkbox {...args} defaultChecked aria-label="Checked and hover" id="checked-hover"/>
-            <Checkbox {...args} isDisabled aria-label="Disabled"/>
+            <Checkbox {...args} defaultChecked aria-label="Checked and hover" data-state="checked-hover"/>
+            <Checkbox {...args} isDisabled aria-label="Disabled" data-state="disabled"/>
         </div>
     ),
     parameters: {
         pseudo: {
-            hover: ['#hover', '#checked-hover'],
-            focusVisible: '#focus-visible',
+            hover: ['[data-state="hover"]', '[data-state="checked-hover"]'],
+            focusVisible: '[data-state="focus-visible"]',
         },
     },
 };

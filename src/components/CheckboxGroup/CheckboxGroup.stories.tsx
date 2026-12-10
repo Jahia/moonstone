@@ -63,27 +63,27 @@ export const States: StoryObj<CheckboxGroupProps> = {
     render: args => (
         <div style={{ display: 'grid', gap: '24px', padding: '8px' }}>
             <CheckboxGroup {...args} aria-label="Enabled" name="enabled">
-                <CheckboxItem label="Default" value="default"/>
-                <CheckboxItem id="hover" label="Hover" value="hover"/>
-                <CheckboxItem id="focus-visible" label="Focus" value="focus"/>
+                <CheckboxItem data-state="default" label="Default" value="default"/>
+                <CheckboxItem data-state="hover" label="Hover" value="hover"/>
+                <CheckboxItem data-state="focus-visible" label="Focus" value="focus"/>
                 <CheckboxItem defaultChecked label="Checked" value="checked"/>
-                <CheckboxItem defaultChecked id="checked-hover" label="Checked and hover" value="checked-hover"/>
+                <CheckboxItem defaultChecked data-state="checked-hover" label="Checked and hover" value="checked-hover"/>
             </CheckboxGroup>
             <CheckboxGroup {...args} isDisabled aria-label="Disabled" name="disabled">
-                <CheckboxItem label="Disabled" value="disabled"/>
+                <CheckboxItem data-state="disabled" label="Disabled" value="disabled"/>
                 <CheckboxItem defaultChecked label="Checked and disabled" value="disabled-checked"/>
             </CheckboxGroup>
             <CheckboxGroup {...args} isReadOnly aria-label="Read-only" name="read-only">
                 <CheckboxItem label="Read-only" value="read-only"/>
-                <CheckboxItem id="read-only-focus-visible" label="Read-only and focus" value="read-only-focus"/>
+                <CheckboxItem data-state="read-only-focus-visible" label="Read-only and focus" value="read-only-focus"/>
             </CheckboxGroup>
         </div>
     ),
 
     parameters: {
         pseudo: {
-            hover: ['#hover', '#checked-hover'],
-            focusVisible: ['#focus-visible', '#read-only-focus-visible'],
+            hover: ['[data-state="hover"]', '[data-state="checked-hover"]'],
+            focusVisible: ['[data-state="focus-visible"]', '[data-state="read-only-focus-visible"]'],
         },
     },
 };

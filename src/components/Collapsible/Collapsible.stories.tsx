@@ -127,9 +127,9 @@ export const StickyCollapsibles = () => {
 export const States: StoryObj<CollapsibleProps> = {
     render: args => (
         <div style={{ padding: '8px' }}>
-            <Collapsible {...args} label="Default"/>
-            <Collapsible {...args} id="hover" label="Hover"/>
-            <Collapsible {...args} id="focus-visible" label="Focus"/>
+            <Collapsible {...args} data-state="default" label="Default"/>
+            <Collapsible {...args} data-state="hover" label="Hover"/>
+            <Collapsible {...args} data-state="focus-visible" label="Focus"/>
             <Collapsible {...args} isDefaultExpanded label="Expanded"/>
         </div>
     ),
@@ -140,9 +140,9 @@ export const States: StoryObj<CollapsibleProps> = {
 
     parameters: {
         pseudo: {
-            // The id goes to the content, so the header button is found by its aria-controls
-            hover: '[aria-controls="hover"]',
-            focusVisible: '[aria-controls="focus-visible"]',
+            // The hover and focus styles are on the header button of the item
+            hover: '[data-state="hover"] > button',
+            focusVisible: '[data-state="focus-visible"] > button',
         },
     },
 };

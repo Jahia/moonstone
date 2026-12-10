@@ -112,9 +112,9 @@ export const States: Story = {
             <PrimaryNav
                 top={(
                     <PrimaryNavItemsGroup>
-                        <PrimaryNavItem {...args} icon={<Feather/>} label="Default"/>
-                        <PrimaryNavItem {...args} icon={<Feather/>} id="hover" label="Hover"/>
-                        <PrimaryNavItem {...args} icon={<Feather/>} id="focus-visible" label="Focus"/>
+                        <PrimaryNavItem {...args} data-state="default" icon={<Feather/>} label="Default"/>
+                        <PrimaryNavItem {...args} data-state="hover" icon={<Feather/>} label="Hover"/>
+                        <PrimaryNavItem {...args} data-state="focus-visible" icon={<Feather/>} label="Focus"/>
                         <PrimaryNavItem {...args} isSelected icon={<Feather/>} label="Selected"/>
                     </PrimaryNavItemsGroup>
                 )}
@@ -125,8 +125,8 @@ export const States: Story = {
     parameters: {
         pseudo: {
             // The item has the hover background, and its control has the hover color
-            hover: ['#hover', '#hover > button'],
-            focusVisible: '#focus-visible > button',
+            hover: ['[data-state="hover"]', '[data-state="hover"] > button'],
+            focusVisible: '[data-state="focus-visible"] > button',
         },
     },
 };

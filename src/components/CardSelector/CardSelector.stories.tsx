@@ -94,24 +94,24 @@ export const Error: Story = {
 export const States: Story = {
     render: args => (
         <div style={{ display: 'grid', gap: '8px', padding: '8px' }}>
-            <CardSelector {...args} displayName="Default"/>
-            <CardSelector {...args} displayName="Hover" id="hover"/>
-            <CardSelector {...args} displayName="Active" id="active"/>
-            <CardSelector {...args} displayName="Focus" id="focus-visible"/>
-            <CardSelector {...args} displayName="Focus and hover" id="focus-visible-hover"/>
-            <CardSelector {...args} isDisabled displayName="Disabled"/>
+            <CardSelector {...args} data-state="default" displayName="Default"/>
+            <CardSelector {...args} data-state="hover" displayName="Hover"/>
+            <CardSelector {...args} data-state="active" displayName="Active"/>
+            <CardSelector {...args} data-state="focus-visible" displayName="Focus"/>
+            <CardSelector {...args} data-state="focus-visible-hover" displayName="Focus and hover"/>
+            <CardSelector {...args} isDisabled data-state="disabled" displayName="Disabled"/>
             <CardSelector {...args} hasError errorMessage="Error"/>
-            <CardSelector {...args} hasError errorMessage="Error and hover" id="error-hover"/>
-            <CardSelector {...args} hasError errorMessage="Error and focus" id="error-focus-visible"/>
+            <CardSelector {...args} hasError data-state="error-hover" errorMessage="Error and hover"/>
+            <CardSelector {...args} hasError data-state="error-focus-visible" errorMessage="Error and focus"/>
         </div>
     ),
 
     parameters: {
         pseudo: {
-            // The card is the parent of the button that takes the id
-            hover: [':has(> #hover)', ':has(> #focus-visible-hover)', '#error-hover'],
-            active: ':has(> #active)',
-            focusVisible: ['#focus-visible', '#focus-visible-hover', '#error-focus-visible'],
+            // The card is the parent of the button that takes the data-state
+            hover: [':has(> [data-state="hover"])', ':has(> [data-state="focus-visible-hover"])', '[data-state="error-hover"]'],
+            active: ':has(> [data-state="active"])',
+            focusVisible: ['[data-state="focus-visible"]', '[data-state="focus-visible-hover"]', '[data-state="error-focus-visible"]'],
         },
     },
 };

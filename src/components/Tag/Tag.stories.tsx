@@ -30,11 +30,11 @@ export const Default = {
 export const States: StoryObj<typeof Tag> = {
     render: args => (
         <section className="storyGrid">
-            <Tag {...args} label="Default"/>
-            <Tag {...args} id="hover" label="Hover"/>
-            <Tag {...args} id="active" label="Active"/>
-            <Tag {...args} id="focus-visible" label="Focus"/>
-            <Tag {...args} isDisabled label="Disabled"/>
+            <Tag {...args} data-state="default" label="Default"/>
+            <Tag {...args} data-state="hover" label="Hover"/>
+            <Tag {...args} data-state="active" label="Active"/>
+            <Tag {...args} data-state="focus-visible" label="Focus"/>
+            <Tag {...args} isDisabled data-state="disabled" label="Disabled"/>
         </section>
     ),
     args: {
@@ -42,9 +42,9 @@ export const States: StoryObj<typeof Tag> = {
     },
     parameters: {
         pseudo: {
-            hover: '#hover',
-            active: '#active',
-            focusVisible: '#focus-visible',
+            hover: '[data-state="hover"]',
+            active: '[data-state="active"]',
+            focusVisible: '[data-state="focus-visible"]',
         },
     },
 };

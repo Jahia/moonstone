@@ -89,10 +89,10 @@ export const States: Story = {
             <ResizableBox {...args}>
                 <div style={{ height: '64px', background: 'yellow' }}>Default</div>
             </ResizableBox>
-            <ResizableBox {...args} id="hover">
+            <ResizableBox {...args} data-state="hover">
                 <div style={{ height: '64px', background: 'yellow' }}>Hover</div>
             </ResizableBox>
-            <ResizableBox {...args} id="focus-visible">
+            <ResizableBox {...args} data-state="focus-visible">
                 <div style={{ height: '64px', background: 'yellow' }}>Focus</div>
             </ResizableBox>
         </div>
@@ -106,8 +106,8 @@ export const States: Story = {
     parameters: {
         pseudo: {
             // The handle has the hover style, and its separator takes the focus
-            hover: '#hover div:has(> [role="separator"])',
-            focusVisible: '#focus-visible [role="separator"]',
+            hover: '[data-state="hover"] div:has(> [role="separator"])',
+            focusVisible: '[data-state="focus-visible"] [role="separator"]',
         },
     },
 };

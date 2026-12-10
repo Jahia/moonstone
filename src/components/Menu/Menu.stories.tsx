@@ -317,11 +317,11 @@ export const States: StoryObj<MenuProps> = {
         <div style={{ position: 'relative', width: '200px', height: '200px' }}>
             <Menu {...args}>
                 {/* The menu focuses its first item when it shows, so the Focus item comes first. */}
-                <MenuItem id="focus-visible" label="Focus"/>
-                <MenuItem label="Default"/>
-                <MenuItem id="hover" label="Hover"/>
-                <MenuItem id="active" label="Active"/>
-                <MenuItem isDisabled label="Disabled"/>
+                <MenuItem data-state="focus-visible" label="Focus"/>
+                <MenuItem data-state="default" label="Default"/>
+                <MenuItem data-state="hover" label="Hover"/>
+                <MenuItem data-state="active" label="Active"/>
+                <MenuItem isDisabled data-state="disabled" label="Disabled"/>
             </Menu>
         </div>
     ),
@@ -335,9 +335,9 @@ export const States: StoryObj<MenuProps> = {
 
     parameters: {
         pseudo: {
-            hover: '#hover',
-            active: '#active',
-            focusVisible: '#focus-visible',
+            hover: '[data-state="hover"]',
+            active: '[data-state="active"]',
+            focusVisible: '[data-state="focus-visible"]',
         },
     },
 };

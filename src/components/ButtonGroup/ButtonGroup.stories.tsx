@@ -74,20 +74,20 @@ export const States: StoryObj<ButtonGroupProps> = {
     render: args => (
         <div style={{ padding: '8px' }}>
             <ButtonGroup {...args}>
-                <Button label="Default"/>
-                <Button id="hover" label="Hover"/>
-                <Button id="active" label="Active"/>
-                <Button id="focus-visible" label="Focus"/>
-                <Button isDisabled label="Disabled"/>
+                <Button data-state="default" label="Default"/>
+                <Button data-state="hover" label="Hover"/>
+                <Button data-state="active" label="Active"/>
+                <Button data-state="focus-visible" label="Focus"/>
+                <Button isDisabled data-state="disabled" label="Disabled"/>
             </ButtonGroup>
         </div>
     ),
 
     parameters: {
         pseudo: {
-            hover: '#hover',
-            active: '#active',
-            focusVisible: '#focus-visible',
+            hover: '[data-state="hover"]',
+            active: '[data-state="active"]',
+            focusVisible: '[data-state="focus-visible"]',
         },
     },
 };

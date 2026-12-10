@@ -43,20 +43,20 @@ export const Controlled: StoryObj<SwitchProps> = {
 export const States: StoryObj<SwitchProps> = {
     render: args => (
         <section className="storyGrid">
-            <Switch {...args} aria-label="Default"/>
-            <Switch {...args} aria-label="Hover" id="hover"/>
-            <Switch {...args} aria-label="Focus" id="focus-visible"/>
+            <Switch {...args} aria-label="Default" data-state="default"/>
+            <Switch {...args} aria-label="Hover" data-state="hover"/>
+            <Switch {...args} aria-label="Focus" data-state="focus-visible"/>
             <Switch {...args} defaultChecked aria-label="Checked"/>
-            <Switch {...args} defaultChecked aria-label="Checked and hover" id="checked-hover"/>
-            <Switch {...args} isDisabled aria-label="Disabled"/>
+            <Switch {...args} defaultChecked aria-label="Checked and hover" data-state="checked-hover"/>
+            <Switch {...args} isDisabled aria-label="Disabled" data-state="disabled"/>
             <Switch {...args} isDisabled defaultChecked aria-label="Checked and disabled"/>
         </section>
     ),
     parameters: {
         pseudo: {
             // The hover style is on the wrapper of the input
-            hover: [':has(> #hover)', ':has(> #checked-hover)'],
-            focusVisible: '#focus-visible',
+            hover: [':has(> [data-state="hover"])', ':has(> [data-state="checked-hover"])'],
+            focusVisible: '[data-state="focus-visible"]',
         },
     },
 };

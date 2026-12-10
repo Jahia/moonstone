@@ -221,11 +221,11 @@ export const Reversed = {
 export const States: StoryObj<AccordionProps> = {
     render: args => (
         <Accordion {...args}>
-            <AccordionItem id="default" label="Default">Content</AccordionItem>
-            <AccordionItem id="hover" label="Hover">Content</AccordionItem>
-            <AccordionItem id="active" label="Active">Content</AccordionItem>
-            <AccordionItem id="focus-visible" label="Focus">Content</AccordionItem>
-            <AccordionItem id="selected" label="Selected">Content of the selected item</AccordionItem>
+            <AccordionItem data-state="default" id="default" label="Default">Content</AccordionItem>
+            <AccordionItem data-state="hover" id="hover" label="Hover">Content</AccordionItem>
+            <AccordionItem data-state="active" id="active" label="Active">Content</AccordionItem>
+            <AccordionItem data-state="focus-visible" id="focus-visible" label="Focus">Content</AccordionItem>
+            <AccordionItem data-state="selected" id="selected" label="Selected">Content of the selected item</AccordionItem>
         </Accordion>
     ),
 
@@ -235,10 +235,10 @@ export const States: StoryObj<AccordionProps> = {
 
     parameters: {
         pseudo: {
-            // The id goes to the panel, so the header button is found by its aria-controls
-            hover: '[aria-controls="hover"]',
-            active: '[aria-controls="active"]',
-            focusVisible: '[aria-controls="focus-visible"]',
+            // The data-state goes to the item, and the header button is found by its aria-controls
+            hover: '[data-state="hover"] [aria-controls]',
+            active: '[data-state="active"] [aria-controls]',
+            focusVisible: '[data-state="focus-visible"] [aria-controls]',
         },
     },
 };

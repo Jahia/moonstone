@@ -38,18 +38,18 @@ export const Default = {
 export const States: StoryObj<BreadcrumbProps> = {
     render: args => (
         <Breadcrumb {...args}>
-            <BreadcrumbItem id="hover" label="Hover"/>
-            <BreadcrumbItem id="active" label="Active"/>
-            <BreadcrumbItem id="focus-visible" label="Focus"/>
-            <BreadcrumbItem label="Default"/>
+            <BreadcrumbItem data-state="hover" label="Hover"/>
+            <BreadcrumbItem data-state="active" label="Active"/>
+            <BreadcrumbItem data-state="focus-visible" label="Focus"/>
+            <BreadcrumbItem data-state="default" label="Default"/>
         </Breadcrumb>
     ),
 
     parameters: {
         pseudo: {
-            hover: '#hover',
-            active: '#active',
-            focusVisible: '#focus-visible',
+            hover: '[data-state="hover"]',
+            active: '[data-state="active"]',
+            focusVisible: '[data-state="focus-visible"]',
         },
     },
 };
