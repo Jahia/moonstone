@@ -221,6 +221,7 @@ describe('TreeView', () => {
             <TreeView
                 data={tree}
                 data-custom="test"
+                data-moonstone="Foo"
                 data-testid="moonstone-treeView"
             />,
         );
@@ -228,6 +229,7 @@ describe('TreeView', () => {
             'data-custom',
             'test',
         );
+        expect(screen.getByTestId('moonstone-treeView')).toHaveAttribute('data-moonstone', 'TreeView');
     });
 
     it('should highlight the item set with highltedItem', () => {

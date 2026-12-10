@@ -1,5 +1,8 @@
 import React from 'react';
 
+export const chipColors = ['default', 'accent', 'success', 'warning', 'danger', 'reassuring', 'light'] as const;
+export const chipVariants = ['default', 'bright'] as const;
+
 export type ChipProps = Omit<React.ComponentPropsWithoutRef<'div'>, 'className'> & {
     /**
      * Chip label
@@ -9,12 +12,12 @@ export type ChipProps = Omit<React.ComponentPropsWithoutRef<'div'>, 'className'>
      * Chip color
      * @default 'default'
      */
-    color?: 'default' | 'accent' | 'success' | 'warning' | 'danger' | 'reassuring' | 'light';
+    color?: typeof chipColors[number];
     /**
      * Color variant
      * @default 'default'
      */
-    variant?: 'default' | 'bright';
+    variant?: typeof chipVariants[number];
     /**
      * Chip icon
      */
