@@ -9,6 +9,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 export default {
     title: 'Components/CheckboxItem',
     component: CheckboxItem,
+    tags: ['interactive'],
     parameters: {
         layout: 'centered',
         knobs: { disable: true },
