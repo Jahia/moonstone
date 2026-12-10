@@ -42,6 +42,12 @@ export const Default = {
             />,
         ],
     },
+    render: args => (
+        <>
+            <Tab {...args}/>
+            <div aria-labelledby="tab-preview" id="panel-preview" role="tabpanel">Preview content</div>
+        </>
+    ),
 } satisfies Story;
 
 export const _Tab = {
