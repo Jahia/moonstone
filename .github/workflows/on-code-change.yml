@@ -46,11 +46,12 @@ jobs:
             exit 0
           fi
 
-          awk '
+          # Vitest colors the paths even with NO_COLOR=1
+          sed -E 's/\x1b\[[0-9;]*m//g' visual-test-output.log | awk '
             /Reference screenshot:/ { mode = "reference"; next }
             /Actual screenshot:/ { mode = "actual"; next }
             /Diff image:/ { mode = "diff"; next }
-            /Failure screenshots:/ { mode = "failure"; next }
+            /Failure screenshots?:/ { mode = "failure"; next }
             mode == "failure" && /^[[:space:]]*-[[:space:]]+/ {
               sub(/^[[:space:]]*-[[:space:]]+/, "")
               print mode "\t" $0
@@ -63,7 +64,7 @@ jobs:
               next
             }
             { if (mode != "failure") mode = "" }
-          ' visual-test-output.log | sort -u > visual-test-paths.tsv
+          ' | sort -u > visual-test-paths.tsv
 
           baseline_count=0
           current_count=0
@@ -115,7 +116,7 @@ jobs:
             mkdir -p "$(dirname "$target_path")"
             cp "$file" "$target_path"
 
-            if [ "$kind" = "actual" ] || [ "$kind" = "failure" ]; then
+            if [ "$kind" = "failure" ]; then
               failure_name="$(basename "$file")"
               failure_key="$(normalize_failure_key "$failure_name")"
 
