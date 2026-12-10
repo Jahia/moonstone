@@ -10,7 +10,7 @@ import '~/__storybook__/storybook.scss';
 const meta: Meta<typeof Button> = {
     title: 'Components/Button',
     component: Button,
-    tags: ['test-dark-theme'],
+    tags: ['interactive', 'test-dark-theme'],
 
     parameters: {
         layout: 'centered',
@@ -181,11 +181,11 @@ export const Disabled = {
 export const States: Story = {
     render: args => (
         <section className="storyGrid">
-            <Button {...args} label="Default"/>
-            <Button {...args} id="hover" label="Hover"/>
-            <Button {...args} id="active" label="Active"/>
-            <Button {...args} id="focus-visible" label="Focus"/>
-            <Button {...args} isDisabled label="Disabled"/>
+            <Button {...args} data-state="default" label="Default"/>
+            <Button {...args} data-state="hover" label="Hover"/>
+            <Button {...args} data-state="active" label="Active"/>
+            <Button {...args} data-state="focus-visible" label="Focus"/>
+            <Button {...args} isDisabled data-state="disabled" label="Disabled"/>
         </section>
     ),
 
@@ -195,9 +195,9 @@ export const States: Story = {
 
     parameters: {
         pseudo: {
-            hover: '#hover',
-            active: '#active',
-            focusVisible: '#focus-visible',
+            hover: '[data-state="hover"]',
+            active: '[data-state="active"]',
+            focusVisible: '[data-state="focus-visible"]',
         },
         controls: { exclude: ['label', 'isDisabled'] },
     },

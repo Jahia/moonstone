@@ -24,6 +24,7 @@ import '~/__storybook__/storybook.scss';
 export default {
     title: 'Components/Dropdown',
     component: Dropdown,
+    tags: ['interactive', 'combobox'],
 
     parameters: {
         layout: 'centered',

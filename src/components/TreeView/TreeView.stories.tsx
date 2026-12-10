@@ -16,7 +16,7 @@ const css = {
 export default {
     title: 'Components/TreeView',
     component: TreeView,
-    tags: ['test-dark-theme'],
+    tags: ['interactive', 'expandable', 'test-dark-theme'],
     decorators: [(storyFn: () => JSX.Element) => <div style={css}>{storyFn()}</div>],
     parameters: {
         layout: 'centered',

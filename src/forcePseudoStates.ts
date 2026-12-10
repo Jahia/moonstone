@@ -48,7 +48,7 @@ export const findTestDocument = (root: DomNode): DomNode => {
 };
 
 /**
- * Forces the states that a story declares in `parameters.pseudo`, such as `{ hover: '#hover' }`,
+ * Forces the states that a story declares in `parameters.pseudo`, such as `{ hover: '[data-state="hover"]' }`,
  * with the "force element state" feature of the Chrome DevTools. A forced state applies to the
  * matched element only, not to its ancestors. Returns the function that removes the forced states.
  */

@@ -11,6 +11,7 @@ import '~/__storybook__/storybook.scss';
 export default {
     title: 'Components/Switch',
     component: Switch,
+    tags: ['interactive'],
     parameters: {
         layout: 'centered',
         componentSubtitle: 'A setting that takes effect immediately, without a save step.',

@@ -12,7 +12,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 const meta: Meta<typeof CardSelector> = {
     title: 'Components/CardSelector',
     component: CardSelector,
-    tags: ['new'],
+    tags: ['new', 'interactive'],
 
     parameters: {
         componentSubtitle: 'The selected item of a content-picker field.',

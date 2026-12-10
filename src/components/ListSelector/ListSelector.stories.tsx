@@ -12,6 +12,7 @@ import '~/__storybook__/storybook.scss';
 export default {
     title: 'Components/ListSelector',
     component: ListSelector,
+    tags: ['interactive'],
     parameters: {
         layout: 'centered',
         knobs: { disable: true },

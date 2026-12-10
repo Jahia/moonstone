@@ -10,7 +10,7 @@ import '~/__storybook__/storybook.scss';
 const meta: Meta<typeof ButtonToggle> = {
     title: 'Components/ButtonToggle',
     component: ButtonToggle,
-    tags: ['test-dark-theme'],
+    tags: ['interactive', 'test-dark-theme'],
 
     parameters: {
         componentSubtitle: 'An action that stays on until the user toggles it.',
