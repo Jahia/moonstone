@@ -1,17 +1,17 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
+import { fn } from 'storybook/test';
 
 import { SearchContextInput } from './index';
 import markdownNotes from './SearchContextInput.md?raw';
 import { Dropdown } from '~/components';
-import { Collections, Person, SiteWeb } from '~/icons';
+import { dropdownData, searchContextInputData } from '~/data';
+import { Person } from '~/icons';
 
-import type { SearchContextInputProps } from './SearchContextInput.types';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import type { DropdownDataOption } from '~/components/Dropdown/Dropdown.types';
 
 import '~/__storybook__/storybook.scss';
 
-export default {
+const meta = {
     title: 'Components/SearchContextInput',
     component: SearchContextInput,
     tags: ['interactive'],
@@ -37,52 +37,97 @@ export default {
         onBlur: { action: 'onBlur' },
         onFocus: { action: 'onFocus' },
     },
-} as Meta<typeof SearchContextInput>;
+} satisfies Meta<typeof SearchContextInput>;
+export default meta;
 
-const searchContextData: DropdownDataOption[] = [
-    {
-        label: 'Global users',
-        value: 'globalUser',
-        iconStart: <Person/>,
-    },
-    {
-        label: 'Media',
-        value: 'media',
-        iconStart: <Collections/>,
-    },
-    {
-        label: 'Site',
-        value: 'site',
-        iconStart: <SiteWeb/>,
-    },
-];
+type Story = StoryObj<typeof meta>;
 
-export const SearchContext: StoryObj<SearchContextInputProps> = {
-    render: (args) => {
-        const [contextOption, setContextOption] = useState(searchContextData[0]);
-        const handleDropdownOnChange = (
-            e: React.MouseEvent,
-            item: DropdownDataOption,
-        ) => {
-            setContextOption(item);
-        };
-
-        return (
-            <section className="storyWrapper">
-                <SearchContextInput
-                    placeholder="Search and press Enter"
-                    searchContext={(
-                        <Dropdown
-                            data={searchContextData}
-                            icon={contextOption.iconStart}
-                            label={contextOption.label}
-                            value={contextOption.value}
-                            onChange={handleDropdownOnChange}
-                        />
-                    )}
-                    {...args}
-                />
-            </section>
-        );
+export const Default = {
+    args: {
+        'aria-label': 'Search',
+        'searchContext': (
+            <Dropdown
+                aria-label="Search scope"
+                data={searchContextInputData}
+                placeholder="Select a scope"
+                value=""
+                onChange={fn()}
+            />
+        ),
     },
-};
+} satisfies Story;
+
+export const Overview = {
+    args: {
+        'aria-label': 'Search',
+        'searchContext': (
+            <Dropdown
+                aria-label="Search scope"
+                data={searchContextInputData}
+                placeholder="Select a scope"
+                value=""
+                onChange={fn()}
+            />
+        ),
+    },
+    render: args => (
+        <section className="storyGrid">
+            <SearchContextInput {...args} data-state="default"/>
+            <SearchContextInput {...args} data-state="hover"/>
+            <SearchContextInput {...args} data-state="active"/>
+            <SearchContextInput {...args} data-state="focus-visible"/>
+            <SearchContextInput {...args} isDisabled data-state="disabled"/>
+        </section>
+    ),
+    parameters: {
+        pseudo: {
+            hover: '[data-state="hover"]',
+            active: '[data-state="active"]',
+            focusVisible: '[data-state="focus-visible"]',
+        },
+    },
+} satisfies Story;
+
+export const Controlled = {
+    tags: ['!test-visual'],
+    args: {
+        'aria-label': 'Search',
+        'searchContext': (
+            <Dropdown
+                aria-label="Search scope"
+                data={searchContextInputData}
+                placeholder="Select a scope"
+                value=""
+                onChange={fn()}
+            />
+        ),
+    },
+    render: ({ defaultValue: _defaultValue, ...args }) => {
+        const [value, setValue] = useState('Default value');
+
+        return <SearchContextInput {...args} value={value} onChange={e => setValue(e.target.value)}/>;
+    },
+} satisfies Story;
+
+export const SearchContext = {
+    args: {
+        'aria-label': 'Search',
+        'searchContext': (
+            <Dropdown
+                aria-label="Search scope"
+                data={dropdownData}
+                icon={<Person/>}
+                value="globalUser"
+                onChange={fn()}
+            />
+        ),
+    },
+    render: args => (
+        <section className="storyWrapper">
+            <SearchContextInput
+                placeholder="Search and press Enter"
+                {...args}
+            />
+        </section>
+    ),
+} satisfies Story;

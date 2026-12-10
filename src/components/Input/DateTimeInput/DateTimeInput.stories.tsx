@@ -1,17 +1,21 @@
 import { useState } from 'react';
-import { userEvent, within } from 'storybook/test';
+import { screen, userEvent, within } from 'storybook/test';
 import { Temporal } from 'temporal-polyfill';
 
 import { DateTimeInput } from './DateTimeInput';
 import markdownNotes from './DateTimeInput.md?raw';
-import { Button } from '~/components';
+import { baseInputSizes } from '~/components/Input/BaseInput/BaseInput.types';
 
+import type { DateTimeInputProps } from './DateTimeInput.types';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { SyntheticEvent } from 'react';
+
+import '~/__storybook__/storybook.scss';
 
 // Fixed so the rendered snapshots stay stable across runs (stories double as visual tests).
 const baseDate = Temporal.PlainDate.from('2026-03-30');
 
-export default {
+const meta = {
     title: 'Components/DateTimeInput',
     component: DateTimeInput,
     tags: ['beta', 'interactive', 'combobox'],
@@ -23,36 +27,97 @@ export default {
     },
     args: {
         'aria-label': 'Date',
-        'data-testid': 'dateTimeInput',
         'locale': 'en',
         'defaultValue': baseDate, // Fixed (not the default "now") so the snapshot stays stable.
-        'timeInputProps': {
-            'data-testid': 'timeInput',
-        },
-        'timezoneSelectorProps': {
-            'data-testid': 'timezoneSelector',
-        },
     },
 } satisfies Meta<typeof DateTimeInput>;
+export default meta;
 
-type Story = StoryObj<typeof DateTimeInput>;
+type Story = StoryObj<typeof meta>;
 
-export const DateOnly: Story = {
+export const Default = {
     args: {
-        type: 'date',
+        'type': 'date',
+        'aria-label': 'Publication date',
     },
-    play: async ({ canvasElement }) => {
-        const canvas = within(canvasElement);
-        await userEvent.click(canvas.getByTestId('dateTimeInput'));
-        // Wait until the calendar is rendered before the screenshot is taken
-        await within(document.body).findByTestId('calendar');
+} satisfies Story;
+
+export const OverviewGhost = {
+    args: {
+        'type': 'date',
+        'aria-label': 'Publication date',
+        'variant': 'ghost',
     },
-    name: 'Date Only',
-};
+    render: args => (
+        <section className="storyGrid">
+            <DateTimeInput {...args} data-state="default"/>
+            <DateTimeInput {...args} data-state="hover"/>
+            <DateTimeInput {...args} data-state="active"/>
+            <DateTimeInput {...args} data-state="focus-visible"/>
+            <DateTimeInput {...args} isDisabled data-state="disabled"/>
+        </section>
+    ),
+    parameters: {
+        pseudo: {
+            hover: '[data-state="hover"]',
+            active: '[data-state="active"]',
+            focusVisible: '[data-state="focus-visible"]',
+        },
+    },
+} satisfies Story;
+
+export const OverviewOutlined = {
+    args: {
+        'type': 'date',
+        'aria-label': 'Publication date',
+    },
+    render: args => (
+        <section className="storyGrid">
+            <DateTimeInput {...args} data-state="default"/>
+            <DateTimeInput {...args} data-state="hover"/>
+            <DateTimeInput {...args} data-state="active"/>
+            <DateTimeInput {...args} data-state="focus-visible"/>
+            <DateTimeInput {...args} isDisabled data-state="disabled"/>
+        </section>
+    ),
+    parameters: {
+        pseudo: {
+            hover: '[data-state="hover"]',
+            active: '[data-state="active"]',
+            focusVisible: '[data-state="focus-visible"]',
+        },
+    },
+} satisfies Story;
+
+export const Sizes = {
+    args: {
+        'type': 'date',
+        'aria-label': 'Publication date',
+    },
+    render: args => (
+        <section className="storyGrid">
+            {baseInputSizes.map(size => <DateTimeInput key={size} {...args} size={size}/>)}
+        </section>
+    ),
+} satisfies Story;
+
+export const Controlled = {
+    tags: ['!test-visual'],
+    args: {
+        'type': 'date',
+        'aria-label': 'Publication date',
+    },
+    render: ({ defaultValue: _defaultValue, ...args }: Extract<DateTimeInputProps, { type: 'date' }>) => {
+        const [value, setValue] = useState<Temporal.PlainDate | string | null>('2026-03-30');
+
+        return <DateTimeInput {...args} value={value} onChange={(_event: SyntheticEvent, nextValue: Temporal.PlainDate | null) => setValue(nextValue)}/>;
+    },
+    name: 'Controlled',
+} satisfies Story;
 
 // `dateFormat` fixes the input order (US month-first); `locale` independently keeps the
 // calendar text French — without it, French would default to day-first (`30/03/2026`).
-export const CustomDateFormat: Story = {
+export const CustomDateFormat = {
     args: {
         type: 'date',
         locale: 'fr',
@@ -63,10 +128,15 @@ export const CustomDateFormat: Story = {
             previousMonth: 'Mois précédent',
         },
     },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click(canvas.getByRole('textbox', { name: 'Date' }));
+        await screen.findByRole('grid');
+    },
     name: 'Custom Date Format',
-};
+} satisfies Story;
 
-export const DateTimeWithTimezone: Story = {
+export const DateTimeWithTimezone = {
     args: {
         type: 'zonedDateTime',
         defaultValue: baseDate.toPlainDateTime().toZonedDateTime('Europe/Paris').toInstant(),
@@ -81,14 +151,13 @@ export const DateTimeWithTimezone: Story = {
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        await userEvent.click(canvas.getByTestId('dateTimeInput'));
-        // Wait until the calendar is rendered before the screenshot is taken
-        await within(document.body).findByTestId('calendar');
+        await userEvent.click(canvas.getByRole('textbox', { name: 'Date' }));
+        await screen.findByRole('grid');
     },
     name: 'Date Time With Timezone',
-};
+} satisfies Story;
 
-export const DateTimeWithTimezone12h: Story = {
+export const DateTimeWithTimezone12h = {
     args: {
         type: 'zonedDateTime',
         timeFormat: '12h',
@@ -97,14 +166,13 @@ export const DateTimeWithTimezone12h: Story = {
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        await userEvent.click(canvas.getByTestId('dateTimeInput'));
-        // Wait until the calendar is rendered before the screenshot is taken
-        await within(document.body).findByTestId('calendar');
+        await userEvent.click(canvas.getByRole('textbox', { name: 'Date' }));
+        await screen.findByRole('grid');
     },
     name: 'Date Time With Timezone 12h',
-};
+} satisfies Story;
 
-export const DisabledDates: Story = {
+export const DisabledDates = {
     args: {
         type: 'date',
         minDate: '2026-03-28',
@@ -114,14 +182,13 @@ export const DisabledDates: Story = {
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        await userEvent.click(canvas.getByTestId('dateTimeInput'));
-        // Wait until the calendar is rendered before the screenshot is taken
-        await within(document.body).findByTestId('calendar');
+        await userEvent.click(canvas.getByRole('textbox', { name: 'Date' }));
+        await screen.findByRole('grid');
     },
     name: 'Disabled Dates',
-};
+} satisfies Story;
 
-export const DisabledWeekends: Story = {
+export const DisabledWeekends = {
     args: {
         type: 'date',
         disabledDaysOfWeek: [0, 6],
@@ -129,34 +196,8 @@ export const DisabledWeekends: Story = {
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        await userEvent.click(canvas.getByTestId('dateTimeInput'));
-        // Wait until the calendar is rendered before the screenshot is taken
-        await within(document.body).findByTestId('calendar');
+        await userEvent.click(canvas.getByRole('textbox', { name: 'Date' }));
+        await screen.findByRole('grid');
     },
     name: 'Disabled Weekends',
-};
-
-export const Controlled: Story = {
-    render: () => {
-        const [value, setValue] = useState<Temporal.PlainDate | string | null>('2026-03-30');
-
-        return (
-            <div>
-                <DateTimeInput
-                    aria-label="Date"
-                    locale="en"
-                    placeholder="Select a date"
-                    type="date"
-                    value={value}
-                    onChange={(_event, nextValue) => setValue(nextValue)}
-                />
-                <div>
-                    <Button label="Set to 2026-01-01" variant="ghost" onClick={() => setValue('2026-01-01')}/>
-                    <Button label="Clear" variant="ghost" onClick={() => setValue(null)}/>
-                </div>
-                <code>value = {value === null ? 'null' : value.toString()}</code>
-            </div>
-        );
-    },
-    name: 'Controlled',
-};
+} satisfies Story;

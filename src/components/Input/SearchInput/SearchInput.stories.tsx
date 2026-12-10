@@ -1,12 +1,15 @@
+import { useState } from 'react';
+
+import { baseInputSizes } from '../BaseInput/BaseInput.types';
 import { SearchInput } from './index';
 import markdownNotes from './SearchInput.md?raw';
+import { Love } from '~/icons';
 
-import type { SearchInputProps } from './SearchInput.types';
-import type { Meta, StoryFn } from '@storybook/react-vite';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import '~/__storybook__/storybook.scss';
 
-export default {
+const meta = {
     title: 'Components/SearchInput',
     component: SearchInput,
     tags: ['interactive'],
@@ -31,14 +34,69 @@ export default {
         onBlur: { action: 'onBlur' },
         onFocus: { action: 'onFocus' },
     },
-} as Meta<typeof SearchInput>;
+} satisfies Meta<typeof SearchInput>;
+export default meta;
 
-const Template: StoryFn<SearchInputProps> = args => (
-    <section className="storyWrapper">
-        <SearchInput {...args}/>
-    </section>
-);
+type Story = StoryObj<typeof meta>;
 
-export const Search = {
-    render: Template,
-};
+export const Default = {
+    args: { 'aria-label': 'Search content' },
+} satisfies Story;
+
+export const OverviewOutlined = {
+    args: { 'aria-label': 'Search content', 'icon': <Love/>, 'variant': 'outlined' },
+    render: args => (
+        <section className="storyGrid">
+            <SearchInput {...args} data-state="default"/>
+            <SearchInput {...args} data-state="hover"/>
+            <SearchInput {...args} data-state="active"/>
+            <SearchInput {...args} data-state="focus-visible"/>
+            <SearchInput {...args} isDisabled data-state="disabled"/>
+        </section>
+    ),
+    parameters: {
+        pseudo: {
+            hover: '[data-state="hover"]',
+            active: '[data-state="active"]',
+            focusVisible: '[data-state="focus-visible"]',
+        },
+    },
+} satisfies Story;
+
+export const OverviewGhost = {
+    args: { 'aria-label': 'Search content', 'icon': <Love/>, 'variant': 'ghost' },
+    render: args => (
+        <section className="storyGrid">
+            <SearchInput {...args} data-state="default"/>
+            <SearchInput {...args} data-state="hover"/>
+            <SearchInput {...args} data-state="active"/>
+            <SearchInput {...args} data-state="focus-visible"/>
+            <SearchInput {...args} isDisabled data-state="disabled"/>
+        </section>
+    ),
+    parameters: {
+        pseudo: {
+            hover: '[data-state="hover"]',
+            active: '[data-state="active"]',
+            focusVisible: '[data-state="focus-visible"]',
+        },
+    },
+} satisfies Story;
+
+export const Sizes = {
+    args: { 'aria-label': 'Search content', 'icon': <Love/> },
+    render: args => (
+        <section className="storyGrid">
+            {baseInputSizes.map(size => <SearchInput key={size} {...args} size={size}/>)}
+        </section>
+    ),
+} satisfies Story;
+
+export const Controlled = {
+    tags: ['!test-visual'],
+    args: { 'aria-label': 'Search content' },
+    render: (args) => {
+        const [value, setValue] = useState('');
+        return <SearchInput {...args} value={value} onChange={e => setValue(e.target.value)}/>;
+    },
+} satisfies Story;

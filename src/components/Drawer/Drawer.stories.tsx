@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { fn } from 'storybook/test';
 
 import { Drawer } from './Drawer';
 import markdownNotes from './Drawer.md?raw';
@@ -20,33 +20,18 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Playground: Story = {
-    render: (args) => {
-        const [open, setOpen] = useState(false);
-        const titleId = useId();
-        return (
-            <div style={{ display: 'flex', minHeight: '320px', overflow: 'hidden' }}>
-                <div style={{ flex: 1, padding: 'var(--moon-spacing-medium)' }}>
-                    <Button label="Toggle drawer" onClick={() => setOpen(!open)}/>
-                </div>
-                <Drawer
-                    aria-labelledby={titleId}
-                    {...args}
-                    isOpen={open}
-                    style={{ width: '320px' }}
-                    onOpenChange={setOpen}
-                >
-                    <Typography component="h2" id={titleId} variant="heading" weight="bold">
-                        Drawer title
-                    </Typography>
-                    <Typography>
-                        This is the drawer content. You can put anything here.
-                    </Typography>
-                    <div style={{ marginTop: 'var(--moon-spacing-medium)' }}>
-                        <Button label="Close" onClick={() => setOpen(false)}/>
-                    </div>
-                </Drawer>
-            </div>
-        );
+export const Default = {
+    args: {
+        'isOpen': true,
+        'aria-label': 'Page details',
+        'onOpenChange': fn(),
+        'children': (
+            <>
+                <Button label="Close"/>
+                <Typography>
+                    This is the drawer content. You can put anything here.
+                </Typography>
+            </>
+        ),
     },
-};
+} satisfies Story;

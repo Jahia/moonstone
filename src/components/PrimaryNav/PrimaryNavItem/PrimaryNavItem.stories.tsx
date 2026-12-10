@@ -1,11 +1,18 @@
 import { PrimaryNavItem } from './index';
 import markdownNotes from './PrimaryNavItem.md?raw';
-import { Badge, Button } from '~/components';
-import { Edit, Person, Power, Workflow } from '~/icons';
+import {
+    Badge,
+    Button,
+    PrimaryNav,
+    PrimaryNavItemsGroup,
+} from '~/components';
+import { Love, Power } from '~/icons';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-export default {
+import '~/__storybook__/storybook.scss';
+
+const meta = {
     title: 'Components/PrimaryNavItem',
     component: PrimaryNavItem,
     tags: ['interactive'],
@@ -14,52 +21,59 @@ export default {
         componentSubtitle: 'One entry of the primary navigation.',
         docs: { description: { component: markdownNotes } },
     },
-} as Meta<typeof PrimaryNavItem>;
+} satisfies Meta<typeof PrimaryNavItem>;
+export default meta;
 
-type Story = StoryObj<typeof PrimaryNavItem>;
+type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {
-    render: () => (
-        <ul
-            style={{
-                display: 'flex',
-                padding: 0,
-                margin: 0,
-                flexDirection: 'column',
-                backgroundColor: '#131c21',
-                width: '18.75rem',
-                height: '100vh',
-            }}
-        >
-            <PrimaryNavItem icon={<Edit/>} label="NavItem not selected (default)"/>
-            <PrimaryNavItem isSelected icon={<Edit/>} label="NavItem Selected"/>
-            <PrimaryNavItem
-                isSelected={false}
-                badge={<Badge label="9"/>}
-                icon={<Workflow/>}
-                label="Another NavItem"
-            />
-            <PrimaryNavItem
-                isSelected={false}
-                icon={<Person/>}
-                label="My profile"
-                subtitle="username as a subtitle"
-            />
-            <PrimaryNavItem
-                isSelected={false}
-                button={(
-                    <Button
-                        isReversed
-                        icon={<Power/>}
-                        label="Sign Out"
-                        variant="ghost"
-                        onClick={() => null}
-                    />
-                )}
-                icon={<Person/>}
-                label="My profile"
-                subtitle="username as a subtitle"
-            />
-        </ul>
+export const Default = {
+    args: { label: 'Dashboard' },
+    render: args => (
+        <PrimaryNav
+            top={(
+                <PrimaryNavItemsGroup>
+                    <PrimaryNavItem {...args}/>
+                </PrimaryNavItemsGroup>
+            )}
+        />
     ),
-};
+} satisfies Story;
+
+export const Overview = {
+    args: {
+        label: 'Dashboard',
+        icon: <Love/>,
+        subtitle: 'username as a subtitle',
+        button: (
+            <Button
+                isReversed
+                icon={<Power/>}
+                label="Sign Out"
+                variant="ghost"
+                onClick={() => null}
+            />
+        ),
+        badge: <Badge label="9"/>,
+    },
+    render: args => (
+        <section className="storyGrid">
+            <PrimaryNav
+                top={(
+                    <PrimaryNavItemsGroup>
+                        <PrimaryNavItem {...args} data-state="default" label="Default"/>
+                        <PrimaryNavItem {...args} data-state="hover" label="Hover"/>
+                        <PrimaryNavItem {...args} data-state="active" label="Active"/>
+                        <PrimaryNavItem {...args} data-state="focus-visible" label="Focus"/>
+                    </PrimaryNavItemsGroup>
+                )}
+            />
+        </section>
+    ),
+    parameters: {
+        pseudo: {
+            hover: '[data-state="hover"]',
+            active: '[data-state="active"]',
+            focusVisible: '[data-state="focus-visible"]',
+        },
+    },
+} satisfies Story;

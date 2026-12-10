@@ -1,9 +1,11 @@
 import { Typography } from './index';
 import markdownNotes from './Typography.md?raw';
 
-import type { StoryObj } from '@storybook/react-vite';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 
-export default {
+import '~/__storybook__/storybook.scss';
+
+const meta = {
     title: 'Components/Typography',
     component: Typography,
     parameters: {
@@ -13,37 +15,74 @@ export default {
         storysource: { disable: true },
         docs: { description: { component: markdownNotes } },
     },
-};
+} satisfies Meta<typeof Typography>;
+export default meta;
 
-export const Playground: StoryObj<typeof Typography> = {
-    render: args => <Typography {...args}>Playground</Typography>,
-};
+type Story = StoryObj<typeof meta>;
 
-export const Variants = () => (
-    <section className="storyWrapper">
-        <div className="storyItem">
-            <Typography variant="title">Title</Typography>
-        </div>
-        <div className="storyItem">
-            <Typography variant="heading">Heading</Typography>
-        </div>
-        <div className="storyItem">
-            <Typography variant="subheading">Subheading</Typography>
-        </div>
-        <div className="storyItem">
-            <Typography>Body (default)</Typography>
-        </div>
-        <div className="storyItem">
-            <Typography variant="caption">Caption</Typography>
-        </div>
-        <div className="storyItem">
-            <Typography variant="button">Button</Typography>
-        </div>
-    </section>
-);
+export const Default = {
+    args: { children: 'Recent activity' },
+} satisfies Story;
 
-export const Links = () => (
-    <section className="storyWrapper">
-        <Typography component="a" href="#links">This text is a link</Typography>
-    </section>
-);
+export const OverviewTitle = {
+    args: { children: 'Recent activity', variant: 'title' },
+    render: args => (
+        <section className="storyGrid">
+            <Typography {...args}/>
+        </section>
+    ),
+} satisfies Story;
+
+export const OverviewHeading = {
+    args: { children: 'Recent activity', variant: 'heading' },
+    render: args => (
+        <section className="storyGrid">
+            <Typography {...args}/>
+        </section>
+    ),
+} satisfies Story;
+
+export const OverviewSubheading = {
+    args: { children: 'Recent activity', variant: 'subheading' },
+    render: args => (
+        <section className="storyGrid">
+            <Typography {...args}/>
+        </section>
+    ),
+} satisfies Story;
+
+export const OverviewBody = {
+    args: { children: 'Recent activity' },
+    render: args => (
+        <section className="storyGrid">
+            <Typography {...args}/>
+        </section>
+    ),
+} satisfies Story;
+
+export const OverviewCaption = {
+    args: { children: 'Recent activity', variant: 'caption' },
+    render: args => (
+        <section className="storyGrid">
+            <Typography {...args}/>
+        </section>
+    ),
+} satisfies Story;
+
+export const OverviewButton = {
+    args: { children: 'Recent activity', variant: 'button' },
+    render: args => (
+        <section className="storyGrid">
+            <Typography {...args}/>
+        </section>
+    ),
+} satisfies Story;
+
+export const Links = {
+    args: { component: 'a', href: '#links' },
+    render: args => (
+        <section className="storyWrapper">
+            <Typography {...args}>This text is a link</Typography>
+        </section>
+    ),
+} satisfies Story;

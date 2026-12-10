@@ -1,11 +1,15 @@
-import markdownNotes from './ButtonToggle.md?raw';
-import { ButtonToggle } from './index';
-import { Apps } from '~/icons';
+import { useState } from 'react';
 
-import type { ButtonToggleProps } from './ButtonToggle.types';
+import markdownNotes from './ButtonToggle.md?raw';
+import { buttonToggleSizes } from './ButtonToggle.types';
+import { ButtonToggle } from './index';
+import { Apps, Love } from '~/icons';
+
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-const meta: Meta<typeof ButtonToggle> = {
+import '~/__storybook__/storybook.scss';
+
+const meta = {
     title: 'Components/ButtonToggle',
     component: ButtonToggle,
     tags: ['interactive', 'test-dark-theme'],
@@ -16,30 +20,94 @@ const meta: Meta<typeof ButtonToggle> = {
         layout: 'centered',
         actions: { argTypesRegex: '^on.*' },
     },
-};
+} satisfies Meta<typeof ButtonToggle>;
 export default meta;
 
-type Story = StoryObj<ButtonToggleProps>;
+type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {
+export const Default = {
+    args: {
+        label: 'Toggle side panel',
+    },
+} satisfies Story;
+
+export const Overview = {
+    args: {
+        label: 'Toggle side panel',
+        iconStart: <Love/>,
+        iconEnd: <Love/>,
+    },
+    render: args => (
+        <section className="storyGrid">
+            <ButtonToggle {...args} data-state="default" label="Default"/>
+            <ButtonToggle {...args} data-state="hover" label="Hover"/>
+            <ButtonToggle {...args} data-state="active" label="Active"/>
+            <ButtonToggle {...args} data-state="focus-visible" label="Focus"/>
+            <ButtonToggle {...args} isDisabled data-state="disabled" label="Disabled"/>
+        </section>
+    ),
+    parameters: {
+        pseudo: {
+            hover: '[data-state="hover"]',
+            active: '[data-state="active"]',
+            focusVisible: '[data-state="focus-visible"]',
+        },
+    },
+} satisfies Story;
+
+export const Sizes = {
+    args: {
+        label: 'Toggle side panel',
+        iconStart: <Love/>,
+        iconEnd: <Love/>,
+    },
+    render: args => (
+        <section className="storyGrid">
+            {buttonToggleSizes.map(size => <ButtonToggle key={size} {...args} label={size} size={size}/>)}
+        </section>
+    ),
+} satisfies Story;
+
+export const Reversed = {
+    args: {
+        label: 'Toggle side panel',
+        iconStart: <Love/>,
+        iconEnd: <Love/>,
+        isReversed: true,
+    },
+    render: args => (
+        <section className="storyGrid">
+            <ButtonToggle {...args} data-state="default" label="Default"/>
+            <ButtonToggle {...args} data-state="hover" label="Hover"/>
+            <ButtonToggle {...args} data-state="active" label="Active"/>
+            <ButtonToggle {...args} data-state="focus-visible" label="Focus"/>
+            <ButtonToggle {...args} isDisabled data-state="disabled" label="Disabled"/>
+        </section>
+    ),
+    parameters: {
+        pseudo: {
+            hover: '[data-state="hover"]',
+            active: '[data-state="active"]',
+            focusVisible: '[data-state="focus-visible"]',
+        },
+    },
+} satisfies Story;
+
+export const Controlled = {
+    tags: ['!test-visual'],
+    args: {
+        label: 'Toggle side panel',
+    },
+    render: (args) => {
+        const [isPressed, setIsPressed] = useState(false);
+        return <ButtonToggle {...args} isPressed={isPressed} onChange={(event, value) => setIsPressed(value)}/>;
+    },
+} satisfies Story;
+
+export const Pressed = {
     args: {
         iconStart: <Apps/>,
         label: 'ButtonToggle',
+        defaultPressed: true,
     },
-};
-
-export const Pressed: Story = {
-    args: {
-        iconStart: <Apps/>,
-        label: 'ButtonToggle',
-        isPressed: true,
-    },
-};
-
-export const Disabled: Story = {
-    args: {
-        iconStart: <Apps/>,
-        label: 'ButtonToggle',
-        isDisabled: true,
-    },
-};
+} satisfies Story;

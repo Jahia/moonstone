@@ -1,11 +1,12 @@
 import markdownNotes from './EmptyCardSelector.md?raw';
 import { EmptyCardSelector } from './index';
-import { File } from '~/icons';
+import { Love } from '~/icons';
 
-import type { EmptyCardSelectorProps } from './EmptyCardSelector.types';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-const meta: Meta<typeof EmptyCardSelector> = {
+import '~/__storybook__/storybook.scss';
+
+const meta = {
     title: 'Components/EmptyCardSelector',
     component: EmptyCardSelector,
     tags: ['new', 'interactive'],
@@ -16,27 +17,36 @@ const meta: Meta<typeof EmptyCardSelector> = {
         layout: 'padded',
         actions: { argTypesRegex: '^on.*' },
     },
-};
+} satisfies Meta<typeof EmptyCardSelector>;
 export default meta;
 
-type Story = StoryObj<typeof EmptyCardSelector>;
-const Template = (args: EmptyCardSelectorProps) => {
-    return <div><EmptyCardSelector {...args}/></div>;
-};
+type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {
+export const Default = {
     args: {
         label: 'No item selected',
-        isReadOnly: false,
-        isDisabled: false,
     },
-    render: Template,
-};
+} satisfies Story;
 
-export const Icon: Story = {
+export const Overview = {
     args: {
-        ...Default.args,
-        iconStart: <File/>,
+        label: 'No item selected',
+        iconStart: <Love/>,
     },
-    render: Template,
-};
+    render: args => (
+        <section className="storyGrid">
+            <EmptyCardSelector {...args} data-state="default" label="Default"/>
+            <EmptyCardSelector {...args} data-state="hover" label="Hover"/>
+            <EmptyCardSelector {...args} data-state="active" label="Active"/>
+            <EmptyCardSelector {...args} data-state="focus-visible" label="Focus"/>
+            <EmptyCardSelector {...args} isDisabled data-state="disabled" label="Disabled"/>
+        </section>
+    ),
+    parameters: {
+        pseudo: {
+            hover: '[data-state="hover"]',
+            active: '[data-state="active"]',
+            focusVisible: '[data-state="focus-visible"]',
+        },
+    },
+} satisfies Story;

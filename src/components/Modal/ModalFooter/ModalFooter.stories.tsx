@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { userEvent, within } from 'storybook/test';
+import { screen, userEvent, within } from 'storybook/test';
 
 import markdownNotes from './ModalFooter.md?raw';
 import { Button, Modal, ModalFooter, ModalHeader } from '~/components';
 
-import type { StoryObj } from '@storybook/react-vite';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 
-export default {
+const meta = {
     title: 'Components/ModalFooter',
     component: ModalFooter,
     tags: ['beta'],
@@ -15,9 +15,12 @@ export default {
         componentSubtitle: 'The actions of a Modal.',
         docs: { description: { component: markdownNotes } },
     },
-};
+} satisfies Meta<typeof ModalFooter>;
+export default meta;
 
-export const Playground: StoryObj<typeof ModalFooter> = {
+type Story = StoryObj<typeof meta>;
+
+export const Default = {
     args: { children: <Button label="Cancel"/> },
     render: (args) => {
         const [open, setOpen] = useState(false);
@@ -35,7 +38,8 @@ export const Playground: StoryObj<typeof ModalFooter> = {
     },
     // Opens the modal so that the visual test captures it, not only the button
     play: async ({ canvasElement }) => {
-        await userEvent.click(within(canvasElement).getByRole('button', { name: 'Open modal' }));
-        await within(document.body).findByRole('dialog');
+        const canvas = within(canvasElement);
+        await userEvent.click(canvas.getByRole('button', { name: 'Open modal' }));
+        await screen.findByRole('dialog');
     },
-};
+} satisfies Story;

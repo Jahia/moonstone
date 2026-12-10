@@ -1,9 +1,14 @@
+import { fn } from 'storybook/test';
+
 import { Tag } from './index';
 import markdownNotes from './Tag.md?raw';
+import { tagSizes } from './Tag.types';
 
-import type { Meta, StoryFn } from '@storybook/react-vite';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 
-export default {
+import '~/__storybook__/storybook.scss';
+
+const meta = {
     title: 'Components/Tag',
     component: Tag,
     tags: ['internal', '!manifest', 'interactive'],
@@ -15,12 +20,57 @@ export default {
         storysource: { disable: true },
         actions: { argTypesRegex: '^on.*' },
     },
-} as Meta<typeof Tag>;
+} satisfies Meta<typeof Tag>;
+export default meta;
 
-const Template: StoryFn<typeof Tag> = args => (
-    <Tag label="Tag" value="tag01" {...args}/>
-);
+type Story = StoryObj<typeof meta>;
 
 export const Default = {
-    render: Template,
-};
+    args: {
+        label: 'Featured',
+        value: 'featured',
+        onClick: fn(),
+    },
+} satisfies Story;
+
+export const Overview = {
+    args: {
+        label: 'Featured',
+        value: 'featured',
+        onClick: fn(),
+    },
+    render: args => (
+        <section className="storyGrid">
+            <Tag {...args} data-state="default" label="Default"/>
+            <Tag {...args} data-state="hover" label="Hover"/>
+            <Tag {...args} data-state="active" label="Active"/>
+            <Tag {...args} data-state="focus-visible" label="Focus"/>
+            <Tag
+                {...args}
+                isDisabled
+                data-state="disabled"
+                label="Disabled"
+            />
+        </section>
+    ),
+    parameters: {
+        pseudo: {
+            hover: '[data-state="hover"]',
+            active: '[data-state="active"]',
+            focusVisible: '[data-state="focus-visible"]',
+        },
+    },
+} satisfies Story;
+
+export const Sizes = {
+    args: {
+        label: 'Featured',
+        value: 'featured',
+        onClick: fn(),
+    },
+    render: args => (
+        <section className="storyGrid">
+            {tagSizes.map(size => <Tag key={size} {...args} label={size} size={size}/>)}
+        </section>
+    ),
+} satisfies Story;

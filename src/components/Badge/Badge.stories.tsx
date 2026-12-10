@@ -1,9 +1,12 @@
 import markdownNotes from './Badge.md?raw';
+import { badgeColors } from './Badge.types';
 import { Badge } from './index';
 
-import type { Meta } from '@storybook/react-vite';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 
-export default {
+import '~/__storybook__/storybook.scss';
+
+const meta = {
     title: 'Components/Badge',
     component: Badge,
     parameters: {
@@ -11,25 +14,28 @@ export default {
         docs: { description: { component: markdownNotes } },
         layout: 'centered',
     },
-} as Meta<typeof Badge>;
+} satisfies Meta<typeof Badge>;
+export default meta;
 
-export const Accent = {
-    args: {
-        label: '3',
-        color: 'accent',
-    },
-};
+type Story = StoryObj<typeof meta>;
 
-export const Success = {
+export const Default = {
     args: {
-        label: '3',
-        color: 'success',
+        label: '12',
     },
-};
+} satisfies Story;
 
-export const Danger = {
+export const Overview = {
     args: {
-        label: '3',
-        color: 'danger',
+        label: '12',
     },
-};
+    render: args => (
+        <>
+            {badgeColors.map(color => (
+                <section className="storyGrid" key={color}>
+                    <Badge {...args} color={color}/>
+                </section>
+            ))}
+        </>
+    ),
+} satisfies Story;

@@ -3,10 +3,11 @@ import { useState } from 'react';
 import { Switch } from './index';
 import markdownNotes from './Switch.md?raw';
 
-import type { SwitchProps } from './Switch.types';
-import type { StoryObj } from '@storybook/react-vite';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 
-export default {
+import '~/__storybook__/storybook.scss';
+
+const meta = {
     title: 'Components/Switch',
     component: Switch,
     tags: ['interactive'],
@@ -20,20 +21,40 @@ export default {
     args: {
         'aria-label': 'switch component',
     },
-};
+} satisfies Meta<typeof Switch>;
+export default meta;
 
-export const Uncontrolled: StoryObj<SwitchProps> = {};
+type Story = StoryObj<typeof meta>;
 
-export const Controlled: StoryObj<SwitchProps> = {
+export const Default = {
+    args: { 'aria-label': 'Setting' },
+} satisfies Story;
+
+export const Overview = {
+    args: { 'aria-label': 'Setting' },
+    render: args => (
+        <section className="storyGrid">
+            <Switch {...args} data-state="default"/>
+            <Switch {...args} data-state="hover"/>
+            <Switch {...args} data-state="active"/>
+            <Switch {...args} data-state="focus-visible"/>
+            <Switch {...args} isDisabled data-state="disabled"/>
+        </section>
+    ),
+    parameters: {
+        pseudo: {
+            hover: '[data-state="hover"]',
+            active: '[data-state="active"]',
+            focusVisible: '[data-state="focus-visible"]',
+        },
+    },
+} satisfies Story;
+
+export const Controlled = {
+    tags: ['!test-visual'],
+    args: { 'aria-label': 'Setting' },
     render: (args) => {
         const [checked, setChecked] = useState(false);
-
-        const handleOnChange = () => {
-            setChecked(!checked);
-        };
-
-        return (
-            <Switch checked={checked} onChange={() => handleOnChange()} {...args}/>
-        );
+        return <Switch {...args} checked={checked} onChange={(event, value, isChecked) => setChecked(isChecked)}/>;
     },
-};
+} satisfies Story;

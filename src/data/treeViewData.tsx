@@ -6,7 +6,7 @@ import type { TreeViewData } from '~/components/TreeView/TreeView.types';
 
 import '~/components/TreeView/TreeView.stories.scss';
 
-export const treeData: TreeViewData[] = [
+export const treeViewData: TreeViewData[] = [
     {
         id: 'ROOT',
         label: 'Root',

@@ -1,14 +1,13 @@
-import { useState } from 'react';
+import { fn } from 'storybook/test';
 
 import { Tab } from './index';
 import markdownNotes from './Tab.md?raw';
 import { TabItem } from './TabItem';
 import { Apps } from '~/icons';
 
-import type { TabProps } from './Tab.types';
-import type { StoryObj } from '@storybook/react-vite';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 
-export default {
+const meta = {
     title: 'Components/Tab',
     component: Tab,
     subcomponents: { TabItem },
@@ -18,127 +17,164 @@ export default {
         componentSubtitle: 'Views of the same content, shown one at a time.',
         docs: { description: { component: markdownNotes } },
     },
-};
+} satisfies Meta<typeof Tab>;
+export default meta;
 
-export const _Tab: StoryObj<TabProps> = {
-    render: (args) => {
-        const [selectedTabItemLabel, setSelectedTabItemLabel] = useState('Tab 1');
-        const handleClick = (label: string) => {
-            setSelectedTabItemLabel(label);
-        };
+type Story = StoryObj<typeof meta>;
 
-        return (
-            <Tab {...args}>
-                <TabItem
-                    isSelected={selectedTabItemLabel === 'Tab 1'}
-                    icon={<Apps/>}
-                    label="Tab 1"
-                    onClick={() => {
-                        handleClick('Tab 1');
-                    }}
-                />
-                <TabItem
-                    isSelected={selectedTabItemLabel === 'Tab 2'}
-                    icon={<Apps/>}
-                    label="Tab 2"
-                    onClick={() => {
-                        handleClick('Tab 2');
-                    }}
-                />
-                <TabItem
-                    isDisabled
-                    isSelected={selectedTabItemLabel === 'Tab 3'}
-                    icon={<Apps/>}
-                    label="Tab 3"
-                    onClick={() => {
-                        handleClick('Tab 3');
-                    }}
-                />
-            </Tab>
-        );
+export const Default = {
+    args: {
+        children: [
+            <TabItem
+                isSelected
+                aria-controls="panel-preview"
+                id="tab-preview"
+                key="tab-preview"
+                label="Preview"
+                onClick={fn()}
+            />,
+            <TabItem
+                aria-controls="panel-details"
+                id="tab-details"
+                key="tab-details"
+                label="Details"
+                onClick={fn()}
+            />,
+        ],
     },
-};
+} satisfies Story;
 
-export const Reversed: StoryObj<TabProps> = {
-    render: (args) => {
-        const [selectedTabItemLabel, setSelectedTabItemLabel] = useState('Tab 1');
-        const handleClick = (label: string) => {
-            setSelectedTabItemLabel(label);
-        };
-
-        return (
-            <Tab style={{ backgroundColor: '#333', padding: '20px' }} {...args}>
-                <TabItem
-                    isReversed
-                    isSelected={selectedTabItemLabel === 'Tab 1'}
-                    icon={<Apps/>}
-                    label="Tab 1"
-                    onClick={() => {
-                        handleClick('Tab 1');
-                    }}
-                />
-                <TabItem
-                    isReversed
-                    isSelected={selectedTabItemLabel === 'Tab 2'}
-                    icon={<Apps/>}
-                    label="Tab 2"
-                    onClick={() => {
-                        handleClick('Tab 2');
-                    }}
-                />
-                <TabItem
-                    isDisabled
-                    isReversed
-                    isSelected={selectedTabItemLabel === 'Tab 3'}
-                    icon={<Apps/>}
-                    label="Tab 3"
-                    onClick={() => {
-                        handleClick('Tab 3');
-                    }}
-                />
-            </Tab>
-        );
+export const _Tab = {
+    args: {
+        children: [
+            <TabItem
+                isSelected
+                aria-controls="panel-preview"
+                id="tab-preview"
+                key="tab-preview"
+                label="Preview"
+                onClick={fn()}
+            />,
+            <TabItem
+                aria-controls="panel-details"
+                id="tab-details"
+                key="tab-details"
+                label="Details"
+                onClick={fn()}
+            />,
+        ],
     },
-};
+    render: args => (
+        <Tab {...args}>
+            <TabItem
+                isSelected
+                icon={<Apps/>}
+                label="Tab 1"
+                onClick={fn()}
+            />
+            <TabItem
+                icon={<Apps/>}
+                label="Tab 2"
+                onClick={fn()}
+            />
+            <TabItem
+                isDisabled
+                icon={<Apps/>}
+                label="Tab 3"
+                onClick={fn()}
+            />
+        </Tab>
+    ),
+} satisfies Story;
 
-export const SizeBig: StoryObj<TabProps> = {
-    render: (args) => {
-        const [selectedTabItemLabel, setSelectedTabItemLabel] = useState('Tab 1');
-        const handleClick = (label: string) => {
-            setSelectedTabItemLabel(label);
-        };
-
-        return (
-            <Tab {...args}>
-                <TabItem
-                    isSelected={selectedTabItemLabel === 'Tab 1'}
-                    icon={<Apps/>}
-                    label="Tab 1"
-                    size="big"
-                    onClick={() => {
-                        handleClick('Tab 1');
-                    }}
-                />
-                <TabItem
-                    isSelected={selectedTabItemLabel === 'Tab 2'}
-                    icon={<Apps/>}
-                    label="Tab 2"
-                    size="big"
-                    onClick={() => {
-                        handleClick('Tab 2');
-                    }}
-                />
-                <TabItem
-                    isDisabled
-                    isSelected={selectedTabItemLabel === 'Tab 3'}
-                    icon={<Apps/>}
-                    label="Tab 3"
-                    size="big"
-                    onClick={() => {
-                        handleClick('Tab 3');
-                    }}
-                />
-            </Tab>
-        );
+export const Reversed = {
+    args: {
+        children: [
+            <TabItem
+                isSelected
+                aria-controls="panel-preview"
+                id="tab-preview"
+                key="tab-preview"
+                label="Preview"
+                onClick={fn()}
+            />,
+            <TabItem
+                aria-controls="panel-details"
+                id="tab-details"
+                key="tab-details"
+                label="Details"
+                onClick={fn()}
+            />,
+        ],
     },
-};
+    render: args => (
+        <Tab style={{ backgroundColor: '#333', padding: '20px' }} {...args}>
+            <TabItem
+                isReversed
+                isSelected
+                icon={<Apps/>}
+                label="Tab 1"
+                onClick={fn()}
+            />
+            <TabItem
+                isReversed
+                icon={<Apps/>}
+                label="Tab 2"
+                onClick={fn()}
+            />
+            <TabItem
+                isDisabled
+                isReversed
+                icon={<Apps/>}
+                label="Tab 3"
+                onClick={fn()}
+            />
+        </Tab>
+    ),
+} satisfies Story;
+
+export const SizeBig = {
+    args: {
+        children: [
+            <TabItem
+                isSelected
+                aria-controls="panel-preview"
+                id="tab-preview"
+                key="tab-preview"
+                label="Preview"
+                onClick={fn()}
+            />,
+            <TabItem
+                aria-controls="panel-details"
+                id="tab-details"
+                key="tab-details"
+                label="Details"
+                onClick={fn()}
+            />,
+        ],
+    },
+    render: args => (
+        <Tab {...args}>
+            <TabItem
+                isSelected
+                icon={<Apps/>}
+                label="Tab 1"
+                size="big"
+                onClick={fn()}
+            />
+            <TabItem
+                icon={<Apps/>}
+                label="Tab 2"
+                size="big"
+                onClick={fn()}
+            />
+            <TabItem
+                isDisabled
+                icon={<Apps/>}
+                label="Tab 3"
+                size="big"
+                onClick={fn()}
+            />
+        </Tab>
+    ),
+} satisfies Story;

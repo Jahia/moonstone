@@ -1,15 +1,16 @@
 import markdownNotes from './BreadcrumbItem.md?raw';
-// Import '~/__storybook__/storybook.scss';
 import { Breadcrumb, BreadcrumbItem } from '~/components';
+import { buttonColors } from '~/components/Button/Button.types';
 import { Love } from '~/icons';
 
-import type { BreadcrumbItemProps } from './BreadcrumbItem.types';
-import type { Meta, StoryFn } from '@storybook/react-vite';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 
-export default {
+import '~/__storybook__/storybook.scss';
+
+const meta = {
     title: 'Components/BreadcrumbItem',
     component: BreadcrumbItem,
-    tags: ['interactive'],
+    tags: ['interactive', 'test-dark-theme'],
     decorators: [
         StoryCmp => (
             <div style={{ display: 'flex', justifyContent: 'center', width: '50vw' }}>
@@ -24,36 +25,117 @@ export default {
         layout: 'centered',
         actions: { argTypesRegex: '^on.*' },
     },
-} as Meta<typeof BreadcrumbItem>;
+} satisfies Meta<typeof BreadcrumbItem>;
+export default meta;
 
-const Template: StoryFn<BreadcrumbItemProps> = args => (
-    <Breadcrumb>
-        <BreadcrumbItem {...args}/>
-        <BreadcrumbItem {...args}/>
-    </Breadcrumb>
-);
+type Story = StoryObj<typeof meta>;
+
+export const Default = {
+    args: { label: 'Home' },
+    render: args => (
+        <Breadcrumb>
+            <BreadcrumbItem {...args}/>
+        </Breadcrumb>
+    ),
+} satisfies Story;
+
+export const Overview = {
+    args: { label: 'Home', icon: <Love/>, iconEnd: <Love/> },
+    render: args => (
+        <>
+            {buttonColors.map(color => (
+                <section className="storyGrid" key={color}>
+                    <Breadcrumb>
+                        <BreadcrumbItem {...args} color={color} data-state="default" label="Default"/>
+                        <BreadcrumbItem {...args} color={color} data-state="hover" label="Hover"/>
+                        <BreadcrumbItem {...args} color={color} data-state="active" label="Active"/>
+                        <BreadcrumbItem {...args} color={color} data-state="focus-visible" label="Focus"/>
+                        <BreadcrumbItem
+                            {...args}
+                            isDisabled
+                            color={color}
+                            data-state="disabled"
+                            label="Disabled"
+                        />
+                    </Breadcrumb>
+                </section>
+            ))}
+        </>
+    ),
+    parameters: {
+        pseudo: {
+            hover: '[data-state="hover"]',
+            active: '[data-state="active"]',
+            focusVisible: '[data-state="focus-visible"]',
+        },
+    },
+} satisfies Story;
+
+export const Reversed = {
+    args: { label: 'Home', icon: <Love/>, iconEnd: <Love/>, isReversed: true },
+    render: args => (
+        <>
+            {buttonColors.map(color => (
+                <section className="storyGrid" key={color}>
+                    <Breadcrumb>
+                        <BreadcrumbItem {...args} color={color} data-state="default" label="Default"/>
+                        <BreadcrumbItem {...args} color={color} data-state="hover" label="Hover"/>
+                        <BreadcrumbItem {...args} color={color} data-state="active" label="Active"/>
+                        <BreadcrumbItem {...args} color={color} data-state="focus-visible" label="Focus"/>
+                        <BreadcrumbItem
+                            {...args}
+                            isDisabled
+                            color={color}
+                            data-state="disabled"
+                            label="Disabled"
+                        />
+                    </Breadcrumb>
+                </section>
+            ))}
+        </>
+    ),
+    parameters: {
+        pseudo: {
+            hover: '[data-state="hover"]',
+            active: '[data-state="active"]',
+            focusVisible: '[data-state="focus-visible"]',
+        },
+    },
+} satisfies Story;
 
 export const Basic = {
-    render: Template,
-
     args: {
         label: 'beadcrumbItem',
     },
-};
+    render: args => (
+        <Breadcrumb>
+            <BreadcrumbItem {...args}/>
+            <BreadcrumbItem {...args}/>
+        </Breadcrumb>
+    ),
+} satisfies Story;
 
 export const LongLabels = {
-    render: Template,
-
     args: {
         label: 'Very long long long long long long long long long long label',
     },
-};
+    render: args => (
+        <Breadcrumb>
+            <BreadcrumbItem {...args}/>
+            <BreadcrumbItem {...args}/>
+        </Breadcrumb>
+    ),
+} satisfies Story;
 
 export const WithIcons = {
-    render: Template,
-
     args: {
         icon: <Love/>,
         label: 'breadcrumbItem',
     },
-};
+    render: args => (
+        <Breadcrumb>
+            <BreadcrumbItem {...args}/>
+            <BreadcrumbItem {...args}/>
+        </Breadcrumb>
+    ),
+} satisfies Story;
