@@ -177,3 +177,28 @@ export const Disabled = {
         controls: { exclude: ['variant', 'label'] },
     },
 };
+
+export const States: Story = {
+    render: args => (
+        <section className="storyGrid">
+            <Button {...args} data-state="default" label="Default"/>
+            <Button {...args} data-state="hover" label="Hover"/>
+            <Button {...args} data-state="active" label="Active"/>
+            <Button {...args} data-state="focus-visible" label="Focus"/>
+            <Button {...args} isDisabled data-state="disabled" label="Disabled"/>
+        </section>
+    ),
+
+    args: {
+        icon: <Love/>,
+    },
+
+    parameters: {
+        pseudo: {
+            hover: '[data-state="hover"]',
+            active: '[data-state="active"]',
+            focusVisible: '[data-state="focus-visible"]',
+        },
+        controls: { exclude: ['label', 'isDisabled'] },
+    },
+};
