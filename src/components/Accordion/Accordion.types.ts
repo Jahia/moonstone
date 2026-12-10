@@ -22,6 +22,7 @@ type BasicProps = Omit<React.ComponentPropsWithoutRef<'div'>, 'className' | 'chi
 type ControlledProps = {
     /**
      * Id of the open AccordionItem (controlled). Setting it makes the accordion controlled.
+     * Pass `null` when no item is open: `undefined` makes the accordion uncontrolled.
      */
     openedItem: string;
 

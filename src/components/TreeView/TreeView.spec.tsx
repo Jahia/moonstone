@@ -283,6 +283,12 @@ describe('TreeView', () => {
 
         expect(ref.current).toBe(screen.getByRole('tree'));
     });
+
+    it('should name the tree with aria-label', () => {
+        render(<TreeView aria-label="Pages" data={tree}/>);
+
+        expect(screen.getByRole('tree', { name: 'Pages' })).toBeInTheDocument();
+    });
 });
 
 describe('Uncontrolled TreeView', () => {
