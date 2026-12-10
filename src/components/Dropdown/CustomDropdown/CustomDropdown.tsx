@@ -58,7 +58,8 @@ export const CustomDropdown: React.FC<CustomDropdownProps> = ({
     const handleOpenMenu = (e: React.MouseEvent | React.KeyboardEvent) => {
         e.stopPropagation();
         const dropdownWidth = (e.currentTarget as HTMLElement).offsetWidth;
-        setMinWith(`${dropdownWidth < menuMinWidth ? menuMinWidth : dropdownWidth}px`);
+        // The menu is content-box: its padding (CustomDropdown.module.scss) adds to the min-width
+        setMinWith(`calc(${dropdownWidth < menuMinWidth ? menuMinWidth : dropdownWidth}px - 2 * var(--moon-spacing-small))`);
         setAnchorEl(e.currentTarget);
         setIsOpened(true);
     };

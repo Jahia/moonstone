@@ -5,11 +5,21 @@
 }
 
 .moonstone-custom-dropdown-menu {
+    // The max-height of the menu caps its content, so a child with `max-height: inherit` fits inside the padding
+    box-sizing: content-box;
     padding: var(--moon-spacing-small);
 
-    > .moonstone-menuItem {
-        padding-top: 0;
+    > * {
+        box-sizing: border-box;
+    }
+
+    // The global class of MenuItem: a CSS module would hash a class selector
+    > [class~='moonstone-menuItem'] {
         padding-right: 0;
         padding-left: 0;
+    }
+
+    > [class~='moonstone-menuItem']:not([class~='moonstone-menuItem-image']) {
+        padding-top: 0;
     }
 }

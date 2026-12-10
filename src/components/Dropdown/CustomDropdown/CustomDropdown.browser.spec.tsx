@@ -3,6 +3,9 @@ import { userEvent } from 'vitest/browser';
 
 import { CustomDropdown, MenuItem } from '~/components';
 
+// Storybook and the global bundle load the reset, which makes every box border-box
+import '~/globals/reset.scss';
+
 const renderCustomDropdown = () => {
     const onFirst = vi.fn();
     render(
@@ -26,6 +29,24 @@ const openWithEnter = async (trigger: HTMLElement) => {
     await userEvent.keyboard('{Enter}');
     await screen.findByRole('list');
 };
+
+describe('CustomDropdown', () => {
+    it('keeps a child that takes the height cap of the menu in view without scrolling the menu', async () => {
+        render(
+            <CustomDropdown label="Columns">
+                <div style={{ display: 'flex', flexDirection: 'column', maxHeight: 'inherit' }}>
+                    <div style={{ minHeight: 0, overflowY: 'auto' }}>
+                        {Array.from({ length: 30 }, (_, index) => <p key={index}>Column {index}</p>)}
+                    </div>
+                    <button type="button">Reset</button>
+                </div>
+            </CustomDropdown>,
+        );
+        await userEvent.click(screen.getByRole('button', { name: 'Columns' }));
+        const menu = await screen.findByRole('list');
+        expect(menu.scrollHeight).toBe(menu.clientHeight);
+    });
+});
 
 describe('CustomDropdown keyboard', () => {
     it.fails('exposes each item as a menuitem', async () => {
