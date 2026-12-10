@@ -90,9 +90,10 @@ export default defineConfig({
                 test: {
                     name: 'visual',
                     include: ['src/visual*.spec.tsx'],
-                    // A visual test renders one story and takes one screenshot in less than 1 second.
+                    // A visual test renders one story and takes one screenshot in less than 1 second, except
+                    // Icons > _Default: a screenshot 42 688 px high that takes up to 6 seconds.
                     // Keep the timeout of toMatchScreenshot in src/visualStoriesSuite.tsx below this value.
-                    testTimeout: 3000,
+                    testTimeout: 10000,
                     browser: {
                         enabled: true,
                         headless: true,

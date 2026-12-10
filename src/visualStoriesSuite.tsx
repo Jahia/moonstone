@@ -74,7 +74,7 @@ export const runVisualStoriesSuite = () => {
             // unstable screenshot also shows its own error.
             await expect
                 .element(page.elementLocator(screenshotTarget))
-                .toMatchScreenshot(`${file}-${name}`, { timeout: 2000 });
+                .toMatchScreenshot(`${file}-${name}`, { timeout: 8000 });
             await clearPseudoStates?.();
         });
     });
