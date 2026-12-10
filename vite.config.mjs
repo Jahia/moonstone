@@ -96,7 +96,9 @@ export default defineConfig({
                     browser: {
                         enabled: true,
                         headless: true,
-                        provider: playwright(),
+                        // A page as high as the tester iframe (414×896 by default) keeps it at scale 1:
+                        // scaled, text falls on fractions of a pixel and a glyph can move between runs.
+                        provider: playwright({ contextOptions: { viewport: { width: 1280, height: 896 } } }),
                         instances: [{ browser: 'chromium' }],
                         commands: {
                             // The orchestrator scales the tester iframe from the top-left corner of the
