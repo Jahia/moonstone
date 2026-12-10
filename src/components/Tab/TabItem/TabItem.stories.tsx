@@ -34,9 +34,12 @@ export const Default = {
         'onClick': fn(),
     },
     render: args => (
-        <Tab>
-            <TabItem {...args}/>
-        </Tab>
+        <>
+            <Tab>
+                <TabItem {...args}/>
+            </Tab>
+            <div aria-labelledby="tab-preview" id="panel-preview" role="tabpanel">Preview content</div>
+        </>
     ),
 } satisfies Story;
 
@@ -64,6 +67,7 @@ export const Overview = {
                     label="Disabled"
                 />
             </Tab>
+            <div aria-labelledby="tab-preview-default" id="panel-preview" role="tabpanel">Preview content</div>
         </section>
     ),
     parameters: {
@@ -97,6 +101,7 @@ export const Sizes = {
                     />
                 ))}
             </Tab>
+            <div aria-labelledby="tab-preview-1" id="panel-preview" role="tabpanel">Preview content</div>
         </section>
     ),
 } satisfies Story;
@@ -126,6 +131,7 @@ export const Reversed = {
                     label="Disabled"
                 />
             </Tab>
+            <div aria-labelledby="tab-preview-default" id="panel-preview" role="tabpanel">Preview content</div>
         </section>
     ),
     parameters: {
@@ -145,9 +151,12 @@ export const Playground = {
         'aria-controls': 'panel-preview',
     },
     render: args => (
-        <Tab>
-            <TabItem {...args}/>
-            <TabItem aria-controls="panel-preview" id="tab-preview-2" label="Metadata"/>
-        </Tab>
+        <>
+            <Tab>
+                <TabItem {...args}/>
+                <TabItem aria-controls="panel-preview" id="tab-preview-2" label="Metadata"/>
+            </Tab>
+            <div aria-labelledby="tab-preview" id="panel-preview" role="tabpanel">Preview content</div>
+        </>
     ),
 } satisfies Story;
