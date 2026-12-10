@@ -1,7 +1,10 @@
 import { ListItem } from './index';
 import markdownNotes from './ListItem.md?raw';
+import imgHorizontalSmall from '~/__storybook__/assets/img-horizontal-small.webp';
 import imgHorizontal from '~/__storybook__/assets/img-horizontal.webp';
+import imgSquareSmall from '~/__storybook__/assets/img-square-small.webp';
 import imgSquare from '~/__storybook__/assets/img-square.webp';
+import imgVerticalSmall from '~/__storybook__/assets/img-vertical-small.webp';
 import imgVertical from '~/__storybook__/assets/img-vertical.webp';
 import { Love } from '~/icons';
 
@@ -77,15 +80,15 @@ export const WithSmallImage = {
     render: args => (
         <ul>
             <ListItem
-                image={<img alt="vertical small placeholder" src={imgVertical}/>}
+                image={<img alt="vertical small placeholder" src={imgVerticalSmall}/>}
                 {...args}
             />
             <ListItem
-                image={<img alt="horizontal small placeholder" src={imgHorizontal}/>}
+                image={<img alt="horizontal small placeholder" src={imgHorizontalSmall}/>}
                 {...args}
             />
             <ListItem
-                image={<img alt="square small placeholder" src={imgSquare}/>}
+                image={<img alt="square small placeholder" src={imgSquareSmall}/>}
                 {...args}
             />
         </ul>
