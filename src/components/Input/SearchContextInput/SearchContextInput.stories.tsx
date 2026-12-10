@@ -14,6 +14,7 @@ import '~/__storybook__/storybook.scss';
 export default {
     title: 'Components/SearchContextInput',
     component: SearchContextInput,
+    tags: ['interactive'],
     decorators: [
         StoryCmp => (
             <div style={{ width: '50vw' }}>

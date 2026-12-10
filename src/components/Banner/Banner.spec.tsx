@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 
+import { bannerVariants } from './Banner.types';
 import { Banner } from '~/components';
 
 describe('Banner', () => {
@@ -19,7 +20,6 @@ describe('Banner', () => {
         expect(screen.getByText('Test banner')).toBeInTheDocument();
     });
 
-    const bannerVariants = ['neutral', 'info', 'warning', 'danger'] as const;
     test.each(bannerVariants)(
         'should use the specified variant %s',
         (variant) => {

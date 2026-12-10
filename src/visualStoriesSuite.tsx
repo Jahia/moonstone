@@ -5,8 +5,10 @@ import { commands, page } from 'vitest/browser';
 
 // @ts-expect-error preview is js not ts
 import * as projectAnnotations from '../.storybook/preview.jsx';
+import { forcePseudoStates } from './forcePseudoStates';
 
 import type { JSX } from 'react';
+import type { PseudoTypes } from 'storybook-addon-pseudo-states';
 
 declare module 'vitest/browser' {
     // oxlint-disable-next-line typescript/consistent-type-definitions -- declaration merging needs an interface
@@ -20,6 +22,7 @@ declare module 'vitest/browser' {
 type ComposedStory = (() => JSX.Element) & {
     tags: string[];
     play?: (context: { canvasElement: HTMLElement }) => Promise<void>;
+    parameters: PseudoTypes['parameters'];
 };
 
 // Import all stories
@@ -32,8 +35,9 @@ const ignore = new Map<string, `https://github.com/Jahia/moonstone/issues/${numb
 
 /**
  * Registers one visual test per story: move the mouse out of the story, render it, run its
- * `play` interaction if it has one, then compare a screenshot. Shared by visual.spec.tsx and
- * visual-legacy.spec.tsx so the two suites cannot drift apart.
+ * `play` interaction if it has one, force the states of its `parameters.pseudo`, then compare a
+ * screenshot. Shared by visual.spec.tsx and visual-legacy.spec.tsx so the two suites cannot
+ * drift apart.
  */
 export const runVisualStoriesSuite = () => {
     describe.for(Object.entries(stories))('%s', ([file, imports]) => {
@@ -59,6 +63,7 @@ export const runVisualStoriesSuite = () => {
             // no height. An element with no height gives no screenshot, so that story is
             // screenshotted full-page too.
             const screenshotTarget = Story.play || container.offsetHeight === 0 ? document.body : container;
+            const clearPseudoStates = Story.parameters.pseudo && await forcePseudoStates(Story.parameters.pseudo);
             // Give expect.element a locator, not an element. With an element, expect.element runs a
             // failed toMatchScreenshot again until the test times out. Then the error shows only
             // "Test timed out". With a locator, toMatchScreenshot runs one time and shows its error.
@@ -67,6 +72,7 @@ export const runVisualStoriesSuite = () => {
             await expect
                 .element(page.elementLocator(screenshotTarget))
                 .toMatchScreenshot(`${file}-${name}`, { timeout: 2000 });
+            await clearPseudoStates?.();
         });
     });
 };
