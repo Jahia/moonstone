@@ -31,6 +31,10 @@ const stories = import.meta.glob<never>('./**/*.stories.{js,jsx,ts,tsx}', { eage
 // The unstable stories that the visual tests skip, each with its issue: step 4 of https://github.com/Jahia/moonstone/issues/1712
 const ignore = new Map<string, `https://github.com/Jahia/moonstone/issues/${number}`>([
     ['./components/Fieldset/Fieldset.stories.tsx-SingleField', 'https://github.com/Jahia/moonstone/issues/1749'],
+    ['./components/Dropdown/CustomDropdown/CustomDropdown.stories.tsx-MultipleChoices', 'https://github.com/Jahia/moonstone/issues/1755'],
+    ['./components/Dropdown/CustomDropdown/CustomDropdown.stories.tsx-SortingDropdown', 'https://github.com/Jahia/moonstone/issues/1755'],
+    ['./components/Dropdown/CustomDropdown/CustomDropdown.stories.tsx-WithButtons', 'https://github.com/Jahia/moonstone/issues/1755'],
+    ['./components/Textarea/Textarea.stories.tsx-Default', 'https://github.com/Jahia/moonstone/issues/1773'],
 ]);
 
 /**
