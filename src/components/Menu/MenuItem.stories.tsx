@@ -7,6 +7,7 @@ import type { StoryObj } from '@storybook/react-vite';
 export default {
     title: 'Components/MenuItem',
     component: MenuItem,
+    tags: ['interactive'],
     parameters: {
         actions: { argTypesRegex: '^on.*' },
         componentSubtitle: 'One entry of a Menu.',

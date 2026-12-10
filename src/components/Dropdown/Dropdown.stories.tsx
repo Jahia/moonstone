@@ -23,7 +23,8 @@ import type { StoryObj } from '@storybook/react-vite';
 export default {
     title: 'Components/Dropdown',
     component: Dropdown,
-    tags: ['combobox'],
+    tags: ['interactive', 'combobox'],
+
     parameters: {
         layout: 'centered',
         componentSubtitle: 'A select that also handles multiple and nested values.',
