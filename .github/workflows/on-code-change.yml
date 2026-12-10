@@ -168,6 +168,16 @@ jobs:
           else
             echo "artifact_ready=false" >> $GITHUB_OUTPUT
           fi
+      # The reference, actual and diff images of each attempt, even when the step above finds none
+      - name: Upload raw visual attachments
+        if: always() && steps.visual-tests.outcome != 'skipped'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: vitest-attachments-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .vitest-attachments/
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 7
       - name: Upload failed visual screenshots
         id: upload-screenshots
         if: failure() && steps.visual-tests.outcome == 'failure' && steps.collect-visual-screenshots.outputs.artifact_ready == 'true'

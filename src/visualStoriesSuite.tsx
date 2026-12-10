@@ -34,7 +34,6 @@ const ignore = new Map<string, `https://github.com/Jahia/moonstone/issues/${numb
     ['./components/Dropdown/CustomDropdown/CustomDropdown.stories.tsx-MultipleChoices', 'https://github.com/Jahia/moonstone/issues/1755'],
     ['./components/Dropdown/CustomDropdown/CustomDropdown.stories.tsx-SortingDropdown', 'https://github.com/Jahia/moonstone/issues/1755'],
     ['./components/Dropdown/CustomDropdown/CustomDropdown.stories.tsx-WithButtons', 'https://github.com/Jahia/moonstone/issues/1755'],
-    ['./components/Textarea/Textarea.stories.tsx-Default', 'https://github.com/Jahia/moonstone/issues/1773'],
 ]);
 
 /**
