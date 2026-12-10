@@ -10,8 +10,9 @@ describe('SortIndicator', () => {
     });
 
     it.each(['descending', 'ascending'] as const)('should hide the arrow from assistive technologies on direction %s', (direction) => {
-        render(<SortIndicator data-testid="moonstone-SortIndicator" direction={direction}/>);
+        render(<SortIndicator data-moonstone="Foo" data-testid="moonstone-SortIndicator" direction={direction}/>);
         expect(screen.getByTestId('moonstone-SortIndicator')).toHaveAttribute('aria-hidden', 'true');
+        expect(screen.getByTestId('moonstone-SortIndicator')).toHaveAttribute('data-moonstone', 'SortIndicator');
     });
 
     it('should be sorted', () => {
