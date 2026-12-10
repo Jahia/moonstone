@@ -62,6 +62,7 @@ describe('Dropdown', () => {
             'data-custom',
             'test',
         );
+        expect(screen.getByTestId('moonstone-dropdown')).toHaveAttribute('data-moonstone', 'Dropdown');
     });
 
     it('should add dropdown-disabled class if the dropdown is disabled', () => {
@@ -548,6 +549,11 @@ describe('DropdownMenu', () => {
             screen.queryByTestId('moonstone-dropdownMenu'),
         ).not.toBeInTheDocument();
     });
+
+    it('should name its menu Menu', () => {
+        render(<DropdownMenu isDisplayed data={[{ label: 'Option 1', value: '1' }]} handleKeyPress={vi.fn()} handleSelect={vi.fn()}/>);
+        expect(screen.getByRole('list')).toHaveAttribute('data-moonstone', 'Menu');
+    });
 });
 
 const TreeViewMenuSizes = ['minWidth', 'maxWidth', 'maxHeight'];
@@ -559,6 +565,7 @@ describe('TreeViewMenu', () => {
     it('should display', () => {
         render(<TreeViewMenu isDisplayed handleSelect={handleSelect} treeData={dropdownDataTree} onClose={onClose}/>);
         expect(screen.getByRole('list')).toBeInTheDocument();
+        expect(screen.getByRole('list')).toHaveAttribute('data-moonstone', 'TreeViewMenu');
     });
 
     it('should have a selected value', () => {

@@ -9,6 +9,7 @@ import type { StoryObj } from '@storybook/react-vite';
 export default {
     title: 'Components/Checkbox',
     component: Checkbox,
+    tags: ['interactive'],
     parameters: {
         layout: 'centered',
         componentSubtitle: 'A bare checkbox whose label is shown elsewhere.',

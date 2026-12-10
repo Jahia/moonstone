@@ -5,8 +5,10 @@ import { commands, page, server } from 'vitest/browser';
 
 // @ts-expect-error preview is js not ts
 import * as projectAnnotations from '../.storybook/preview.jsx';
+import { forcePseudoStates } from './forcePseudoStates';
 
 import type { JSX } from 'react';
+import type { PseudoTypes } from 'storybook-addon-pseudo-states';
 
 declare module 'vitest/browser' {
     // oxlint-disable-next-line typescript/consistent-type-definitions -- declaration merging needs an interface
@@ -22,7 +24,7 @@ declare module 'vitest/browser' {
 type ComposedStory = (() => JSX.Element) & {
     tags: string[];
     play?: (context: { canvasElement: HTMLElement }) => Promise<void>;
-    parameters?: { visual?: { width?: number } };
+    parameters: PseudoTypes['parameters'] & { visual?: { width?: number } };
 };
 
 // Import all stories
@@ -45,8 +47,9 @@ const resize = async (newWidth: number, newHeight: number) => {
 
 /**
  * Registers one visual test per story: move the mouse out of the story, render it, run its
- * `play` interaction if it has one, then compare a screenshot. Shared by visual.spec.tsx and
- * visual-legacy.spec.tsx so the two suites cannot drift apart.
+ * `play` interaction if it has one, force the states of its `parameters.pseudo`, then compare a
+ * screenshot. Shared by visual.spec.tsx and visual-legacy.spec.tsx so the two suites cannot
+ * drift apart.
  */
 export const runVisualStoriesSuite = () => {
     describe.for(Object.entries(stories))('%s', ([file, imports]) => {
@@ -55,7 +58,7 @@ export const runVisualStoriesSuite = () => {
             skip(!Story.tags.includes('test-visual'), 'the story has the !test-visual tag');
             // The iframe takes the width of the story, and its default height: the test before may
             // have left the page and the iframe large
-            const storyWidth = Story.parameters?.visual?.width ?? width;
+            const storyWidth = Story.parameters.visual?.width ?? width;
             if (window.innerWidth !== storyWidth || window.innerHeight !== height) {
                 await resize(storyWidth, height);
             }
@@ -79,6 +82,7 @@ export const runVisualStoriesSuite = () => {
             // no height. An element with no height gives no screenshot, so that story is
             // screenshotted full-page too.
             const screenshotTarget = Story.play || container.offsetHeight === 0 ? document.body : container;
+            const clearPseudoStates = Story.parameters.pseudo && await forcePseudoStates(Story.parameters.pseudo);
             // The tester iframe paints only what it shows, so a story taller than the iframe gets a
             // blank bottom: make the page, then the iframe, as tall as the story for its screenshot.
             const storyHeight = Math.ceil(screenshotTarget.getBoundingClientRect().bottom);
@@ -94,6 +98,7 @@ export const runVisualStoriesSuite = () => {
             await expect
                 .element(page.elementLocator(screenshotTarget))
                 .toMatchScreenshot(`${file}-${name}`, { timeout: 2000 });
+            await clearPseudoStates?.();
         });
     });
 };

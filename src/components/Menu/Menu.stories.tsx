@@ -15,6 +15,7 @@ import type { StoryObj } from '@storybook/react-vite';
 export default {
     title: 'Components/Menu',
     component: Menu,
+    tags: ['overlay'],
     subcomponents: { MenuItem },
     parameters: {
         componentSubtitle: 'Shows a floating list of actions.',
