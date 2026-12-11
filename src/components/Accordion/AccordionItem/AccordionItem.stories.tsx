@@ -9,6 +9,7 @@ import type { Meta, StoryFn } from '@storybook/react-vite';
 export default {
     title: 'Components/AccordionItem',
     component: AccordionItem,
+    tags: ['interactive', 'expandable'],
     decorators: [
         StoryCmp => (
             <div

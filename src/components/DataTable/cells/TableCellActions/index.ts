@@ -1,2 +1,4 @@
 export * from './TableCellActions';
-export * from './TableCellActions.types';
+export type {
+    TableCellActionsProps,
+} from './TableCellActions.types';

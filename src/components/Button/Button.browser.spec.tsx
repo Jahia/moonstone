@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import { userEvent as storyUserEvent } from 'storybook/test';
 import { userEvent } from 'vitest/browser';
 
 import { Button } from './index';
@@ -21,6 +22,13 @@ describe('Button keyboard', () => {
         screen.getByRole('button', { name: 'before' }).focus();
         await userEvent.keyboard('{Tab}');
         expect(screen.getByRole('button', { name: 'Action' })).toHaveFocus();
+    });
+
+    it('matches :focus-visible after the userEvent.tab() of a play function', async () => {
+        renderButton();
+        screen.getByRole('button', { name: 'before' }).focus();
+        await storyUserEvent.tab();
+        expect(screen.getByRole('button', { name: 'Action' }).matches(':focus-visible')).toBe(true);
     });
 
     it('activates the focused button with Enter', async () => {

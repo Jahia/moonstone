@@ -16,10 +16,11 @@ describe('Input', () => {
     });
 
     it('should display additional attributes', () => {
-        const { container } = render(<Input data-test="test"/>);
+        const { container } = render(<Input data-moonstone="Foo" data-test="test"/>);
         expect(
             container.querySelector('[data-test="test"]'),
         ).toBeInTheDocument();
+        expect(container.firstChild).toHaveAttribute('data-moonstone', 'Input');
     });
 
     it('should have specified id', () => {
@@ -66,8 +67,8 @@ describe('Input', () => {
     });
 
     it('should display SearchInput when variant is set to search', () => {
-        render(<Input variant="search"/>);
-        expect(screen.getByRole('search')).toBeInTheDocument();
+        render(<Input data-moonstone="Foo" variant="search"/>);
+        expect(screen.getByRole('search')).toHaveAttribute('data-moonstone', 'Input');
     });
 });
 

@@ -7,7 +7,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 export default {
     title: 'Components/SecondaryNavHeader',
     component: SecondaryNavHeader,
-    tags: ['dark-theme'],
+    tags: ['test-dark-theme'],
     decorators: [
         StoryCmp => (
             <div style={{ display: 'flex', flexDirection: 'column', height: '100vh' }}>
