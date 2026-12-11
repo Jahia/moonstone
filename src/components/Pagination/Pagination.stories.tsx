@@ -8,6 +8,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 const meta = {
     title: 'Components/Pagination',
     component: Pagination,
+    tags: ['interactive'],
     parameters: {
         layout: 'centered',
         actions: { argTypesRegex: '^on.*' },

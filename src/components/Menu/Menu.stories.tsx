@@ -3,8 +3,11 @@ import React, { useState } from 'react';
 
 import { Menu, MenuItem } from './index';
 import markdownNotes from './Menu.md?raw';
+import imgHorizontalSmall from '~/__storybook__/assets/img-horizontal-small.webp';
 import imgHorizontal from '~/__storybook__/assets/img-horizontal.webp';
+import imgSquareSmall from '~/__storybook__/assets/img-square-small.webp';
 import imgSquare from '~/__storybook__/assets/img-square.webp';
+import imgVerticalSmall from '~/__storybook__/assets/img-vertical-small.webp';
 import imgVertical from '~/__storybook__/assets/img-vertical.webp';
 import { Separator } from '~/components';
 import { layout } from '~/globals/css-utils.js';
@@ -15,6 +18,7 @@ import type { StoryObj } from '@storybook/react-vite';
 export default {
     title: 'Components/Menu',
     component: Menu,
+    tags: ['overlay'],
     subcomponents: { MenuItem },
     parameters: {
         componentSubtitle: 'Shows a floating list of actions.',
@@ -229,28 +233,28 @@ export const SmallImageMenuItems = () => (
         >
             <MenuItem label="Menu Items with Small Images Title" variant="title"/>
             <MenuItem
-                image={<img alt="small vertical placeholder" src={imgVertical}/>}
+                image={<img alt="small vertical placeholder" src={imgVerticalSmall}/>}
                 imageSize="small"
                 label="Small image MenuItem"
             />
             <MenuItem
-                image={<img alt="small horizontal placeholder" src={imgHorizontal}/>}
+                image={<img alt="small horizontal placeholder" src={imgHorizontalSmall}/>}
                 imageSize="small"
                 label="Small image MenuItem"
             />
             <MenuItem
                 isSelected
-                image={<img alt="small square placeholder" src={imgSquare}/>}
+                image={<img alt="small square placeholder" src={imgSquareSmall}/>}
                 imageSize="small"
                 label="Small image MenuItem - selected"
             />
             <MenuItem
-                image={<img alt="small vertical placeholder" src={imgVertical}/>}
+                image={<img alt="small vertical placeholder" src={imgVerticalSmall}/>}
                 imageSize="small"
                 label="Small image MenuItem - lots of words lots of words lots of words"
             />
             <MenuItem
-                image={<img alt="small horizontal placeholder" src={imgHorizontal}/>}
+                image={<img alt="small horizontal placeholder" src={imgHorizontalSmall}/>}
                 imageSize="small"
                 label="Small image MenuItem - lots of words lots of words lots of words"
             />
