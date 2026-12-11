@@ -2,6 +2,8 @@ import React from 'react';
 
 import type { ListItemProps } from '~/components/ListItem/ListItem.types';
 
+export const menuItemVariants = ['default', 'title'] as const;
+
 export type MenuItemProps = Omit<ListItemProps, 'onClick' | 'onMouseEnter' | 'onMouseLeave' | 'onKeyPress' | 'typographyVariant'> & {
     /**
      * Whether the item shows its hover style.
@@ -28,7 +30,7 @@ export type MenuItemProps = Omit<ListItemProps, 'onClick' | 'onMouseEnter' | 'on
      * Kind of item. `title` makes it a heading for a group: it can't be focused or chosen.
      * @default 'default'
      */
-    variant?: 'default' | 'title';
+    variant?: typeof menuItemVariants[number];
 
     /**
      * Value of the item, returned when the item is used in a selection component, such as a Dropdown.

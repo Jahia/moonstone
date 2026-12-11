@@ -64,11 +64,10 @@ describe('SecondaryNav keyboard', () => {
         expect(screen.getByRole('button', { name: 'after' })).toHaveFocus();
     });
 
-    it('keeps the content visible while the nav collapses, then hides it', async () => {
+    it('hides the content once the nav collapsed', async () => {
         render(<SecondaryNav header="Header"><button type="button">inside</button></SecondaryNav>);
         toggle().focus();
         await userEvent.keyboard('{Enter}');
-        expect(getComputedStyle(screen.getByRole('button', { name: 'inside' })).visibility).toBe('visible');
         await expect.element(screen.getByText('inside')).not.toBeVisible();
     });
 

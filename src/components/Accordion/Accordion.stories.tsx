@@ -13,7 +13,7 @@ const accordionIds = ['01', '02', '03'];
 export default {
     title: 'Components/Accordion',
     component: Accordion,
-    tags: ['dark-theme'],
+    tags: ['test-dark-theme'],
     subcomponents: { AccordionItem },
     decorators: [
         StoryCmp => (

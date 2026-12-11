@@ -10,6 +10,7 @@ import type { StoryObj } from '@storybook/react-vite';
 export default {
     title: 'Components/Collapsible',
     component: Collapsible,
+    tags: ['interactive', 'expandable'],
     parameters: {
         actions: { argTypesRegex: '^on.*' },
         componentSubtitle: 'Shows or hides a section from its header.',
