@@ -1,16 +1,13 @@
-import clsx from 'clsx';
-
 import { Separator } from './index';
 import markdownNotes from './Separator.md?raw';
+import { separatorSizes } from './Separator.types';
 import { Typography } from '~/components';
-import { layout } from '~/globals/css-utils.js';
 
-import type { SeparatorProps } from './Separator.types';
-import type { StoryObj } from '@storybook/react-vite';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import '~/__storybook__/storybook.scss';
 
-export default {
+const meta = {
     title: 'Components/Separator',
     component: Separator,
     parameters: {
@@ -18,9 +15,43 @@ export default {
         componentSubtitle: 'Visually divides sections of content.',
         docs: { description: { component: markdownNotes } },
     },
-};
+} satisfies Meta<typeof Separator>;
+export default meta;
 
-export const Horizontal: StoryObj<SeparatorProps> = {
+type Story = StoryObj<typeof meta>;
+
+export const Default = {
+    args: {},
+} satisfies Story;
+
+export const OverviewHorizontal = {
+    args: {},
+    render: args => (
+        <section className="storyGrid">
+            <Separator {...args}/>
+        </section>
+    ),
+} satisfies Story;
+
+export const OverviewVertical = {
+    args: { variant: 'vertical' },
+    render: args => (
+        <section className="storyGrid">
+            <Separator {...args}/>
+        </section>
+    ),
+} satisfies Story;
+
+export const Sizes = {
+    args: {},
+    render: args => (
+        <section className="storyGrid">
+            {separatorSizes.map(size => <Separator key={size} {...args} size={size}/>)}
+        </section>
+    ),
+} satisfies Story;
+
+export const Horizontal = {
     render: args => (
         <>
             <Typography variant="heading">Content before a separator</Typography>
@@ -30,15 +61,13 @@ export const Horizontal: StoryObj<SeparatorProps> = {
     ),
 
     args: {
-        variant: 'horizontal',
-        size: 'full',
         spacing: 'medium',
     },
-};
+} satisfies Story;
 
-export const Vertical: StoryObj<SeparatorProps> = {
+export const Vertical = {
     render: args => (
-        <div className={clsx('flexRow', 'alignCenter', layout.flexRow, layout.alignCenter)}>
+        <div className="storyItem">
             <Typography variant="heading">Before</Typography>
 
             <Separator {...args}/>
@@ -48,12 +77,11 @@ export const Vertical: StoryObj<SeparatorProps> = {
 
     args: {
         variant: 'vertical',
-        size: 'full',
         spacing: 'medium',
     },
-};
+} satisfies Story;
 
-export const Invisible: StoryObj<SeparatorProps> = {
+export const Invisible = {
     render: args => (
         <section className="storyColumn">
             <div className="storyItem">
@@ -77,8 +105,7 @@ export const Invisible: StoryObj<SeparatorProps> = {
 
     args: {
         variant: 'vertical',
-        size: 'full',
         spacing: 'big',
         invisible: 'lastChild',
     },
-};
+} satisfies Story;

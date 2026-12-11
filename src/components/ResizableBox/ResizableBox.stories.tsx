@@ -1,5 +1,6 @@
 import clsx from 'clsx';
-import { action } from 'storybook/actions';
+import { useState } from 'react';
+import { fn } from 'storybook/test';
 
 import { ResizableBox } from './index';
 import markdownNotes from './ResizableBox.md?raw';
@@ -8,77 +9,109 @@ import { layout } from '~/globals/css-utils.js';
 import type { ResizableBoxProps } from './ResizableBox.types';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-const meta: Meta<ResizableBoxProps> = {
+import '~/__storybook__/storybook.scss';
+
+const meta = {
     title: 'Components/ResizableBox',
     component: ResizableBox,
     tags: ['internal', '!manifest', 'interactive'],
-    /**
-   * Decorator wraps stories with layout styling.
-   * Uses Story component for compatibility with Storybook v6+ and TypeScript.
-   */
-    decorators: [
-        Story => (
-            <section
-                style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    height: '100vh',
-                    width: '25%',
-                }}
-            >
-                <Story/>
-            </section>
-        ),
-    ],
     parameters: {
         componentSubtitle: 'A side panel the user widens or narrows by dragging.',
         docs: { description: { component: markdownNotes } },
     },
-};
+} satisfies Meta<typeof ResizableBox>;
 
 export default meta;
 
-/**
- * StoryObj typed with ResizableBoxProps to get strict typing on args.
- */
-type Story = StoryObj<ResizableBoxProps>;
+type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {
-    render: args => (
-        <ResizableBox
-            {...args}
-            defaultSize={{ width: '100%', height: 'auto' }}
-            enable={['right']}
-        >
+export const Default = {
+    args: {
+        'role': 'region',
+        'aria-label': 'Properties panel',
+        'children': (
             <div
                 className={clsx(layout.flexRow_center, layout.alignCenter, layout.flexFluid)}
                 style={{ height: '100vh', background: 'yellow' }}
             >
                 content resizable
             </div>
-        </ResizableBox>
-    ),
-    args: {
-        minWidth: 100,
-        maxWidth: 600,
+        ),
     },
-};
+} satisfies Story;
 
-export const Actions = () => (
-    <ResizableBox
-        defaultSize={{ width: '100%', height: 'auto' }}
-        enable={['right']}
-        maxWidth={600}
-        minWidth={100}
-        onResizeStart={action('onResizeStart')}
-        onResizeStop={action('onResizeStop')}
-        onResizing={action('onResizing')}
-    >
-        <div
-            className={clsx(layout.flexRow_center, layout.alignCenter, layout.flexFluid)}
-            style={{ height: '100vh', background: 'yellow' }}
-        >
-            content resizable
-        </div>
-    </ResizableBox>
-);
+export const Overview = {
+    args: {
+        'role': 'region',
+        'aria-label': 'Properties panel',
+        'children': (
+            <div
+                className={clsx(layout.flexRow_center, layout.alignCenter, layout.flexFluid)}
+                style={{ height: '100vh', background: 'yellow' }}
+            >
+                content resizable
+            </div>
+        ),
+    },
+    render: args => (
+        <section className="storyGrid">
+            <ResizableBox {...args} data-state="default"/>
+            <ResizableBox {...args} data-state="hover"/>
+            <ResizableBox {...args} data-state="active"/>
+            <ResizableBox {...args} data-state="focus-visible"/>
+        </section>
+    ),
+    parameters: {
+        pseudo: {
+            hover: '[data-state="hover"]',
+            active: '[data-state="active"]',
+            focusVisible: '[data-state="focus-visible"]',
+        },
+    },
+} satisfies Story;
+
+export const Controlled = {
+    tags: ['!test-visual'],
+    args: {
+        'role': 'region',
+        'aria-label': 'Properties panel',
+        'children': (
+            <div
+                className={clsx(layout.flexRow_center, layout.alignCenter, layout.flexFluid)}
+                style={{ height: '100vh', background: 'yellow' }}
+            >
+                content resizable
+            </div>
+        ),
+    },
+    render: (args) => {
+        const [size, setSize] = useState<ResizableBoxProps['size']>({ width: '100%', height: 'auto' });
+        return (
+            <ResizableBox
+                {...args}
+                size={size}
+                onResizeStop={(event, direction, elementRef) => setSize({ width: elementRef.offsetWidth, height: 'auto' })}
+            />
+        );
+    },
+} satisfies Story;
+
+export const Actions = {
+    args: {
+        'role': 'region',
+        'aria-label': 'Properties panel',
+        'maxWidth': 600,
+        'minWidth': 100,
+        'onResizeStart': fn(),
+        'onResizeStop': fn(),
+        'onResizing': fn(),
+        'children': (
+            <div
+                className={clsx(layout.flexRow_center, layout.alignCenter, layout.flexFluid)}
+                style={{ height: '100vh', background: 'yellow' }}
+            >
+                content resizable
+            </div>
+        ),
+    },
+} satisfies Story;

@@ -5,10 +5,9 @@ import {
     FakePrimaryNavigation,
 } from '~/__storybook__/FakeComponents';
 
-import type { LayoutAppProps } from './LayoutApp.types';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-export default {
+const meta = {
     title: 'Layouts/LayoutApp',
     component: LayoutApp,
     parameters: {
@@ -23,24 +22,21 @@ export default {
             control: false,
         },
     },
-} as Meta<typeof LayoutApp>;
+} satisfies Meta<typeof LayoutApp>;
+export default meta;
 
-type Story = StoryObj<typeof LayoutApp>;
+type Story = StoryObj<typeof meta>;
 
-const Template = (args: LayoutAppProps) => (
-    <LayoutApp
-        content={<FakeContent/>}
-        navigation={<FakePrimaryNavigation/>}
-        {...args}
-    />
-);
-export const Default: Story = {
-    render: Template,
-};
-
-export const Loading: Story = {
-    render: Template,
+export const Default = {
     args: {
+        content: <FakeContent/>,
+    },
+} satisfies Story;
+
+export const Loading = {
+    args: {
+        content: <FakeContent/>,
+        navigation: <FakePrimaryNavigation/>,
         isLoading: true,
     },
-};
+} satisfies Story;

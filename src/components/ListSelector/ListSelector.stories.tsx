@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { fn } from 'storybook/test';
 
 import { ListSelector } from './index';
@@ -9,7 +8,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import '~/__storybook__/storybook.scss';
 
-export default {
+const meta = {
     title: 'Components/ListSelector',
     component: ListSelector,
     tags: ['interactive'],
@@ -28,15 +27,41 @@ export default {
             },
         },
     },
-} as Meta<typeof ListSelector>;
+} satisfies Meta<typeof ListSelector>;
+export default meta;
 
-export const Basic = {
+type Story = StoryObj<typeof meta>;
+
+export const Default = {
     args: {
         options: listSelectorData,
         values: ['1', '3', '5'],
         onChange: fn(),
     },
-};
+} satisfies Story;
+
+export const Overview = {
+    args: {
+        options: listSelectorData,
+        values: ['1', '3', '5'],
+        onChange: fn(),
+    },
+    render: args => (
+        <section className="storyGrid">
+            <ListSelector {...args} data-state="default"/>
+            <ListSelector {...args} data-state="hover"/>
+            <ListSelector {...args} data-state="active"/>
+            <ListSelector {...args} data-state="focus-visible"/>
+        </section>
+    ),
+    parameters: {
+        pseudo: {
+            hover: '[data-state="hover"]',
+            active: '[data-state="active"]',
+            focusVisible: '[data-state="focus-visible"]',
+        },
+    },
+} satisfies Story;
 
 export const ReadOnly = {
     args: {
@@ -45,21 +70,4 @@ export const ReadOnly = {
         values: ['1', '3', '5'],
         onChange: fn(),
     },
-};
-
-export const Controlled: StoryObj<typeof ListSelector> = {
-    render: (args) => {
-        const [arrayValue, setArrayValue] = useState([]);
-
-        const options = listSelectorData;
-
-        return (
-            <ListSelector
-                {...args}
-                options={options}
-                values={arrayValue}
-                onChange={setArrayValue}
-            />
-        );
-    },
-};
+} satisfies Story;

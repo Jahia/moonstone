@@ -1,11 +1,12 @@
 import { PrimaryNavItemsGroup } from './index';
 import markdownNotes from './PrimaryNavItemsGroup.md?raw';
+import { PrimaryNav } from '~/components/PrimaryNav';
 import { PrimaryNavItem } from '~/components/PrimaryNav/PrimaryNavItem';
 import { Edit } from '~/icons';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-const meta: Meta<typeof PrimaryNavItemsGroup> = {
+const meta = {
     title: 'Components/PrimaryNavItemsGroup',
     component: PrimaryNavItemsGroup,
     parameters: {
@@ -13,41 +14,28 @@ const meta: Meta<typeof PrimaryNavItemsGroup> = {
         docs: { description: { component: markdownNotes } },
         layout: 'fullscreen',
     },
-    decorators: [
-        Story => (
-            <ul
-                style={{
-                    padding: 0,
-                    margin: 0,
-                    backgroundColor: '#131c21',
-                    width: '18.75rem',
-                    height: '100vh',
-                }}
-            >
-                <Story/>
-            </ul>
-        ),
-    ],
-};
+} satisfies Meta<typeof PrimaryNavItemsGroup>;
 
 export default meta;
 
-type Story = StoryObj<typeof PrimaryNavItemsGroup>;
+type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {
-    render: () => (
-        <PrimaryNavItemsGroup>
-            <PrimaryNavItem icon={<Edit/>} label="NavItem not selected (default)"/>
-            <PrimaryNavItem icon={<Edit/>} label="NavItem"/>
-        </PrimaryNavItemsGroup>
-    ),
-};
+export const Default = {
+    args: {
+        children: <PrimaryNavItem label="Dashboard"/>,
+    },
+    render: args => <PrimaryNav top={<PrimaryNavItemsGroup {...args}/>}/>,
+} satisfies Story;
 
-export const CollapsedGroup: Story = {
-    render: () => (
-        <PrimaryNavItemsGroup isDisplayedWhenCollapsed={false}>
-            <PrimaryNavItem icon={<Edit/>} label="Hidden when collapsed"/>
-            <PrimaryNavItem icon={<Edit/>} label="Hidden when collapsed too"/>
-        </PrimaryNavItemsGroup>
-    ),
-};
+export const CollapsedGroup = {
+    args: {
+        isDisplayedWhenCollapsed: false,
+        children: (
+            <>
+                <PrimaryNavItem icon={<Edit/>} label="Hidden when collapsed"/>
+                <PrimaryNavItem icon={<Edit/>} label="Hidden when collapsed too"/>
+            </>
+        ),
+    },
+    render: args => <PrimaryNav top={<PrimaryNavItemsGroup {...args}/>}/>,
+} satisfies Story;

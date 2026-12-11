@@ -15,6 +15,7 @@ import {Accordion, AccordionItem} from '@jahia/moonstone';
 
 ## Controlled
 - Pass `openedItem`, the `id` of the open item, and `onSetOpenedItem`. You own the state, and `onSetOpenedItem` is called with the `id` of the header the user clicks, not with the next state.
+- Pass `null` as `openedItem` when no item is open. With `undefined`, the accordion is uncontrolled and never calls `onSetOpenedItem`.
 - Use it when another part of the UI drives or reacts to which item is open.
 - Use it to keep one item open at all times: pass your state setter to `onSetOpenedItem`, as below. A click on the open item then keeps it open.
 - Don't mix the two modes. Passing both `openedItem` and `defaultOpenedItem` is not supported.

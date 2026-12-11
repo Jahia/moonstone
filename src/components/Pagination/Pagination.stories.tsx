@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import { fn } from 'storybook/test';
 
 import { Pagination } from './index';
 import markdownNotes from './Pagination.md?raw';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
+
+import '~/__storybook__/storybook.scss';
 
 const meta = {
     title: 'Components/Pagination',
@@ -28,25 +30,37 @@ const meta = {
 
 export default meta;
 
-type Story = StoryObj<typeof Pagination>;
+type Story = StoryObj<typeof meta>;
 
-export const Playground: Story = {};
-
-export const Controlled: Story = {
-    render: (args) => {
-        const [currentPage, setCurrentPage] = useState(1);
-        const [itemsPerPage, setItemsPerPage] = useState(25);
-        return (
-            <Pagination
-                {...args}
-                currentPage={currentPage}
-                itemsPerPage={itemsPerPage}
-                onItemsPerPageChange={(value) => {
-                    setItemsPerPage(value);
-                    setCurrentPage(1);
-                }}
-                onPageChange={setCurrentPage}
-            />
-        );
+export const Default = {
+    args: {
+        currentPage: 1,
+        totalOfItems: 120,
+        onPageChange: fn(),
+        onItemsPerPageChange: fn(),
     },
-};
+} satisfies Story;
+
+export const Overview = {
+    args: {
+        currentPage: 1,
+        totalOfItems: 120,
+        onPageChange: fn(),
+        onItemsPerPageChange: fn(),
+    },
+    render: args => (
+        <section className="storyGrid">
+            <Pagination {...args} data-state="default"/>
+            <Pagination {...args} data-state="hover"/>
+            <Pagination {...args} data-state="active"/>
+            <Pagination {...args} data-state="focus-visible"/>
+        </section>
+    ),
+    parameters: {
+        pseudo: {
+            hover: '[data-state="hover"]',
+            active: '[data-state="active"]',
+            focusVisible: '[data-state="focus-visible"]',
+        },
+    },
+} satisfies Story;

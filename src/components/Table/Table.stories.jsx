@@ -49,50 +49,73 @@ const columnsWidth = {
     lastModifiedOn: '160px',
 };
 
-export const Basic = () => (
-    <Table>
-        <TableHead>
-            <TableRow>
-                <TableHeadCell>first column</TableHeadCell>
-                <TableHeadCell>second column</TableHeadCell>
-                <TableHeadCell>third column</TableHeadCell>
-                <TableHeadCell>fourth column</TableHeadCell>
-            </TableRow>
-        </TableHead>
-        <TableBody>
-            <TableRow isHighlighted>
-                <TableBodyCell iconStart={<Love color="red"/>}>cell 1</TableBodyCell>
-                <TableBodyCell>cell 2</TableBodyCell>
-                <TableBodyCell>cell 3</TableBodyCell>
-                <TableBodyCell>
-                    <Button aria-label="Edit" icon={<Edit/>} variant="ghost"/>
-                    <Button aria-label="View" icon={<Visibility/>} variant="ghost"/>
-                </TableBodyCell>
-            </TableRow>
-            <TableRow>
-                <TableBodyCell iconStart={<Love color="red"/>}>cell 4</TableBodyCell>
-                <TableBodyCell>cell 5</TableBodyCell>
-                <TableBodyCell>cell 6</TableBodyCell>
-                <TableBodyCell>
-                    <Button aria-label="Edit" icon={<Edit/>} variant="ghost"/>
-                    <Button aria-label="View" icon={<Visibility/>} variant="ghost"/>
-                </TableBodyCell>
-            </TableRow>
-            <TableRow>
-                <TableBodyCell iconStart={<Love color="red"/>}>cell 7</TableBodyCell>
-                <TableBodyCell>cell 8</TableBodyCell>
-                <TableBodyCell>cell 9</TableBodyCell>
-                <TableBodyCell>
-                    <Button aria-label="Edit" icon={<Edit/>} variant="ghost"/>
-                    <Button aria-label="View" icon={<Visibility/>} variant="ghost"/>
-                </TableBodyCell>
-            </TableRow>
-        </TableBody>
-    </Table>
-);
+export const Default = {
+    args: {
+        children: (
+            <>
+                <TableHead>
+                    <TableRow>
+                        <TableHeadCell>Name</TableHeadCell>
+                        <TableHeadCell>Status</TableHeadCell>
+                    </TableRow>
+                </TableHead>
+                <TableBody>
+                    <TableRow>
+                        <TableBodyCell>Home</TableBodyCell>
+                        <TableBodyCell>Published</TableBodyCell>
+                    </TableRow>
+                </TableBody>
+            </>
+        ),
+    },
+};
+
+export const Basic = {
+    render: args => (
+        <Table {...args}>
+            <TableHead>
+                <TableRow>
+                    <TableHeadCell>first column</TableHeadCell>
+                    <TableHeadCell>second column</TableHeadCell>
+                    <TableHeadCell>third column</TableHeadCell>
+                    <TableHeadCell>fourth column</TableHeadCell>
+                </TableRow>
+            </TableHead>
+            <TableBody>
+                <TableRow isHighlighted>
+                    <TableBodyCell iconStart={<Love color="red"/>}>cell 1</TableBodyCell>
+                    <TableBodyCell>cell 2</TableBodyCell>
+                    <TableBodyCell>cell 3</TableBodyCell>
+                    <TableBodyCell>
+                        <Button aria-label="Edit" icon={<Edit/>} variant="ghost"/>
+                        <Button aria-label="View" icon={<Visibility/>} variant="ghost"/>
+                    </TableBodyCell>
+                </TableRow>
+                <TableRow>
+                    <TableBodyCell iconStart={<Love color="red"/>}>cell 4</TableBodyCell>
+                    <TableBodyCell>cell 5</TableBodyCell>
+                    <TableBodyCell>cell 6</TableBodyCell>
+                    <TableBodyCell>
+                        <Button aria-label="Edit" icon={<Edit/>} variant="ghost"/>
+                        <Button aria-label="View" icon={<Visibility/>} variant="ghost"/>
+                    </TableBodyCell>
+                </TableRow>
+                <TableRow>
+                    <TableBodyCell iconStart={<Love color="red"/>}>cell 7</TableBodyCell>
+                    <TableBodyCell>cell 8</TableBodyCell>
+                    <TableBodyCell>cell 9</TableBodyCell>
+                    <TableBodyCell>
+                        <Button aria-label="Edit" icon={<Edit/>} variant="ghost"/>
+                        <Button aria-label="View" icon={<Visibility/>} variant="ghost"/>
+                    </TableBodyCell>
+                </TableRow>
+            </TableBody>
+        </Table>
+    ),
+};
 
 export const BasicReactTable = {
-    render: () => {
+    render: (args) => {
         const data = React.useMemo(() => tableDataFlat, []);
         const columns = React.useMemo(
             () => [
@@ -138,7 +161,7 @@ export const BasicReactTable = {
         } = useTable({ data, columns });
 
         return (
-            <Table {...getTableProps()}>
+            <Table {...args} {...getTableProps()}>
                 <TableHead>
                     {/* oxlint-disable-next-line react/jsx-key */}
                     {headerGroups.map(headerGroup => (
@@ -186,7 +209,7 @@ export const BasicReactTable = {
 };
 
 export const SelectableRows = {
-    render: () => {
+    render: (args) => {
         const data = React.useMemo(() => tableDataFlat, []);
         const columns = React.useMemo(
             () => [
@@ -252,7 +275,7 @@ export const SelectableRows = {
         );
 
         return (
-            <Table {...getTableProps()}>
+            <Table {...args} {...getTableProps()}>
                 <TableHead>
                     {/* oxlint-disable-next-line react/jsx-key */}
                     {headerGroups.map(headerGroup => (
@@ -304,7 +327,7 @@ export const SelectableRows = {
 };
 
 export const SortingByColumn = {
-    render: () => {
+    render: (args) => {
         const data = React.useMemo(() => tableDataFlat, []);
         const columns = React.useMemo(
             () => [
@@ -367,7 +390,7 @@ export const SortingByColumn = {
         };
 
         return (
-            <Table {...getTableProps()}>
+            <Table {...args} {...getTableProps()}>
                 <TableHead>
                     {/* oxlint-disable-next-line react/jsx-key */}
                     {headerGroups.map(headerGroup => (
@@ -421,8 +444,8 @@ export const SortingByColumn = {
     name: 'Sorting by Column with React-Table',
 };
 
-export const Pagination = {
-    render: () => {
+export const ControlledPagination = {
+    render: (args) => {
         const [rowsPerPage, setRowsPerPage] = useState(5);
         const [currentPage, setCurrentPage] = useState(1);
         const data = React.useMemo(
@@ -473,7 +496,7 @@ export const Pagination = {
 
         return (
             <>
-                <Table {...getTableProps()}>
+                <Table {...args} {...getTableProps()}>
                     <TableHead>
                         {/* oxlint-disable-next-line react/jsx-key */}
                         {headerGroups.map(headerGroup => (
@@ -530,7 +553,7 @@ export const Pagination = {
 };
 
 export const StructuredView = {
-    render: () => {
+    render: (args) => {
         const data = React.useMemo(() => tableDataNested, []);
         const columns = React.useMemo(
             () => [
@@ -583,7 +606,7 @@ export const StructuredView = {
         }, [toggleAllRowsExpanded]);
 
         return (
-            <Table {...getTableProps()}>
+            <Table {...args} {...getTableProps()}>
                 <TableHead>
                     {/* oxlint-disable-next-line react/jsx-key */}
                     {headerGroups.map(headerGroup => (
@@ -635,44 +658,46 @@ export const StructuredView = {
     name: 'Structured View with React-Table',
 };
 
-export const StickyHeader = () => {
-    const colNum = 4;
-    const rowNum = 20;
-    const cols = [];
-    const rows = [];
+export const StickyHeader = {
+    render: (args) => {
+        const colNum = 4;
+        const rowNum = 20;
+        const cols = [];
+        const rows = [];
 
-    for (let i = 1; i <= colNum; i++) {
-        cols.push('column ' + i);
-    }
+        for (let i = 1; i <= colNum; i++) {
+            cols.push('column ' + i);
+        }
 
-    for (let i = 1; i <= rowNum; i++) {
-        rows.push('row ' + i);
-    }
+        for (let i = 1; i <= rowNum; i++) {
+            rows.push('row ' + i);
+        }
 
-    return (
-        <Table>
-            <TableHead isSticky>
-                <TableRow>
-                    {cols.map(col => (
-                        <TableHeadCell key={col}>{col}</TableHeadCell>
-                    ))}
-                </TableRow>
-            </TableHead>
-            <TableBody>
-                {rows.map(row => (
-                    <TableRow key={row}>
+        return (
+            <Table {...args}>
+                <TableHead isSticky>
+                    <TableRow>
                         {cols.map(col => (
-                            <TableBodyCell key={row + col}>this is a cell!</TableBodyCell>
+                            <TableHeadCell key={col}>{col}</TableHeadCell>
                         ))}
                     </TableRow>
-                ))}
-            </TableBody>
-        </Table>
-    );
+                </TableHead>
+                <TableBody>
+                    {rows.map(row => (
+                        <TableRow key={row}>
+                            {cols.map(col => (
+                                <TableBodyCell key={row + col}>this is a cell!</TableBodyCell>
+                            ))}
+                        </TableRow>
+                    ))}
+                </TableBody>
+            </Table>
+        );
+    },
 };
 
-export const KitchenSinkFlat = {
-    render: () => {
+export const ControlledKitchenSinkFlat = {
+    render: (args) => {
         const [rowsPerPage, setRowsPerPage] = useState(5);
         const [currentPage, setCurrentPage] = useState(1);
         const data = React.useMemo(
@@ -749,7 +774,7 @@ export const KitchenSinkFlat = {
 
         return (
             <>
-                <Table {...getTableProps()}>
+                <Table {...args} {...getTableProps()}>
                     <TableHead isSticky>
                         {/* oxlint-disable-next-line react/jsx-key */}
                         {headerGroups.map(headerGroup => (
@@ -815,7 +840,7 @@ export const KitchenSinkFlat = {
 };
 
 export const KitchenSinkNested = {
-    render: () => {
+    render: (args) => {
         const data = React.useMemo(() => tableDataNested, []);
         const columns = React.useMemo(
             () => [
@@ -891,7 +916,7 @@ export const KitchenSinkNested = {
         }, [toggleAllRowsExpanded]);
 
         return (
-            <Table {...getTableProps()}>
+            <Table {...args} {...getTableProps()}>
                 <TableHead isSticky>
                     {/* oxlint-disable-next-line react/jsx-key */}
                     {headerGroups.map(headerGroup => (

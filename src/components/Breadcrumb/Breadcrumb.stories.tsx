@@ -1,10 +1,11 @@
 import markdownNotes from './Breadcrumb.md?raw';
 import { Breadcrumb, BreadcrumbItem } from '~/components';
 
-import type { BreadcrumbProps } from './Breadcrumb.types';
-import type { Meta, StoryFn } from '@storybook/react-vite';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 
-export default {
+import '~/__storybook__/storybook.scss';
+
+const meta = {
     title: 'Components/Breadcrumb',
     component: Breadcrumb,
     subcomponents: { BreadcrumbItem },
@@ -20,17 +21,30 @@ export default {
         layout: 'centered',
         docs: { description: { component: markdownNotes } },
     },
-} as Meta<typeof Breadcrumb>;
+} satisfies Meta<typeof Breadcrumb>;
+export default meta;
 
-const Template: StoryFn<BreadcrumbProps> = args => (
-    <Breadcrumb {...args}>
-        <BreadcrumbItem label="item 01"/>
-        <BreadcrumbItem label="item 02"/>
-        <BreadcrumbItem label="item 03"/>
-        <BreadcrumbItem label="item 04"/>
-    </Breadcrumb>
-);
+type Story = StoryObj<typeof meta>;
 
 export const Default = {
-    render: Template,
-};
+    args: {
+        children: [
+            <BreadcrumbItem key="home" label="Home"/>,
+            <BreadcrumbItem key="about-us" label="About us"/>,
+        ],
+    },
+} satisfies Story;
+
+export const Overview = {
+    args: {
+        children: [
+            <BreadcrumbItem key="home" label="Home"/>,
+            <BreadcrumbItem key="about-us" label="About us"/>,
+        ],
+    },
+    render: args => (
+        <section className="storyGrid">
+            <Breadcrumb {...args}/>
+        </section>
+    ),
+} satisfies Story;

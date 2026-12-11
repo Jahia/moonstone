@@ -9,9 +9,11 @@ import { Delete, Edit, MoreVert, Visibility } from '~/icons';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { DataUser, DataUserKeys } from '~/data/dataTable';
 
-export default {
+import '~/__storybook__/storybook.scss';
+
+const meta = {
     title: 'Components/DataTable',
-    component: DataTable,
+    component: DataTable<DataUser>,
     tags: ['beta', 'interactive', 'expandable'],
     parameters: {
         controls: { expanded: true },
@@ -26,84 +28,79 @@ export default {
         i18n: { control: 'object' },
     },
 } satisfies Meta<typeof DataTable<DataUser>>;
+export default meta;
 
-type Story = StoryObj<typeof DataTable<DataUser>>;
+type Story = StoryObj<typeof meta>;
 
-export const DefaultDataTable: Story = {
-    render: (args) => {
-        return <DataTable {...args}/>;
-    },
+export const Default = {
     args: {
         data: tableFlat,
         columns: dataColumnsUser,
         primaryKey: 'id',
     },
     name: 'Default DataTable (uncontrolled)',
+} satisfies Story;
+
+export const Overview: Story = {
+    args: {
+        data: tableFlat,
+        columns: dataColumnsUser,
+        primaryKey: 'id',
+        enableSelection: true,
+    },
+    render: args => (
+        <section className="storyGrid">
+            <DataTable {...args} data-state="default"/>
+            <DataTable {...args} data-state="hover"/>
+            <DataTable {...args} data-state="active"/>
+            <DataTable {...args} data-state="focus-visible"/>
+        </section>
+    ),
+    parameters: {
+        pseudo: {
+            hover: '[data-state="hover"]',
+            active: '[data-state="active"]',
+            focusVisible: '[data-state="focus-visible"]',
+        },
+    },
 };
 
-export const StructuredDataTable: Story = {
-    render: (args) => {
-        return <DataTable {...args}/>;
-    },
+export const Expanded = {
     args: {
         data: tableStructured,
+        columns: dataColumnsUser,
+        primaryKey: 'id',
         isStructured: true,
-        columns: dataColumnsUser,
-        primaryKey: 'id',
     },
-    name: 'Structured DataTable (uncontrolled)',
-};
+} satisfies Story;
 
-export const SelectableDataTable: Story = {
-    render: (args) => {
-        return <DataTable {...args}/>;
-    },
+export const Controlled: Story = {
+    tags: ['!test-visual'],
     args: {
         data: tableFlat,
         columns: dataColumnsUser,
         primaryKey: 'id',
-        enableSelection: true,
-        defaultSortBy: 'progress',
     },
-    name: 'Selectable DataTable (uncontrolled)',
-};
-
-export const DefaultSelectionDataTable: Story = {
-    render: (args) => {
-        return <DataTable {...args}/>;
-    },
-    args: {
-        data: tableFlat,
-        columns: dataColumnsUser,
-        primaryKey: 'id',
-        defaultSortBy: 'progress',
-        enableSelection: true,
-        defaultSelection: ['1', '6'],
-    },
-    name: 'Default Selection (uncontrolled)',
-};
-
-export const ControlledDataTable: Story = {
-    render: () => {
+    render: ({ data, columns, primaryKey }) => {
         // Sorting
         const [sortBy, setSortBy] = useState<DataUserKeys>('progress');
         const [sortDirection, setSortDirection] = useState<'ascending' | 'descending'>('descending');
         // Selection
-        const [selection, setSelection] = useState<string[]>(['1', '2']);
+        const [selection, setSelection] = useState<string[]>([]);
         // Pagination
         const [currentPage, setCurrentPage] = useState(1);
-        const [itemsPerPage, setItemsPerPage] = useState(10);
+        const [itemsPerPage, setItemsPerPage] = useState(5);
 
         return (
             <DataTable
                 enablePagination
                 enableSelection
                 enableSorting
-                columns={dataColumnsUser}
+                columns={columns}
                 currentPage={currentPage}
-                data={tableFlat}
+                data={data}
                 itemsPerPage={itemsPerPage}
-                primaryKey="id"
+                primaryKey={primaryKey}
                 selection={selection}
                 sortBy={sortBy}
                 sortDirection={sortDirection}
@@ -119,6 +116,37 @@ export const ControlledDataTable: Story = {
         );
     },
     name: 'Controlled DataTable',
+};
+
+export const SelectableDataTable: Story = {
+    render: (args) => {
+        return <DataTable {...args}/>;
+    },
+    args: {
+        data: tableFlat,
+        columns: dataColumnsUser,
+        primaryKey: 'id',
+        enableSelection: true,
+        enableSorting: true,
+        defaultSortBy: 'progress',
+    },
+    name: 'Selectable DataTable (uncontrolled)',
+};
+
+export const DefaultSelectionDataTable: Story = {
+    render: (args) => {
+        return <DataTable {...args}/>;
+    },
+    args: {
+        data: tableFlat,
+        columns: dataColumnsUser,
+        primaryKey: 'id',
+        enableSorting: true,
+        defaultSortBy: 'progress',
+        enableSelection: true,
+        defaultSelection: ['1', '6'],
+    },
+    name: 'Default Selection (uncontrolled)',
 };
 
 export const InsertCells: Story = {

@@ -2,9 +2,9 @@ import markdownNotes from './CheckboxGroup.md?raw';
 import { CheckboxItem } from './CheckboxItem';
 import { CheckboxGroup } from './index';
 
-import type { Meta, StoryFn } from '@storybook/react-vite';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 
-export default {
+const meta = {
     title: 'Components/CheckboxGroup',
     component: CheckboxGroup,
     parameters: {
@@ -22,10 +22,31 @@ export default {
             },
         },
     },
-} as Meta<typeof CheckboxGroup>;
+} satisfies Meta<typeof CheckboxGroup>;
+export default meta;
 
-const Template: StoryFn<typeof CheckboxGroup> = (args) => {
-    return (
+type Story = StoryObj<typeof meta>;
+
+export const Default = {
+    args: {
+        name: 'languages',
+        children: [
+            <CheckboxItem id="language-en" key="language-en" label="English"/>,
+            <CheckboxItem id="language-fr" key="language-fr" label="French"/>,
+        ],
+    },
+} satisfies Story;
+
+export const Disabled = {
+    args: {
+        name: 'disabled',
+        isDisabled: true,
+        children: [
+            <CheckboxItem id="language-en" key="language-en" label="English"/>,
+            <CheckboxItem id="language-fr" key="language-fr" label="French"/>,
+        ],
+    },
+    render: args => (
         <CheckboxGroup {...args}>
             <CheckboxItem description="Miaouw" id="cat" label="Cat" value="cat"/>
             <CheckboxItem description="Ouah-ouah" id="dog" label="Dog" value="dog"/>
@@ -38,22 +59,5 @@ const Template: StoryFn<typeof CheckboxGroup> = (args) => {
             />
             <CheckboxItem id="bird" label="Bird without description" value="bird"/>
         </CheckboxGroup>
-    );
-};
-
-export const Default = {
-    render: Template,
-
-    args: {
-        name: 'default',
-    },
-};
-
-export const Disabled = {
-    render: Template,
-
-    args: {
-        name: 'disabled',
-        isDisabled: true,
-    },
-};
+    ),
+} satisfies Story;

@@ -1,91 +1,89 @@
 import { useState } from 'react';
+import { fn } from 'storybook/test';
 
 import { TreeView } from './index';
 import markdownNotes from './TreeView.md?raw';
-import { treeData, treeDataFlat, treeDataRootClosable } from '~/data';
+import { treeViewSizes } from './TreeView.types';
+import { treeDataFlat, treeDataRootClosable, treeViewData } from '~/data';
 
-import type { TreeViewData, TreeViewProps } from './TreeView.types';
+import type { TreeViewData } from './TreeView.types';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 
-const css = {
-    transform: 'scale(1)',
-    width: '300px',
-    height: '100vh',
-};
+import '~/__storybook__/storybook.scss';
 
-export default {
+const meta = {
     title: 'Components/TreeView',
     component: TreeView,
     tags: ['interactive', 'expandable', 'test-dark-theme'],
-    decorators: [(storyFn: () => JSX.Element) => <div style={css}>{storyFn()}</div>],
     parameters: {
         layout: 'centered',
         componentSubtitle: 'A hierarchy the user browses and selects from.',
         docs: { description: { component: markdownNotes } },
     },
-};
+} satisfies Meta<typeof TreeView>;
+export default meta;
+
+type Story = StoryObj<typeof meta>;
 
 export const Default = {
-    render: (args: TreeViewProps) => {
-        return <TreeView {...args} data={treeData}/>;
-    },
-};
+    args: { data: treeViewData },
+} satisfies Story;
 
-export const ClosableRoot = {
-    render: (args: TreeViewProps) => {
-        return <TreeView {...args} data={treeDataRootClosable}/>;
-    },
-};
-
-// Export const OpenedByDefault = {
-//     render: (args, {globals: {theme}}) => {
-//         const theme = globals.theme;
-//         return (
-//             <TreeView
-//                 {...args}
-//                 defaultOpenedItems={['A']}
-//                 data={treeData}
-//                 isReversed={theme === 'dark'}
-//             />
-//         )
-//     }
-// };
-
-export const Flat = {
-    render: (args: TreeViewProps) => (
-        <TreeView {...args} data={treeDataFlat}/>
+export const Overview = {
+    args: { data: treeViewData },
+    render: args => (
+        <section className="storyGrid">
+            <TreeView {...args} data-state="default"/>
+            <TreeView {...args} data-state="hover"/>
+            <TreeView {...args} data-state="active"/>
+            <TreeView {...args} data-state="focus-visible"/>
+        </section>
     ),
-};
-
-export const Selection = {
-    render: (args: TreeViewProps) => {
-        const [selectedItems, setSelectedItems] = useState<string[]>([]);
-
-        const handleClick = (node: TreeViewData) => {
-            if (selectedItems.includes(node.id)) {
-                setSelectedItems(selectedItems.filter(item => item !== node.id));
-            } else {
-                setSelectedItems([node.id]);
-            }
-        };
-
-        return (
-            <TreeView
-                data={treeData}
-                selectedItems={selectedItems}
-                onClickItem={handleClick}
-                {...args}
-            />
-        );
+    parameters: {
+        pseudo: {
+            hover: '[data-state="hover"]',
+            active: '[data-state="active"]',
+            focusVisible: '[data-state="focus-visible"]',
+        },
     },
-};
-export const Highlight = {
-    render: (args: TreeViewProps) => (
-        <TreeView data={treeData} highlightedItems={['A']} {...args}/>
+} satisfies Story;
+
+export const Sizes = {
+    args: { data: treeViewData },
+    render: args => (
+        <section className="storyGrid">
+            {treeViewSizes.map(size => <TreeView key={size} {...args} size={size}/>)}
+        </section>
     ),
-};
+} satisfies Story;
+
+export const Reversed = {
+    args: { data: treeViewData, isReversed: true },
+    render: args => (
+        <section className="storyGrid">
+            <TreeView {...args} data-state="default"/>
+            <TreeView {...args} data-state="hover"/>
+            <TreeView {...args} data-state="active"/>
+            <TreeView {...args} data-state="focus-visible"/>
+        </section>
+    ),
+    parameters: {
+        pseudo: {
+            hover: '[data-state="hover"]',
+            active: '[data-state="active"]',
+            focusVisible: '[data-state="focus-visible"]',
+        },
+    },
+} satisfies Story;
+
+export const Expanded = {
+    args: { data: treeViewData, defaultOpenedItems: ['A'] },
+} satisfies Story;
 
 export const Controlled = {
-    render: (args: TreeViewProps) => {
+    tags: ['!test-visual'],
+    args: { data: treeViewData },
+    render: (args) => {
         const [openedItems, setOpenedItems] = useState<string[]>([]);
 
         const handleOpen = (node: TreeViewData) => {
@@ -97,36 +95,51 @@ export const Controlled = {
         };
 
         return (
-            <div>
-                <span>
-                    Opened items =
-                    {' '}
-                    {openedItems.map(n => (
-                        <button key={n} type="button" onClick={() => handleClose({ id: n, label: n })}>
-                            {n}
-                        </button>
-                    ))}
-                </span>
-                <TreeView
-                    {...args}
-                    data={treeData}
-                    openedItems={openedItems}
-                    onCloseItem={handleClose}
-                    onOpenItem={handleOpen}
-                />
-            </div>
+            <TreeView
+                {...args}
+                openedItems={openedItems}
+                onCloseItem={handleClose}
+                onOpenItem={handleOpen}
+            />
         );
     },
-};
+} satisfies Story;
+
+export const ClosableRoot = {
+    args: { data: treeDataRootClosable },
+} satisfies Story;
+
+// Export const OpenedByDefault = {
+//     render: (args, {globals: {theme}}) => {
+//         const theme = globals.theme;
+//         return (
+//             <TreeView
+//                 {...args}
+//                 defaultOpenedItems={['A']}
+//                 data={treeViewData}
+//                 isReversed={theme === 'dark'}
+//             />
+//         )
+//     }
+// };
+
+export const Flat = {
+    args: { data: treeDataFlat },
+} satisfies Story;
+
+export const Selection = {
+    args: { data: treeViewData, selectedItems: ['ROOT'], onClickItem: fn() },
+} satisfies Story;
+
+export const Highlight = {
+    args: { data: treeViewData, highlightedItems: ['A'] },
+} satisfies Story;
 
 export const ControlledWithLoading = {
-    render: (args: TreeViewProps) => {
+    args: { data: treeViewData },
+    render: (args) => {
         const [openedItems, setOpenedItems] = useState<string[]>([]);
-        const [treeDataState, setTreeDataState] = useState<TreeViewData[]>([
-            { id: 'A1', label: 'A-1', hasChildren: true },
-            { id: 'A2', label: 'A-2', hasChildren: true },
-            { id: 'A3', label: 'A-3', hasChildren: true },
-        ]);
+        const [treeDataState, setTreeDataState] = useState<TreeViewData[]>(treeViewData);
 
         const loadChildren = (node: TreeViewData) => {
             setTreeDataState(data =>
@@ -186,4 +199,4 @@ export const ControlledWithLoading = {
             </div>
         );
     },
-};
+} satisfies Story;

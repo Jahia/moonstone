@@ -2,11 +2,14 @@ import markdownNotes from './Fieldset.md?raw';
 import { Fieldset } from './index';
 import { Field, FieldBoolean, FieldSelector } from '~/components';
 import { Button, CardSelector, Chip, Dropdown, EmptyCardSelector, Input, RadioGroup, RadioItem, Textarea } from '~/components';
+import { dropdownData } from '~/data';
 import { Add, Close, File, Language, MoreVert } from '~/icons';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-const meta: Meta<typeof Fieldset> = {
+import '~/__storybook__/storybook.scss';
+
+const meta = {
     title: 'Components/Fieldset',
     component: Fieldset,
     tags: ['beta'],
@@ -25,33 +28,54 @@ const meta: Meta<typeof Fieldset> = {
             control: false,
         },
     },
-};
+} satisfies Meta<typeof Fieldset>;
 export default meta;
 
-type Story = StoryObj<typeof Fieldset>;
+type Story = StoryObj<typeof meta>;
 
-export const SingleField: Story = {
+export const Default = {
     args: {
+        id: 'seo',
+        label: 'SEO settings',
+        children: (
+            <>
+                <Field id="seo-title" label="Page title">
+                    <FieldSelector selector={<Input/>}/>
+                </Field>
+                <FieldBoolean id="seo-indexing" label="Allow indexing"/>
+            </>
+        ),
+    },
+} satisfies Story;
+
+export const Overview = {
+    args: {
+        id: 'seo',
+        label: 'SEO settings',
+        children: (
+            <>
+                <Field id="seo-title" label="Page title">
+                    <FieldSelector selector={<Input/>}/>
+                </Field>
+                <FieldBoolean id="seo-indexing" label="Allow indexing"/>
+            </>
+        ),
+        helper: 'Fieldset information',
+        buttons: <Button aria-label="More actions" icon={<MoreVert/>} variant="ghost"/>,
+    },
+    render: args => (
+        <section className="storyGrid">
+            <Fieldset {...args}/>
+        </section>
+    ),
+} satisfies Story;
+
+export const MultipleFields = {
+    args: {
+        id: 'seo',
         label: 'Fieldset',
         buttons: <Button aria-label="More actions" icon={<MoreVert/>} variant="ghost"/>,
         helper: 'Fieldset information',
-        children: (
-            <Field
-                buttons={<><Button icon={<Add/>} label="Add"/><Button aria-label="More actions" icon={<MoreVert/>} variant="ghost"/></>}
-                chips={<><Chip color="accent" label="Required"/><Chip icon={<Language/>} label="Shared by all languages"/></>}
-                helper="information"
-                id="field"
-                label="Field"
-            >
-                <FieldSelector selector={<Input placeholder="Input value" size="big"/>}/>
-            </Field>
-        ),
-    },
-};
-
-export const MultipleFields: Story = {
-    args: {
-        ...SingleField.args,
         children:
     <>
         <Field
@@ -85,20 +109,7 @@ export const MultipleFields: Story = {
                 selector={(
                     <Dropdown
                         className="flexFluid"
-                        data={[
-                            {
-                                label: 'option 1',
-                                value: '1',
-                            },
-                            {
-                                label: 'option 2',
-                                value: '2',
-                            },
-                            {
-                                label: 'option 3 with very long long label label label label label label label label',
-                                value: '3',
-                            },
-                        ]}
+                        data={dropdownData}
                         label="Input value"
                         value=""
                         variant="outlined"
@@ -157,11 +168,4 @@ export const MultipleFields: Story = {
         </Field>
     </>,
     },
-};
-
-export const Helper: Story = {
-    args: {
-        ...SingleField.args,
-        helper: <>These fields are <strong>required</strong> for <em>all</em> languages.</>,
-    },
-};
+} satisfies Story;

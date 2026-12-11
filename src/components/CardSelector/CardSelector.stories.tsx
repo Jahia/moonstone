@@ -6,10 +6,11 @@ import { Button } from '~/components/Button';
 import { Chip } from '~/components/Chip';
 import { Close, FileImage, Lock, Love } from '~/icons';
 
-import type { CardSelectorProps } from './CardSelector.types';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-const meta: Meta<typeof CardSelector> = {
+import '~/__storybook__/storybook.scss';
+
+const meta = {
     title: 'Components/CardSelector',
     component: CardSelector,
     tags: ['new', 'interactive'],
@@ -20,73 +21,118 @@ const meta: Meta<typeof CardSelector> = {
         layout: 'padded',
         actions: { argTypesRegex: '^on.*' },
     },
-};
+} satisfies Meta<typeof CardSelector>;
 export default meta;
 
-type Story = StoryObj<typeof CardSelector>;
-const Template = (args: CardSelectorProps) => {
-    return <div style={{ maxWidth: '100vw' }}><CardSelector {...args}/></div>;
-};
+type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {
+export const Default = {
+    args: {
+        id: 'hero-image',
+        displayName: 'Hero image',
+    },
+} satisfies Story;
+
+export const Overview = {
+    args: {
+        id: 'hero-image',
+        displayName: 'Hero image',
+        systemName: 'system name',
+        chips: [<Chip color="accent" icon={<FileImage/>} key="chip" label="image"/>, <Chip color="danger" icon={<Lock/>} key="chip2" label="marked for deletion"/>],
+        information: 'more information',
+        cardAction: <Button aria-label="Remove" icon={<Close/>} key="btn" variant="ghost"/>,
+    },
+    render: args => (
+        <section className="storyGrid">
+            <CardSelector {...args} data-state="default" id="hero-image-default"/>
+            <CardSelector {...args} data-state="hover" id="hero-image-hover"/>
+            <CardSelector {...args} data-state="active" id="hero-image-active"/>
+            <CardSelector {...args} data-state="focus-visible" id="hero-image-focus-visible"/>
+            <CardSelector {...args} isDisabled data-state="disabled" id="hero-image-disabled"/>
+        </section>
+    ),
+    parameters: {
+        pseudo: {
+            hover: '[data-state="hover"]',
+            active: '[data-state="active"]',
+            focusVisible: '[data-state="focus-visible"]',
+        },
+    },
+} satisfies Story;
+
+export const Image = {
     args: {
         id: 'cardSelector',
         displayName: 'Item name',
         systemName: 'system name',
-    },
-    render: Template,
-};
-
-export const Image: Story = {
-    args: {
-        ...Default.args,
         thumbnail: imgVertical,
         thumbnailAlt: 'preview-img',
-        thumbnailType: 'preview',
         information: 'more information',
         chips: [<Chip color="accent" icon={<FileImage/>} key="chip" label="image"/>, <Chip color="danger" icon={<Lock/>} key="chip2" label="marked for deletion"/>],
     },
-    render: Template,
-};
+    render: args => <div style={{ maxWidth: '100vw' }}><CardSelector {...args}/></div>,
+} satisfies Story;
 
-export const Icon: Story = {
+export const Icon = {
     args: {
-        ...Image.args,
+        id: 'cardSelector',
+        displayName: 'Item name',
+        systemName: 'system name',
         thumbnail: imgIcon,
+        thumbnailAlt: 'preview-img',
         thumbnailType: 'icon',
+        information: 'more information',
+        chips: [<Chip color="accent" icon={<FileImage/>} key="chip" label="image"/>, <Chip color="danger" icon={<Lock/>} key="chip2" label="marked for deletion"/>],
     },
-    render: Template,
-};
+    render: args => <div style={{ maxWidth: '100vw' }}><CardSelector {...args}/></div>,
+} satisfies Story;
 
-export const IconComponent: Story = {
+export const IconComponent = {
     args: {
-        ...Image.args,
+        id: 'cardSelector',
+        displayName: 'Item name',
+        systemName: 'system name',
         thumbnail: <Love className="test" id="test"/>,
+        thumbnailAlt: 'preview-img',
         thumbnailType: 'icon',
+        information: 'more information',
+        chips: [<Chip color="accent" icon={<FileImage/>} key="chip" label="image"/>, <Chip color="danger" icon={<Lock/>} key="chip2" label="marked for deletion"/>],
     },
-    render: Template,
-};
+    render: args => <div style={{ maxWidth: '100vw' }}><CardSelector {...args}/></div>,
+} satisfies Story;
 
-export const Actions: Story = {
+export const Actions = {
     args: {
-        ...Image.args,
+        id: 'cardSelector',
+        displayName: 'Item name',
+        systemName: 'system name',
+        thumbnail: imgVertical,
+        thumbnailAlt: 'preview-img',
+        information: 'more information',
+        chips: [<Chip color="accent" icon={<FileImage/>} key="chip" label="image"/>, <Chip color="danger" icon={<Lock/>} key="chip2" label="marked for deletion"/>],
         cardAction: <Button aria-label="Remove" icon={<Close/>} key="btn" variant="ghost"/>,
     },
-    render: Template,
-};
+    render: args => <div style={{ maxWidth: '100vw' }}><CardSelector {...args}/></div>,
+} satisfies Story;
 
-export const NoChips: Story = {
+export const NoChips = {
     args: {
-        ...Image.args,
-        chips: null,
+        id: 'cardSelector',
+        displayName: 'Item name',
+        systemName: 'system name',
+        thumbnail: imgVertical,
+        thumbnailAlt: 'preview-img',
+        information: 'more information',
     },
-    render: Template,
-};
+    render: args => <div style={{ maxWidth: '100vw' }}><CardSelector {...args}/></div>,
+} satisfies Story;
 
-export const Error: Story = {
+export const Error = {
     args: {
+        id: 'hero-image',
+        displayName: 'Hero image',
         hasError: true,
         errorMessage: 'Broken reference',
     },
-    render: Template,
-};
+    render: args => <div style={{ maxWidth: '100vw' }}><CardSelector {...args}/></div>,
+} satisfies Story;
