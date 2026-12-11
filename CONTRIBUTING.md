@@ -40,17 +40,18 @@ Even if you don't have write access to the repositories, you can still do a Pull
 
 On repository page, click on "Fork" button on the top-right. Jahia Employees can directly fork private repositories, they can't make them public accidentally.
 
+On a pull request from a fork, the `update-screenshots` label does nothing, because the workflow cannot write to a fork. To update the reference screenshots from your fork: enable its Actions, sync its `main` with `Jahia/moonstone`, merge `main` into your branch, then run the Update Visual Regression Screenshots workflow on your branch from the Actions tab. The branch cannot be the `main` of your fork, where the workflow does nothing.
+
 ### Release process
 
-Each Release should start by creating a branch named according to the release version. All version (MAJOR, MINOR) should appear int he branch name except the PATCH version.
+A release ships from `main`. On each push to `main`, the changelog bot updates the release pull request from the entries of `.chachalog/`. The merge of that pull request starts the Release workflow, which publishes the new version to npm and creates the GitHub release and its tag.
 
-A git tag should be created as well with the same name plus the PATCH version in it.
+A patch of an older version ships from its maintenance branch, named `<major>_<minor>_x`, such as `2_21_x`:
 
-If a fix has to be done, you have to reproduce it on the master branch, fix it, then do the pull request. If the fix cannot be done on master, because the code has been refactored, the fix can be done directly on the release branch.
-
-After the fix is on the master branch you can cherry-pick the commit to the release branch and release the fix to a previous version.
-
-We usually have at most two major releases branches maintained at the same time. In case we have two branches, fixes will be cherry-picked on both branches.
+1. Create the maintenance branch from the release commit of that version, if it does not exist yet. Its first pull request brings the `.github/workflows/release.yml` of `main`: an older one installs and builds in the job that publishes.
+2. Fix the bug on `main` first, then cherry-pick the fix and its `.chachalog/` entry into the maintenance branch through a pull request. When the code of `main` has changed too much, fix the bug on the maintenance branch only.
+3. From the Actions tab, run the Chachalog - Prepare Changelog workflow on the maintenance branch. The changelog bot opens the release pull request into that branch.
+4. Merge that pull request, then run the Release workflow on the maintenance branch from the Actions tab.
 
 ## <a name="rules"></a> Coding Rules
 
