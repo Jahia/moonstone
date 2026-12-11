@@ -1,0 +1,35 @@
+.popover {
+    z-index: 9000;
+
+    display: flex;
+    flex-direction: column;
+    min-width: 200px;
+    max-width: calc(100vw - 2 * var(--moon-spacing-medium));
+    max-height: calc(100vh - 2 * var(--moon-spacing-medium));
+    overflow: auto;
+
+    color: var(--moon-color-gray_dark);
+
+    border-radius: var(--moon-radius);
+    background-color: var(--moon-color-light);
+    box-shadow: 0 var(--moon-spacing-nano) var(--moon-spacing-small) var(--moon-color-gray_dark60);
+}
+
+// Forced colours remove the shadow, the only edge of the popup
+@media (forced-colors: active) {
+    .popover {
+        border: 1px solid canvastext;
+    }
+}
+
+.popover_title {
+    padding: var(--moon-spacing-small) var(--moon-spacing-medium) 0;
+}
+
+.popover_body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--moon-spacing-small);
+    align-items: stretch;
+    padding: var(--moon-spacing-small) var(--moon-spacing-medium) var(--moon-spacing-medium);
+}

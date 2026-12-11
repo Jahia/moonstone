@@ -1,0 +1,23 @@
+.columnChooser_popover {
+    width: 280px;
+}
+
+.columnChooser_section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--moon-spacing-nano);
+}
+
+.columnChooser_list {
+    margin: 0;
+    padding: 0;
+
+    list-style: none;
+}
+
+// A row is as tall as a MenuItem, so that two checkboxes are far enough apart to be easy targets
+.columnChooser_row {
+    display: flex;
+    align-items: center;
+    min-height: 32px;
+}
