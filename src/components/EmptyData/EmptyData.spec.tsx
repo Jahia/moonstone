@@ -8,11 +8,13 @@ describe('EmptyData', () => {
         render(
             <EmptyData
                 className="extra"
+                data-moonstone="Foo"
                 data-testid="empty-data"
                 message="Empty"
             />,
         );
         expect(screen.getByTestId('empty-data')).toHaveClass('extra');
+        expect(screen.getByTestId('empty-data')).toHaveAttribute('data-moonstone', 'EmptyData');
     });
 
     it('should display title as a level 3 heading', () => {
