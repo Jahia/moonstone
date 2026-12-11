@@ -1,4 +1,5 @@
 @use '../../../utils';
+@use "../../../tokens/colors/palette";
 
 $default-size: 24px;
 $big-size: 32px;
@@ -28,7 +29,9 @@ $min-width: 40px;
         min-height: $big-size;
     }
 
-    .moonstone-reversed & {
+    // An attribute selector names a class of another component: no CSS module hashes it,
+    // and the legacy bundle, which Sass builds alone, keeps it valid.
+    [class~='moonstone-reversed'] & {
         background-color: transparent;
     }
 
@@ -109,7 +112,7 @@ $min-width: 40px;
         outline: none;
 
         ~ .moonstone-baseInput_icon {
-            color: var(--moon-color-accent);
+            color: palette.$color-blue-50;
         }
     }
 
@@ -124,7 +127,7 @@ $min-width: 40px;
 //--
 // Reversed style
 //--
-.moonstone-reversed:not(:has(.moonstone-menu)) {
+[class~='moonstone-reversed']:not(:has([class~='moonstone-menu'])) {
     .moonstone-baseInput_icon,
     .moonstone-baseInput {
         color: var(--moon-color-white);

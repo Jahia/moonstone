@@ -8,6 +8,12 @@ import sbom from 'rollup-plugin-sbom';
 import { defineConfig } from 'vite';
 import { patchCssModules } from 'vite-css-modules';
 
+// The tester iframe of the visual tests
+const visualViewport = {
+    width: 414,
+    height: 896,
+};
+
 export default defineConfig({
     plugins: [
         patchCssModules(),
@@ -90,14 +96,49 @@ export default defineConfig({
                 test: {
                     name: 'visual',
                     include: ['src/visual*.spec.tsx'],
-                    // It's super fast to take a screenshot, but Vitest will wait until
-                    // the default timeout of 15s in case the screenshot does not match
+                    // A visual test renders one story and takes one screenshot in less than 1 second.
+                    // Keep the timeout of toMatchScreenshot in src/visualStoriesSuite.tsx below this value.
                     testTimeout: 3000,
                     browser: {
                         enabled: true,
                         headless: true,
-                        provider: playwright(),
+                        viewport: visualViewport,
+                        // The page is as tall as the tester iframe, so the orchestrator does not
+                        // scale the iframe: a scale puts text on fractional pixels
+                        provider: playwright({
+                            contextOptions: {
+                                viewport: {
+                                    width: 1280,
+                                    height: visualViewport.height,
+                                },
+                            },
+                        }),
                         instances: [{ browser: 'chromium' }],
+                        commands: {
+                            // The orchestrator puts the tester iframe at the top-left corner of the
+                            // page, so the bottom-right corner of the page is outside the story
+                            moveMouseOutOfStory: async ({ page }) => {
+                                // A headed run (--browser.headless=false) sets no viewport
+                                const { width, height } = page.viewportSize()
+                                    ?? await page.evaluate(() => ({
+                                        width: window.innerWidth,
+                                        height: window.innerHeight,
+                                    }));
+                                await page.mouse.move(width - 1, height - 1);
+                            },
+                            // The orchestrator scales a tester iframe larger than the page. The page
+                            // stays wider than the iframe, so moveMouseOutOfStory stays outside it.
+                            setPageSize: async ({ page }, width, height) => {
+                                // A headed run with the UI sets no viewport and scales a large iframe down:
+                                // debug a large story with --browser.headless=false --browser.ui=false
+                                if (page.viewportSize()) {
+                                    await page.setViewportSize({
+                                        width: Math.max(1280, width + 1),
+                                        height,
+                                    });
+                                }
+                            },
+                        },
                         expect: {
                             toMatchScreenshot: {
                                 // Resolve all screenshots to a single directory
@@ -110,12 +151,12 @@ export default defineConfig({
                 },
             },
             // Runs the tests for the stories defined in your Storybook config, once per theme.
-            // The dark run only covers stories tagged `dark-theme` (components with a reversed variant).
+            // The dark run only covers stories tagged `test-dark-theme` (components with a reversed variant).
             ...[
                 { theme: 'light' },
                 {
                     theme: 'dark',
-                    tags: { include: ['dark-theme'] },
+                    tags: { include: ['test-dark-theme'] },
                 },
             ].map(({ theme, tags }) => ({
                 extends: true,

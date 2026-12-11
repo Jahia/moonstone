@@ -1,6 +1,7 @@
 import React from 'react';
 
-type SvgWrapperSize = 'small' | 'default' | 'big';
+export const svgWrapperSizes = ['small', 'default', 'big'] as const;
+type SvgWrapperSize = typeof svgWrapperSizes[number];
 
 export type SvgWrapperProps = Omit<React.ComponentPropsWithoutRef<'svg'>, 'className'> & {
     /**
