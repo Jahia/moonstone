@@ -123,12 +123,12 @@ export default defineConfig({
                 },
             },
             // Runs the tests for the stories defined in your Storybook config, once per theme.
-            // The dark run only covers stories tagged `dark-theme` (components with a reversed variant).
+            // The dark run only covers stories tagged `test-dark-theme` (components with a reversed variant).
             ...[
                 { theme: 'light' },
                 {
                     theme: 'dark',
-                    tags: { include: ['dark-theme'] },
+                    tags: { include: ['test-dark-theme'] },
                 },
             ].map(({ theme, tags }) => ({
                 extends: true,

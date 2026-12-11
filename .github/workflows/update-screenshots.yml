@@ -11,8 +11,8 @@ env:
   HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
   GH_REPO: ${{ github.repository }}
 
-# Each job states the rights of its token. The `render` job runs the code of the branch and of
-# its dependencies, so its token only reads. The jobs that write run no code of the branch.
+# The `render` job runs the code of the branch and of its dependencies, so its token only reads.
+# The jobs that write run no code of the branch.
 permissions: {}
 
 # With a named shell, a step also stops when a command of a pipeline fails (`pipefail`).
@@ -204,6 +204,7 @@ jobs:
 
           # The pull_request runs of a commit of github-actions[bot] wait for an approval, so dispatch
           # the checks, then delete these runs: the pull request shows no "Approve workflows" button.
+          # delivery-pr-chores.yml has no dispatch, and a commit of screenshots needs none of its checks.
           gh workflow run on-code-change.yml --ref "$BRANCH"
           gh workflow run pkg-pr-new.yml --ref "$BRANCH"
           waiting() { gh api "repos/$GH_REPO/actions/runs?head_sha=$commit_sha&event=pull_request&status=action_required" --jq '.workflow_runs[].id'; }
@@ -211,7 +212,7 @@ jobs:
             sleep 5
             [ -n "$(waiting)" ] && break
           done
-          sleep 5 # GitHub creates these runs together: let a late one arrive
+          sleep 5 # the runs of one commit appear a few seconds apart: wait for the last ones
           for id in $(waiting); do
             gh api --method DELETE "repos/$GH_REPO/actions/runs/$id" || echo "::warning::Run $id still waits for an approval: it is not needed."
           done

@@ -10,7 +10,7 @@ import type { Temporal } from 'temporal-polyfill';
 export default {
     title: 'Components/TimeInput',
     component: TimeInput,
-    tags: ['beta'],
+    tags: ['beta', 'interactive'],
     parameters: {
         layout: 'centered',
         actions: { argTypesRegex: '^on.*' },

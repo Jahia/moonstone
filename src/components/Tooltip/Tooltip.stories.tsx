@@ -9,7 +9,7 @@ import type { Meta, StoryFn } from '@storybook/react-vite';
 export default {
     title: 'Components/Tooltip',
     component: Tooltip,
-    tags: ['new'],
+    tags: ['new', 'overlay'],
     parameters: {
         componentSubtitle: 'A short hint attached to an element.',
         docs: { description: { component: markdownNotes } },

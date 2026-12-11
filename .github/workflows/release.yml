@@ -6,17 +6,18 @@ on:
       - main
   workflow_dispatch: null
 
+# The `build` job runs the code of the branch and of its dependencies, so its token only reads.
+# The jobs that write build nothing: they take its artifacts.
+permissions: {}
+
 jobs:
-  publish-release:
-    # Publishes to npm, so only from main or from a maintenance branch such as 2_21_x:
+  build:
+    # The workflow publishes to npm, so only from main or from a maintenance branch such as 2_21_x:
     # a `workflow_dispatch` can name another ref.
     if: github.ref_name == github.event.repository.default_branch || endsWith(github.ref_name, '_x')
     runs-on: ubuntu-slim
     permissions:
-      contents: write # chachalog creates the GitHub Release and its tag
-      id-token: write # npm trusted publishing (OIDC) + provenance
-    outputs:
-      released_moonstone: ${{ steps.chachalog.outputs['released_@jahia/moonstone'] }}
+      contents: read
     steps:
       # An expression has no regex, and the release branch `release-2_21_x` ends in `_x` too.
       - name: Check the maintenance branch name
@@ -27,14 +28,84 @@ jobs:
             exit 1
           fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: jdx/mise-action@7e36c90d9ab29c415a2384db3006f3ec8a8cc654 # v4.2.4
-      - name: Build and publish
+      - name: Build
         run: |
-          yarn install
-          yarn workspaces foreach -vv --all --topological-dev run build
-          yarn workspaces foreach -vv --all --topological --no-private npm publish --access public --tolerate-republish --provenance
-      - id: chachalog
-        run: npx chachalog@^0.5.3 publish-release
+          yarn install --immutable
+          yarn build
+      - name: Pack
+        run: yarn pack --out "$RUNNER_TEMP/package.tgz"
+      - name: Upload the package
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: package
+          path: ${{ runner.temp }}/package.tgz
+          retention-days: 1
+      # A patch of an older version deploys no storybook.
+      - name: Upload the storybook
+        if: github.ref_name == github.event.repository.default_branch
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: storybook-static
+          # v4 stopped bundling dotfiles; storybook-static/.well-known/sbom has to ship
+          include-hidden-files: true
+
+  publish-npm:
+    needs: build
+    runs-on: ubuntu-slim
+    permissions:
+      contents: read # actions/checkout
+      id-token: write # npm trusted publishing (OIDC) + provenance
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The build job runs the code of the branch and can fill the tool cache: a job with a write
+      # token does not restore it.
+      - uses: jdx/mise-action@7e36c90d9ab29c415a2384db3006f3ec8a8cc654 # v4.2.4
+        with:
+          cache: false
+      - name: Download the package
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package
+          path: ${{ runner.temp }}
+      # Each push to main runs this job, and npm has no --tolerate-republish. npm also refuses to
+      # move `latest` back, as a patch of 2_21_x would after 2.22.0.
+      - name: Publish to npm
+        run: |
+          VERSION=$(jq -r .version package.json)
+          if [ "$(npm view "@jahia/moonstone@$VERSION" version 2>/dev/null)" = "$VERSION" ]; then
+            echo "@jahia/moonstone@$VERSION is already on npm."
+            exit 0
+          fi
+          LATEST=$(npm view @jahia/moonstone dist-tags.latest)
+          if [ "$(printf '%s\n' "$LATEST" "$VERSION" | sort -V | tail -n 1)" = "$VERSION" ]; then
+            npm publish "$RUNNER_TEMP/package.tgz" --access public --provenance
+          else
+            npm publish "$RUNNER_TEMP/package.tgz" --access public --provenance --tag "maintenance-$GITHUB_REF_NAME"
+          fi
+
+  publish-release:
+    needs: publish-npm
+    runs-on: ubuntu-slim
+    permissions:
+      contents: write # chachalog creates the GitHub Release and its tag
+    outputs:
+      released_moonstone: ${{ steps.chachalog.outputs['released_@jahia/moonstone'] }}
+    steps:
+      # chachalog reads the changelog and package.json from the checkout.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@7e36c90d9ab29c415a2384db3006f3ec8a8cc654 # v4.2.4
+        with:
+          cache: false
+      - name: Create the GitHub Release
+        id: chachalog
+        run: npx chachalog@0.5.7 publish-release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -44,31 +115,13 @@ jobs:
     if: needs.publish-release.outputs.released_moonstone && github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     permissions:
-      contents: read # required for actions/checkout
       pages: write # required to deploy to GitHub Pages
       id-token: write # required by actions/deploy-pages to request the OIDC JWT token
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }} # displays deployed URL in Actions tab
     steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - uses: jdx/mise-action@7e36c90d9ab29c415a2384db3006f3ec8a8cc654 # v4.2.4
-
-      - name: Build the storybook
-        run: |
-          yarn install --immutable
-          yarn build
-
-      # packages storybook-static for deployment
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
-        with:
-          path: storybook-static
-          # v4 stopped bundling dotfiles; storybook-static/.well-known/sbom has to ship
-          include-hidden-files: true
-
+      # Deploys the storybook that the build job uploaded.
       - name: Deploy to GitHub Pages
         id: deployment # id needed to expose page_url output
         uses: actions/deploy-pages@cd2ce8fcbc39b97be8ca5fce6e763baed58fa128 # v5.0.0
