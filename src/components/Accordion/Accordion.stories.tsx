@@ -154,9 +154,9 @@ export const DefaultOpened = {
 };
 
 export const Controlled: StoryFn<AccordionProps> = (args) => {
-    const [stateOpenedItems, setStateOpenedItem] = useState(accordionIds[1]);
+    const [stateOpenedItems, setStateOpenedItem] = useState<string | null>(accordionIds[1]);
 
-    const onSetOpenedItem = (id: string) => {
+    const onSetOpenedItem = (id: string | null) => {
         setStateOpenedItem((prevState) => {
             return prevState === id ? null : id;
         });

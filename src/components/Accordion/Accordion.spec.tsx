@@ -120,11 +120,10 @@ describe('Accordion', () => {
                     <AccordionItem id="2" label="item 02">content 02</AccordionItem>
                 </Accordion>,
             );
-            await user.click(screen.getByText('item 01'));
+            await user.click(screen.getByRole('button', { name: 'item 01' }));
 
             expect(onSetOpenedItem).toHaveBeenCalledWith('1');
-            expect(screen.queryByText('content 01')).not.toBeInTheDocument();
-            expect(screen.queryByText('content 02')).not.toBeInTheDocument();
+            expect(screen.queryByRole('region')).not.toBeInTheDocument();
         });
     });
 });

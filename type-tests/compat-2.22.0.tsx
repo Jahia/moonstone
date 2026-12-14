@@ -3,9 +3,9 @@ import { Accordion, AccordionItem, ButtonToggle, TreeView } from '@jahia/moonsto
 
 import type React from 'react';
 
-declare const isPressed: boolean;
-declare const setIsPressed: (isPressed: boolean) => void;
-declare const setOpenedItem: (id: string) => void;
+const isPressed = true;
+const setIsPressed = (pressed: boolean) => pressed;
+const setOpenedItem = (id: string) => id;
 
 const data = [{
     id: 'home',
