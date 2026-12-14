@@ -21,6 +21,7 @@ import type { DropdownDataOption, DropdownProps } from './Dropdown.types';
 export default {
     title: 'Components/Dropdown',
     component: Dropdown,
+    tags: ['interactive', 'combobox'],
 
     parameters: {
         layout: 'centered',

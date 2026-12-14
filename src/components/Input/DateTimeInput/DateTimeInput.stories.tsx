@@ -14,7 +14,7 @@ const baseDate = Temporal.PlainDate.from('2026-03-30');
 export default {
     title: 'Components/DateTimeInput',
     component: DateTimeInput,
-    tags: ['beta'],
+    tags: ['beta', 'interactive', 'combobox'],
     parameters: {
         layout: 'centered',
         actions: { argTypesRegex: '^on.*' },

@@ -8,7 +8,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 const meta: Meta<typeof FieldBoolean> = {
     title: 'Components/FieldBoolean',
     component: FieldBoolean,
-    tags: ['beta'],
+    tags: ['beta', 'interactive'],
 
     parameters: {
         layout: 'padded',

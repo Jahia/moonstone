@@ -4,7 +4,7 @@ import markdownNotes from './Loader.md?raw';
 export default {
     title: 'Components/Loader',
     component: LoaderCmp,
-    tags: ['dark-theme'],
+    tags: ['test-dark-theme'],
     parameters: {
         layout: 'centered',
         componentSubtitle: 'A wait of unknown length while content loads.',

@@ -10,15 +10,16 @@ Each component lives in its own folder under `src/` (`src/components/<Component>
 - **The props' JSDoc in `<Component>.types.ts`** — rendered as the Props table (see *JSDoc*
   below).
 - **The doc wiring in `<Component>.stories.*`** — the `.md` import, `componentSubtitle`,
-  `docs.description.component`, and the `tags` of an internal component (see *Wiring into
-  Storybook* below).
+  `docs.description.component` (see *Wiring into Storybook* below) and `subcomponents` (see
+  *Families* below). The rest of the stories file follows `.agents/references/stories.md`.
 
 There is **no per-component `.mdx`**. Every Docs page uses the one layout defined in
 `.storybook/preview.jsx` (`parameters.docs.page`), built from native Doc Blocks only. To change
 the layout of every page, change that one file.
 
-The canonical, approved reference is **`src/components/Button/`** (`Button.md`,
-`Button.stories.tsx`). When in doubt, match Button.
+The canonical, approved reference of the documentation is **`src/components/Button/Button.md`**
+and the JSDoc of `Button.types.ts`. When in doubt, match Button. The stories follow
+`.agents/references/stories.md`, not the stories of Button.
 
 ## `<Component>.md` — structure
 
@@ -62,9 +63,8 @@ Per-section content (for phrasing, see `style.md`):
   `label="Label"` or `placeholder="Select a value"`. Import the component and any
   icons from `@jahia/moonstone`. Placed first so it renders
   right after the Props table.
-- **Controlled** and **Uncontrolled** — two sections, included ONLY when the component supports
-  both modes (a controlled prop such as `value` / `checked` / `isPressed`, plus an uncontrolled
-  `default*` prop; confirm from `*.types.ts`). Input is the reference. Each section holds plain
+- **Controlled** and **Uncontrolled** — two sections, included ONLY when the component has
+  both modes, as `.agents/references/stories.md` defines them. Input is the reference. Each section holds plain
   bullets, then **one** top-level ` ```jsx ` block for that mode. Never a code block inside a
   bullet: Storybook renders it as plain text.
   - **Controlled**: `- Pass … You own the state, and … gives you …` (surface the **change-callback
@@ -161,7 +161,6 @@ standalone components (ButtonGroup with Button, CheckboxGroup with CheckboxItem)
 
 - Every component of a family has its own stories file and `.md`, so each page has its own
   interactive Controls.
-- Titles are flat: `Components/TabItem`, never `Components/Tab/TabItem`.
 - The parent's meta declares `subcomponents: { TabItem }`: the manifest uses it to tie the family
   together. A group of standalone components declares no `subcomponents`.
 - Each piece of guidance lives on the page of the component it concerns. The parent's page
@@ -170,9 +169,9 @@ standalone components (ButtonGroup with Button, CheckboxGroup with CheckboxItem)
 
 ## Internal components
 
-A component is internal when its stories meta has `tags: ['internal', '!manifest']`. That tag is
-the only marker: whether `src/index.ts` exports the component does not decide it. `internal`
-shows a badge in Storybook; `!manifest` keeps the component out of the AI manifest.
+A component is internal when its stories meta has the `internal` tag of
+`.agents/references/stories.md`. That tag is the only marker: whether `src/index.ts` exports the
+component does not decide it.
 
 Its `.md` keeps the same sections, written for the contributors who maintain the library:
 
@@ -206,19 +205,15 @@ The props' JSDoc is user-facing: the IDE shows it, and Storybook renders it as t
 
 ## Wiring into Storybook
 
-In the default export (meta) of `<Component>.stories.*`:
+The meta of `<Component>.stories.*` holds these fields of the documentation.
 
 ```tsx
 import markdownNotes from './<Component>.md?raw';
 
-export default {
-    title: 'Components/<Component>',
-    component: <Component>,
-    parameters: {
-        componentSubtitle: '<one-line description of what the component is/does.>',
-        docs: { description: { component: markdownNotes } },
-    },
-};
+parameters: {
+    componentSubtitle: '<one-line description of what the component is/does.>',
+    docs: { description: { component: markdownNotes } },
+},
 ```
 
 - **Import the `.md` with `?raw`.** `vite.config.mjs` has `assetsInclude: ['**/*.md']`, so a
@@ -231,16 +226,7 @@ export default {
   case. It must pass the obviousness test: if it would be true of any component of the same
   kind, it says nothing. No list of features, no prop names, no description of how it renders.
   Ground it in the code and in the Do section as a whole, never in one bullet.
-- The global page renders, in order: title, subtitle, the **first exported story** (preview),
-  the Props table (Controls of that story), then the `.md` prose. So the first story in the file
-  is the one shown: make it representative and driven by args.
-- An internal component also gets `tags: ['internal', '!manifest'],` in the meta (see *Internal
-  components*).
+- The Docs page shows, in order: the title, the subtitle, the first story of the file with its
+  Controls in the Props table, then the `.md` prose. `.agents/references/stories.md` makes that
+  first story `Default`.
 - Never add a `<Component>.mdx`, and never use the `notes` parameter.
-
-### Element props (icon, children…) — clean Controls
-
-`.storybook/preview.jsx` gives every prop its control from its type, for every story: an icon
-prop (`icon`, `iconStart`, `iconEnd`…) gets the icon select, a `ReactNode` prop a text field, and
-`ref`, element, and `on*` props no control. Stories pass icons as elements (`icon: <Love/>`), as
-the types require; never add `iconArgType` to a story's `argTypes`.

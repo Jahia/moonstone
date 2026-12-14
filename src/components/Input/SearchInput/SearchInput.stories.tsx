@@ -9,6 +9,7 @@ import '~/__storybook__/storybook.scss';
 export default {
     title: 'Components/SearchInput',
     component: SearchInput,
+    tags: ['interactive'],
     decorators: [
         StoryCmp => (
             <div style={{ width: '50vw' }}>

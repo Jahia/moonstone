@@ -10,7 +10,7 @@ const baseDate = '2026-01-15';
 export default {
     title: 'Components/TimezoneSelector',
     component: TimezoneSelector,
-    tags: ['beta'],
+    tags: ['beta', 'interactive'],
     parameters: {
         layout: 'centered',
         actions: { argTypesRegex: '^on.*' },

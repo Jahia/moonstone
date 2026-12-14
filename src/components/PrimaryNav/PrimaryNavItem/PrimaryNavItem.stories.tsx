@@ -8,6 +8,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 export default {
     title: 'Components/PrimaryNavItem',
     component: PrimaryNavItem,
+    tags: ['interactive'],
 
     parameters: {
         componentSubtitle: 'One entry of the primary navigation.',

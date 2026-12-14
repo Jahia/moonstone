@@ -8,6 +8,7 @@ import type { StoryObj } from '@storybook/react-vite';
 export default {
     title: 'Components/RadioItem',
     component: RadioItem,
+    tags: ['interactive'],
     parameters: {
         layout: 'centered',
         knobs: { disable: true },

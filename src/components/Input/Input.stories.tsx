@@ -10,6 +10,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 export default {
     title: 'Components/Input',
     component: Input,
+    tags: ['interactive'],
     decorators: [
         StoryCmp => (
             <div style={{ width: '50vw' }}>

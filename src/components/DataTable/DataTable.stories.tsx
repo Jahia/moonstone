@@ -12,7 +12,7 @@ import type { DataUser, DataUserKeys } from '~/data/dataTable';
 export default {
     title: 'Components/DataTable',
     component: DataTable,
-    tags: ['beta'],
+    tags: ['beta', 'interactive', 'expandable'],
     parameters: {
         controls: { expanded: true },
         componentSubtitle: 'Builds a table from your records and columns.',

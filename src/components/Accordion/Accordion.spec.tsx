@@ -23,12 +23,13 @@ describe('Accordion', () => {
 
     it('should add extra attribute on Accordion', () => {
         render(
-            <Accordion data-custom="extra" data-testid="id"><div/></Accordion>,
+            <Accordion data-custom="extra" data-moonstone="Foo" data-testid="id"><div/></Accordion>,
         );
         expect(screen.getByTestId('id')).toHaveAttribute(
             'data-custom',
             'extra',
         );
+        expect(screen.getByTestId('id')).toHaveAttribute('data-moonstone', 'Accordion');
     });
 
     it('should display nothing when the component has no children', () => {

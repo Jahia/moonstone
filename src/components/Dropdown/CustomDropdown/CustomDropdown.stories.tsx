@@ -12,7 +12,7 @@ import type { CustomDropdownProps } from './CustomDropdown.types';
 export default {
     title: 'Components/CustomDropdown',
     component: CustomDropdown,
-    tags: ['beta'],
+    tags: ['beta', 'interactive', 'combobox'],
 
     parameters: {
         layout: 'centered',

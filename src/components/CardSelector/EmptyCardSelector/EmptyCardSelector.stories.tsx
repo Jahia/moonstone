@@ -8,7 +8,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 const meta: Meta<typeof EmptyCardSelector> = {
     title: 'Components/EmptyCardSelector',
     component: EmptyCardSelector,
-    tags: ['new'],
+    tags: ['new', 'interactive'],
 
     parameters: {
         componentSubtitle: 'An empty picker field, before the user selects an item.',

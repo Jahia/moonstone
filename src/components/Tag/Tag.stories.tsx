@@ -6,7 +6,7 @@ import type { Meta, StoryFn } from '@storybook/react-vite';
 export default {
     title: 'Components/Tag',
     component: Tag,
-    tags: ['internal', '!manifest'],
+    tags: ['internal', '!manifest', 'interactive'],
     parameters: {
         componentSubtitle: 'A removable attribute.',
         docs: { description: { component: markdownNotes } },

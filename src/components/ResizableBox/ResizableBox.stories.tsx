@@ -11,7 +11,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 const meta: Meta<ResizableBoxProps> = {
     title: 'Components/ResizableBox',
     component: ResizableBox,
-    tags: ['internal', '!manifest'],
+    tags: ['internal', '!manifest', 'interactive'],
     /**
    * Decorator wraps stories with layout styling.
    * Uses Story component for compatibility with Storybook v6+ and TypeScript.

@@ -23,6 +23,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 export default {
     title: 'Components/PrimaryNav',
     component: PrimaryNav,
+    tags: ['interactive', 'expandable'],
     subcomponents: { PrimaryNavItemsGroup, PrimaryNavItem },
 
     parameters: {

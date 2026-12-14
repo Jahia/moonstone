@@ -10,7 +10,7 @@ import '~/__storybook__/storybook.scss';
 export default {
     title: 'Components/NumberInput',
     component: NumberInput,
-    tags: ['new'],
+    tags: ['new', 'interactive'],
     args: {
         'aria-label': 'Quantity',
     },

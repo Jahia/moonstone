@@ -8,6 +8,8 @@ import type { DateTimeValue, DateTimeValueInput } from './dateTimeValue';
 import type { Temporal } from 'temporal-polyfill';
 import type { DataAttributes } from '~/types/DataAttributes.types';
 
+export const dateTimeInputVariants = ['ghost', 'outlined'] as const;
+
 /**
  * Selects the component's mode, which fields it renders, and the emitted value type:
  * - `'date'`: calendar only, gives a `Temporal.PlainDate`
@@ -124,7 +126,7 @@ export type DateTimeInputSharedProps = Omit<BaseInputProps,
     | 'disabled'
     | 'readOnly'
 > & {
-    variant?: 'ghost' | 'outlined';
+    variant?: typeof dateTimeInputVariants[number];
 
     /** Lower bound of the calendar (inclusive). Dates before this are disabled. */
     minDate?: CalendarDate;

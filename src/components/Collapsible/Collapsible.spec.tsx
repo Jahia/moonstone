@@ -8,6 +8,7 @@ describe('Collapsible', () => {
         render(
             <Collapsible
                 className="extra"
+                data-moonstone="Foo"
                 data-testid="moonstone-collapsible"
                 label="test"
             >
@@ -17,6 +18,7 @@ describe('Collapsible', () => {
         expect(screen.getByTestId('moonstone-collapsible')).toHaveClass(
             'extra',
         );
+        expect(screen.getByTestId('moonstone-collapsible')).toHaveAttribute('data-moonstone', 'Collapsible');
     });
 });
 

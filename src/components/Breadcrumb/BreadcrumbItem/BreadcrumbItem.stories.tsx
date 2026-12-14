@@ -9,6 +9,7 @@ import type { Meta, StoryFn } from '@storybook/react-vite';
 export default {
     title: 'Components/BreadcrumbItem',
     component: BreadcrumbItem,
+    tags: ['interactive'],
     decorators: [
         StoryCmp => (
             <div style={{ display: 'flex', justifyContent: 'center', width: '50vw' }}>

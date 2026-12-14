@@ -13,7 +13,7 @@ const meta: Meta<typeof Modal> = {
     title: 'Components/Modal',
     component: Modal,
     subcomponents: { ModalHeader, ModalBody, ModalFooter },
-    tags: ['beta'],
+    tags: ['beta', 'overlay'],
 
     parameters: {
         layout: 'centered',

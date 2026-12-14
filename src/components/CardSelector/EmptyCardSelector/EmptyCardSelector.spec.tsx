@@ -9,10 +9,12 @@ describe('EmptyCardSelector', () => {
         render(
             <EmptyCardSelector
                 className="extra"
+                data-moonstone="Foo"
                 data-testid="empty-card-selector"
             />,
         );
         expect(screen.getByTestId('empty-card-selector')).toHaveClass('extra');
+        expect(screen.getByTestId('empty-card-selector')).toHaveAttribute('data-moonstone', 'EmptyCardSelector');
     });
 
     it('should display label', () => {

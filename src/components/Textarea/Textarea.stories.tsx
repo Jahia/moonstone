@@ -8,7 +8,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 
 const meta: Meta<typeof Textarea> = {
     title: 'Components/Textarea',
-    tags: ['new'],
+    tags: ['new', 'interactive'],
     component: Textarea,
     decorators: [
         StoryCmp => (

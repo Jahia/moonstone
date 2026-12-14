@@ -18,10 +18,17 @@ describe('MenuItem', () => {
     it('should add extra classnames to MenuItem', () => {
         render(
             <Menu isDisplayed>
-                <MenuItem className="test-custom-class" data-testid="moonstone-menuItem" label="test" value="test"/>
+                <MenuItem
+                    className="test-custom-class"
+                    data-moonstone="Foo"
+                    data-testid="moonstone-menuItem"
+                    label="test"
+                    value="test"
+                />
             </Menu>,
         );
         expect(screen.getByTestId('moonstone-menuItem')).toHaveClass('test-custom-class');
+        expect(screen.getByTestId('moonstone-menuItem')).toHaveAttribute('data-moonstone', 'MenuItem');
     });
 
     it('should call onClick when MenuItem is enabled', async () => {
