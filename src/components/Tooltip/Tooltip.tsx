@@ -21,7 +21,13 @@ export const Tooltip = ({
 
     const { refs, floatingStyles, context } = useFloating({
         open: isOpen,
-        onOpenChange: setIsOpen,
+        onOpenChange: (open) => {
+            if (open && !isOpen) {
+                // The wrapper takes the width of its container: the bubble is positioned from the child
+                refs.setPositionReference(refs.domReference.current?.firstElementChild ?? refs.domReference.current);
+            }
+            setIsOpen(open);
+        },
 
         // Flip & shift change the tooltip's position if the default one might cause overflow
         // Arrow adds an arrow pointing to the anchor beside the tooltip
