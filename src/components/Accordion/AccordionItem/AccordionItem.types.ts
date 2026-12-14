@@ -38,7 +38,7 @@ export type AccordionContextType = {
      */
     isReversed?: boolean;
     /**
-     * Id of the AccordionItem opened
+     * Id of the open AccordionItem, or `null` when no item is open
      */
     currentItem?: string | null;
     /**

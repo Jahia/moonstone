@@ -24,7 +24,7 @@ type TreeItemProps = {
     className?: string;
 };
 
-type BasicTreeViewProps = Omit<React.ComponentPropsWithoutRef<'ul'>, 'className' | 'children'> & {
+type BasicTreeViewProps = Omit<React.ComponentPropsWithoutRef<'ul'>, 'className' | 'children' | 'role'> & {
     /**
      * Data to generate the tree
      */
