@@ -1,12 +1,10 @@
 import markdownNotes from './FieldSelector.md?raw';
 import { FieldSelector } from './index';
-import { Button, Dropdown, Input } from '~/components';
+import { Button, Dropdown, Field, Input } from '~/components';
 import { dropdownData } from '~/data';
 import { Close, MoreVert } from '~/icons';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
-
-import '~/__storybook__/storybook.scss';
 
 const meta = {
     title: 'Components/FieldSelector',
@@ -35,19 +33,24 @@ type Story = StoryObj<typeof meta>;
 
 export const Default = {
     args: {
-        selector: <Input aria-label="Keyword"/>,
+        selector: <Input/>,
     },
+    render: args => (
+        <Field id="keyword" label="Keyword">
+            <FieldSelector {...args}/>
+        </Field>
+    ),
 } satisfies Story;
 
 export const Overview = {
     args: {
-        selector: <Input aria-label="Keyword"/>,
+        selector: <Input/>,
         buttons: <><Button aria-label="More actions" icon={<MoreVert/>}/><Button aria-label="Remove" icon={<Close/>}/></>,
     },
     render: args => (
-        <section className="storyGrid">
+        <Field id="keyword" label="Keyword">
             <FieldSelector {...args}/>
-        </section>
+        </Field>
     ),
 } satisfies Story;
 
