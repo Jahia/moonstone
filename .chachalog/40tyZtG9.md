@@ -3,4 +3,4 @@
 "@jahia/moonstone": patch
 ---
 
-Type `onChange` of `ButtonToggle`, the root attributes of `TreeView`, and `openedItem={null}` of `Accordion` (#1781)
+Fix the TypeScript errors on the `ButtonToggle`, `TreeView` and `Accordion` usages that the docs show (#1781)
