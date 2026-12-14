@@ -11,6 +11,8 @@ const meta = {
     component: ModalFooter,
     tags: ['beta'],
     parameters: {
+        // The modal is wider than the 414 px of the tester iframe
+        visual: { width: 700 },
         layout: 'centered',
         componentSubtitle: 'The actions of a Modal.',
         docs: { description: { component: markdownNotes } },

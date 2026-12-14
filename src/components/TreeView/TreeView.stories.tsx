@@ -26,11 +26,11 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default = {
-    args: { data: treeViewData },
+    args: { 'aria-label': 'Pages', 'data': treeViewData },
 } satisfies Story;
 
 export const Overview = {
-    args: { data: treeViewData },
+    args: { 'aria-label': 'Pages', 'data': treeViewData },
     render: args => (
         <section className="storyGrid">
             <TreeView {...args} data-state="default"/>
@@ -41,15 +41,15 @@ export const Overview = {
     ),
     parameters: {
         pseudo: {
-            hover: '[data-state="hover"]',
-            active: '[data-state="active"]',
-            focusVisible: '[data-state="focus-visible"]',
+            hover: '[data-state="hover"] > [role="treeitem"]:first-child > div',
+            active: '[data-state="active"] > [role="treeitem"]:first-child > div',
+            focusVisible: '[data-state="focus-visible"] > [role="treeitem"]:first-child',
         },
     },
 } satisfies Story;
 
 export const Sizes = {
-    args: { data: treeViewData },
+    args: { 'aria-label': 'Pages', 'data': treeViewData },
     render: args => (
         <section className="storyGrid">
             {treeViewSizes.map(size => <TreeView key={size} {...args} size={size}/>)}
@@ -58,7 +58,7 @@ export const Sizes = {
 } satisfies Story;
 
 export const Reversed = {
-    args: { data: treeViewData, isReversed: true },
+    args: { 'aria-label': 'Pages', 'data': treeViewData, 'isReversed': true },
     render: args => (
         <section className="storyGrid">
             <TreeView {...args} data-state="default"/>
@@ -69,20 +69,20 @@ export const Reversed = {
     ),
     parameters: {
         pseudo: {
-            hover: '[data-state="hover"]',
-            active: '[data-state="active"]',
-            focusVisible: '[data-state="focus-visible"]',
+            hover: '[data-state="hover"] > [role="treeitem"]:first-child > div',
+            active: '[data-state="active"] > [role="treeitem"]:first-child > div',
+            focusVisible: '[data-state="focus-visible"] > [role="treeitem"]:first-child',
         },
     },
 } satisfies Story;
 
 export const Expanded = {
-    args: { data: treeViewData, defaultOpenedItems: ['A'] },
+    args: { 'aria-label': 'Pages', 'data': treeViewData, 'defaultOpenedItems': ['A'] },
 } satisfies Story;
 
 export const Controlled = {
     tags: ['!test-visual'],
-    args: { data: treeViewData },
+    args: { 'aria-label': 'Pages', 'data': treeViewData },
     render: (args) => {
         const [openedItems, setOpenedItems] = useState<string[]>([]);
 
@@ -106,37 +106,23 @@ export const Controlled = {
 } satisfies Story;
 
 export const ClosableRoot = {
-    args: { data: treeDataRootClosable },
+    args: { 'aria-label': 'Pages', 'data': treeDataRootClosable },
 } satisfies Story;
 
-// Export const OpenedByDefault = {
-//     render: (args, {globals: {theme}}) => {
-//         const theme = globals.theme;
-//         return (
-//             <TreeView
-//                 {...args}
-//                 defaultOpenedItems={['A']}
-//                 data={treeViewData}
-//                 isReversed={theme === 'dark'}
-//             />
-//         )
-//     }
-// };
-
 export const Flat = {
-    args: { data: treeDataFlat },
+    args: { 'aria-label': 'Pages', 'data': treeDataFlat },
 } satisfies Story;
 
 export const Selection = {
-    args: { data: treeViewData, selectedItems: ['ROOT'], onClickItem: fn() },
+    args: { 'aria-label': 'Pages', 'data': treeViewData, 'selectedItems': ['ROOT'], 'onClickItem': fn() },
 } satisfies Story;
 
 export const Highlight = {
-    args: { data: treeViewData, highlightedItems: ['A'] },
+    args: { 'aria-label': 'Pages', 'data': treeViewData, 'highlightedItems': ['A'] },
 } satisfies Story;
 
 export const ControlledWithLoading = {
-    args: { data: treeViewData },
+    args: { 'aria-label': 'Pages', 'data': treeViewData },
     render: (args) => {
         const [openedItems, setOpenedItems] = useState<string[]>([]);
         const [treeDataState, setTreeDataState] = useState<TreeViewData[]>(treeViewData);

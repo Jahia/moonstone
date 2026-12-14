@@ -17,6 +17,8 @@ const meta = {
     tags: ['beta', 'overlay'],
 
     parameters: {
+        // The modal is wider than the 414 px of the tester iframe
+        visual: { width: 700 },
         layout: 'centered',
         componentSubtitle: 'A dialog above the page that interrupts the current flow.',
         docs: { description: { component: markdownNotes } },

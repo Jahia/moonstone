@@ -13,6 +13,8 @@ const meta = {
     component: ListSelector,
     tags: ['interactive'],
     parameters: {
+        // The two lists and the buttons between them are wider than the 414 px of the tester iframe
+        visual: { width: 520 },
         layout: 'centered',
         knobs: { disable: true },
         storysource: { disable: true },

@@ -20,6 +20,8 @@ export const Spacing: React.FC<SpacingProps> = ({ name }) => {
 
 const meta: Meta = {
     title: 'Tokens/Spacings',
+    // .storyWrapper has a min-width of 600 px
+    parameters: { visual: { width: 700 } },
     excludeStories: ['Spacing'],
 };
 

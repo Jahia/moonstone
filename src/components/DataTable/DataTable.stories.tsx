@@ -16,6 +16,8 @@ const meta = {
     component: DataTable<DataUser>,
     tags: ['beta', 'interactive', 'expandable'],
     parameters: {
+        // The table needs more than the 414 px of the tester iframe to show every column
+        visual: { width: 1024 },
         controls: { expanded: true },
         componentSubtitle: 'Builds a table from your records and columns.',
         docs: { description: { component: markdownNotes } },

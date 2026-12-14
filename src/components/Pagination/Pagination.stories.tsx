@@ -58,9 +58,9 @@ export const Overview = {
     ),
     parameters: {
         pseudo: {
-            hover: '[data-state="hover"]',
-            active: '[data-state="active"]',
-            focusVisible: '[data-state="focus-visible"]',
+            hover: '[data-state="hover"] [aria-label="Next page"]',
+            active: '[data-state="active"] [aria-label="Next page"]',
+            focusVisible: '[data-state="focus-visible"] [aria-label="Next page"]',
         },
     },
 } satisfies Story;

@@ -59,7 +59,7 @@ export const OverviewGhost = {
     ),
     parameters: {
         pseudo: {
-            hover: '[data-state="hover"]',
+            hover: '[data-moonstone="DateTimeInput"]:has([data-state="hover"]) > div > :first-child',
             active: '[data-state="active"]',
             focusVisible: '[data-state="focus-visible"]',
         },
@@ -82,7 +82,7 @@ export const OverviewOutlined = {
     ),
     parameters: {
         pseudo: {
-            hover: '[data-state="hover"]',
+            hover: '[data-moonstone="DateTimeInput"]:has([data-state="hover"]) > div > :first-child',
             active: '[data-state="active"]',
             focusVisible: '[data-state="focus-visible"]',
         },

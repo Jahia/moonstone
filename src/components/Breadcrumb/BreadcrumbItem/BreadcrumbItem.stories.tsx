@@ -13,7 +13,7 @@ const meta = {
     tags: ['interactive', 'test-dark-theme'],
     decorators: [
         StoryCmp => (
-            <div style={{ display: 'flex', justifyContent: 'center', width: '50vw' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                 <StoryCmp/>
             </div>
         ),
@@ -63,6 +63,8 @@ export const Overview = {
         </>
     ),
     parameters: {
+        // Five items with two icons each are wider than the 414 px of the tester iframe
+        visual: { width: 600 },
         pseudo: {
             hover: '[data-state="hover"]',
             active: '[data-state="active"]',
@@ -95,6 +97,8 @@ export const Reversed = {
         </>
     ),
     parameters: {
+        // Five items with two icons each are wider than the 414 px of the tester iframe
+        visual: { width: 600 },
         pseudo: {
             hover: '[data-state="hover"]',
             active: '[data-state="active"]',

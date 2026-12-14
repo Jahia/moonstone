@@ -46,7 +46,7 @@ export const Sizes = {
     args: {},
     render: args => (
         <section className="storyGrid">
-            {separatorSizes.map(size => <Separator key={size} {...args} size={size}/>)}
+            {separatorSizes.map(size => <div className="storyGridItem" key={size}><Separator {...args} size={size}/></div>)}
         </section>
     ),
 } satisfies Story;
@@ -66,6 +66,8 @@ export const Horizontal = {
 } satisfies Story;
 
 export const Vertical = {
+    // .storyItem has a min-width of 500 px
+    parameters: { visual: { width: 600 } },
     render: args => (
         <div className="storyItem">
             <Typography variant="heading">Before</Typography>
@@ -82,6 +84,8 @@ export const Vertical = {
 } satisfies Story;
 
 export const Invisible = {
+    // .storyItem has a min-width of 500 px
+    parameters: { visual: { width: 600 } },
     render: args => (
         <section className="storyColumn">
             <div className="storyItem">

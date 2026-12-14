@@ -34,7 +34,7 @@ export const Overview = {
         iconStart: <Love/>,
     },
     render: args => (
-        <section className="storyGrid">
+        <section className="storyColumn">
             <EmptyCardSelector {...args} data-state="default" label="Default"/>
             <EmptyCardSelector {...args} data-state="hover" label="Hover"/>
             <EmptyCardSelector {...args} data-state="active" label="Active"/>
