@@ -6,7 +6,7 @@ import {
     PrimaryNav,
     PrimaryNavItemsGroup,
 } from '~/components';
-import { Love, Power } from '~/icons';
+import { Dashboard, Love, Power } from '~/icons';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
@@ -27,7 +27,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default = {
-    args: { label: 'Dashboard' },
+    args: { label: 'Dashboard', icon: <Dashboard/> },
     render: args => (
         <PrimaryNav
             top={(

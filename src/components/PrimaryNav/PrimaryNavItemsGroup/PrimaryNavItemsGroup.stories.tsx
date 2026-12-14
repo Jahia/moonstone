@@ -2,7 +2,7 @@ import { PrimaryNavItemsGroup } from './index';
 import markdownNotes from './PrimaryNavItemsGroup.md?raw';
 import { PrimaryNav } from '~/components/PrimaryNav';
 import { PrimaryNavItem } from '~/components/PrimaryNav/PrimaryNavItem';
-import { Edit } from '~/icons';
+import { Dashboard, Edit, Person } from '~/icons';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
@@ -22,7 +22,12 @@ type Story = StoryObj<typeof meta>;
 
 export const Default = {
     args: {
-        children: <PrimaryNavItem label="Dashboard"/>,
+        children: (
+            <>
+                <PrimaryNavItem icon={<Dashboard/>} label="Dashboard"/>
+                <PrimaryNavItem icon={<Person/>} label="Users"/>
+            </>
+        ),
     },
     render: args => <PrimaryNav top={<PrimaryNavItemsGroup {...args}/>}/>,
 } satisfies Story;

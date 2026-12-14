@@ -8,7 +8,9 @@ import {
     PrimaryNavItemsGroup,
 } from '~/components';
 import {
+    Dashboard,
     Love,
+    Person,
     Profile,
     Setting,
 } from '~/icons';
@@ -36,8 +38,8 @@ export const Default = {
     args: {
         top: (
             <PrimaryNavItemsGroup>
-                <PrimaryNavItem label="Dashboard"/>
-                <PrimaryNavItem label="Users"/>
+                <PrimaryNavItem icon={<Dashboard/>} label="Dashboard"/>
+                <PrimaryNavItem icon={<Person/>} label="Users"/>
             </PrimaryNavItemsGroup>
         ),
     },
