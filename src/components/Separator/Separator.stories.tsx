@@ -46,7 +46,7 @@ export const Sizes = {
     args: {},
     render: args => (
         <section className="storyGrid">
-            {separatorSizes.map(size => <Separator key={size} {...args} size={size}/>)}
+            {separatorSizes.map(size => <div className="storyGridItem" key={size}><Separator {...args} size={size}/></div>)}
         </section>
     ),
 } satisfies Story;

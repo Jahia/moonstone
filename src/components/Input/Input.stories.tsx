@@ -56,7 +56,7 @@ export const Overview = {
     ),
     parameters: {
         pseudo: {
-            hover: '[data-state="hover"]',
+            hover: '[data-moonstone="Input"]:has([data-state="hover"])',
             active: '[data-state="active"]',
             focusVisible: '[data-state="focus-visible"]',
         },

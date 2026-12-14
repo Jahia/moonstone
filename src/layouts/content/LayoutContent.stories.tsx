@@ -39,19 +39,6 @@ export const Default = {
     },
 } satisfies Story;
 
-export const Overview = {
-    args: {
-        header: <Header title="Settings"/>,
-        children: <FakeContent/>,
-        i18n: { contentLabel: 'Settings' },
-    },
-    render: args => (
-        <section className="storyGrid">
-            <LayoutContent {...args}/>
-        </section>
-    ),
-} satisfies Story;
-
 export const Centered = {
     // The centered content is wider than the 414 px of the tester iframe
     parameters: { visual: { width: 600 } },

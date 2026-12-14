@@ -4,7 +4,7 @@ import { fn } from 'storybook/test';
 import { SearchContextInput } from './index';
 import markdownNotes from './SearchContextInput.md?raw';
 import { Dropdown } from '~/components';
-import { dropdownData, searchContextInputData } from '~/data';
+import { searchContextInputData } from '~/data';
 import { Person } from '~/icons';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
@@ -15,15 +15,9 @@ const meta = {
     title: 'Components/SearchContextInput',
     component: SearchContextInput,
     tags: ['interactive'],
-    decorators: [
-        StoryCmp => (
-            <div style={{ width: '50vw' }}>
-                <StoryCmp/>
-            </div>
-        ),
-    ],
     parameters: {
-        layout: 'centered',
+        // Centered would shrink the field to its content
+        layout: 'padded',
         componentSubtitle: 'A search box where the user also picks the scope.',
         docs: { description: { component: markdownNotes } },
     },
@@ -81,7 +75,7 @@ export const Overview = {
     ),
     parameters: {
         pseudo: {
-            hover: '[data-state="hover"]',
+            hover: '[data-moonstone="SearchContextInput"]:has([data-state="hover"])',
             active: '[data-state="active"]',
             focusVisible: '[data-state="focus-visible"]',
         },
@@ -117,7 +111,7 @@ export const SearchContext = {
         'searchContext': (
             <Dropdown
                 aria-label="Search scope"
-                data={dropdownData}
+                data={searchContextInputData}
                 icon={<Person/>}
                 value="globalUser"
                 onChange={fn()}

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { screen, userEvent, within } from 'storybook/test';
 
 import { Menu, MenuItem } from './index';
@@ -8,13 +8,13 @@ import { Love } from '~/icons';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-import '~/__storybook__/storybook.scss';
-
 const meta = {
     title: 'Components/MenuItem',
     component: MenuItem,
     tags: ['interactive'],
     parameters: {
+        // The menu opens below its button only when the body is taller than the menu
+        layout: 'centered',
         actions: { argTypesRegex: '^on.*' },
         componentSubtitle: 'One entry of a Menu.',
         docs: { description: { component: markdownNotes } },
@@ -28,10 +28,11 @@ export const Default = {
     args: { label: 'Edit' },
     render: (args) => {
         const [isOpen, setIsOpen] = useState(false);
+        const buttonRef = useRef<HTMLButtonElement>(null);
         return (
             <>
-                <Button label="Open menu" onClick={() => setIsOpen(true)}/>
-                <Menu isDisplayed={isOpen} onClose={() => setIsOpen(false)}>
+                <Button label="Open menu" ref={buttonRef} onClick={() => setIsOpen(true)}/>
+                <Menu isDisplayed={isOpen} anchorEl={buttonRef} onClose={() => setIsOpen(false)}>
                     <MenuItem {...args}/>
                 </Menu>
             </>
@@ -48,18 +49,17 @@ export const OverviewDefault = {
     args: { label: 'Edit', iconStart: <Love/>, iconEnd: <Love/> },
     render: (args) => {
         const [isOpen, setIsOpen] = useState(false);
+        const buttonRef = useRef<HTMLButtonElement>(null);
         return (
             <>
-                <Button label="Open menu" onClick={() => setIsOpen(true)}/>
-                <section className="storyGrid">
-                    <Menu isDisplayed={isOpen} onClose={() => setIsOpen(false)}>
-                        <MenuItem {...args} data-state="default" label="Default"/>
-                        <MenuItem {...args} data-state="hover" label="Hover"/>
-                        <MenuItem {...args} data-state="active" label="Active"/>
-                        <MenuItem {...args} data-state="focus-visible" label="Focus"/>
-                        <MenuItem {...args} isDisabled data-state="disabled" label="Disabled"/>
-                    </Menu>
-                </section>
+                <Button label="Open menu" ref={buttonRef} onClick={() => setIsOpen(true)}/>
+                <Menu isDisplayed={isOpen} anchorEl={buttonRef} onClose={() => setIsOpen(false)}>
+                    <MenuItem {...args} data-state="default" label="Default"/>
+                    <MenuItem {...args} data-state="hover" label="Hover"/>
+                    <MenuItem {...args} data-state="active" label="Active"/>
+                    <MenuItem {...args} data-state="focus-visible" label="Focus"/>
+                    <MenuItem {...args} isDisabled data-state="disabled" label="Disabled"/>
+                </Menu>
             </>
         );
     },
@@ -67,6 +67,8 @@ export const OverviewDefault = {
         const canvas = within(canvasElement);
         await userEvent.click(canvas.getByRole('button', { name: 'Open menu' }));
         await screen.findByRole('list');
+        // The menu focuses its first item when it opens: the focus goes to the Focus row
+        await userEvent.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}');
     },
     parameters: {
         pseudo: {
@@ -81,18 +83,13 @@ export const OverviewTitle = {
     args: { label: 'Edit', iconStart: <Love/>, iconEnd: <Love/>, variant: 'title' },
     render: (args) => {
         const [isOpen, setIsOpen] = useState(false);
+        const buttonRef = useRef<HTMLButtonElement>(null);
         return (
             <>
-                <Button label="Open menu" onClick={() => setIsOpen(true)}/>
-                <section className="storyGrid">
-                    <Menu isDisplayed={isOpen} onClose={() => setIsOpen(false)}>
-                        <MenuItem {...args} data-state="default" label="Default"/>
-                        <MenuItem {...args} data-state="hover" label="Hover"/>
-                        <MenuItem {...args} data-state="active" label="Active"/>
-                        <MenuItem {...args} data-state="focus-visible" label="Focus"/>
-                        <MenuItem {...args} isDisabled data-state="disabled" label="Disabled"/>
-                    </Menu>
-                </section>
+                <Button label="Open menu" ref={buttonRef} onClick={() => setIsOpen(true)}/>
+                <Menu isDisplayed={isOpen} anchorEl={buttonRef} onClose={() => setIsOpen(false)}>
+                    <MenuItem {...args}/>
+                </Menu>
             </>
         );
     },
@@ -100,12 +97,7 @@ export const OverviewTitle = {
         const canvas = within(canvasElement);
         await userEvent.click(canvas.getByRole('button', { name: 'Open menu' }));
         await screen.findByRole('list');
-    },
-    parameters: {
-        pseudo: {
-            hover: '[data-state="hover"]',
-            active: '[data-state="active"]',
-            focusVisible: '[data-state="focus-visible"]',
-        },
+        // A title takes no focus, so the focus stays on the button, under the menu
+        canvas.getByRole('button', { name: 'Open menu' }).blur();
     },
 } satisfies Story;

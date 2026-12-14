@@ -40,3 +40,10 @@ export const Loading = {
         isLoading: true,
     },
 } satisfies Story;
+
+export const WithNavigation = {
+    args: {
+        content: <FakeContent/>,
+        navigation: <FakePrimaryNavigation/>,
+    },
+} satisfies Story;

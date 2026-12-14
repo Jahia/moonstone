@@ -1,12 +1,13 @@
 ## Example
 ```jsx
-import {Dashboard, Person, PrimaryNav, PrimaryNavItem, PrimaryNavItemsGroup} from '@jahia/moonstone';
+import {Dashboard, Person, PrimaryNav, PrimaryNavItem, PrimaryNavItemsGroup, Setting} from '@jahia/moonstone';
 
 <PrimaryNav
     top={(
         <PrimaryNavItemsGroup>
             <PrimaryNavItem icon={<Dashboard/>} label="Dashboard"/>
             <PrimaryNavItem icon={<Person/>} label="Users"/>
+            <PrimaryNavItem icon={<Setting/>} label="Settings"/>
         </PrimaryNavItemsGroup>
     )}
 />

@@ -86,15 +86,6 @@ export const Sizes = {
     ),
 } satisfies Story;
 
-export const SelectedTimezone = {
-    args: {
-        'aria-label': 'Timezone',
-        'defaultValue': 'Europe/Paris',
-        // A fixed date gives the same UTC offset in every season: Paris reads +01:00 on this date
-        'referenceDate': '2026-01-15',
-    },
-} satisfies Story;
-
 export const Controlled = {
     tags: ['!test-visual'],
     args: {
@@ -104,5 +95,14 @@ export const Controlled = {
         const [value, setValue] = useState<string | null>(null);
 
         return <TimezoneSelector {...args} value={value} onChange={(_event, nextValue) => setValue(nextValue)}/>;
+    },
+} satisfies Story;
+
+export const SelectedTimezone = {
+    args: {
+        'aria-label': 'Timezone',
+        'defaultValue': 'Europe/Paris',
+        // A fixed date gives the same UTC offset in every season: Paris reads +01:00 on this date
+        'referenceDate': '2026-01-15',
     },
 } satisfies Story;

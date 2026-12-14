@@ -53,22 +53,24 @@ export const Overview = {
         'icon': <Love/>,
     },
     render: args => (
-        <section className="storyGrid">
-            <Tab>
-                <TabItem {...args} data-state="default" id="tab-preview-default" label="Default"/>
-                <TabItem {...args} data-state="hover" id="tab-preview-hover" label="Hover"/>
-                <TabItem {...args} data-state="active" id="tab-preview-active" label="Active"/>
-                <TabItem {...args} data-state="focus-visible" id="tab-preview-focus-visible" label="Focus"/>
-                <TabItem
-                    {...args}
-                    isDisabled
-                    data-state="disabled"
-                    id="tab-preview-disabled"
-                    label="Disabled"
-                />
-            </Tab>
+        <>
+            <section className="storyGrid">
+                <Tab>
+                    <TabItem {...args} data-state="default" id="tab-preview-default" label="Default"/>
+                    <TabItem {...args} data-state="hover" id="tab-preview-hover" label="Hover"/>
+                    <TabItem {...args} data-state="active" id="tab-preview-active" label="Active"/>
+                    <TabItem {...args} data-state="focus-visible" id="tab-preview-focus-visible" label="Focus"/>
+                    <TabItem
+                        {...args}
+                        isDisabled
+                        data-state="disabled"
+                        id="tab-preview-disabled"
+                        label="Disabled"
+                    />
+                </Tab>
+            </section>
             <div aria-labelledby="tab-preview-default" id="panel-preview" role="tabpanel">Preview content</div>
-        </section>
+        </>
     ),
     parameters: {
         pseudo: {
@@ -89,20 +91,22 @@ export const Sizes = {
         'icon': <Love/>,
     },
     render: args => (
-        <section className="storyGrid">
-            <Tab>
-                {tabItemSizes.map((size, index) => (
-                    <TabItem
-                        key={size}
-                        {...args}
-                        id={`tab-preview-${index + 1}`}
-                        label={size}
-                        size={size}
-                    />
-                ))}
-            </Tab>
+        <>
+            <section className="storyGrid">
+                <Tab>
+                    {tabItemSizes.map((size, index) => (
+                        <TabItem
+                            key={size}
+                            {...args}
+                            id={`tab-preview-${index + 1}`}
+                            label={size}
+                            size={size}
+                        />
+                    ))}
+                </Tab>
+            </section>
             <div aria-labelledby="tab-preview-1" id="panel-preview" role="tabpanel">Preview content</div>
-        </section>
+        </>
     ),
 } satisfies Story;
 
@@ -117,22 +121,24 @@ export const Reversed = {
         'isReversed': true,
     },
     render: args => (
-        <section className="storyGrid">
-            <Tab>
-                <TabItem {...args} data-state="default" id="tab-preview-default" label="Default"/>
-                <TabItem {...args} data-state="hover" id="tab-preview-hover" label="Hover"/>
-                <TabItem {...args} data-state="active" id="tab-preview-active" label="Active"/>
-                <TabItem {...args} data-state="focus-visible" id="tab-preview-focus-visible" label="Focus"/>
-                <TabItem
-                    {...args}
-                    isDisabled
-                    data-state="disabled"
-                    id="tab-preview-disabled"
-                    label="Disabled"
-                />
-            </Tab>
+        <>
+            <section className="storyGrid">
+                <Tab>
+                    <TabItem {...args} data-state="default" id="tab-preview-default" label="Default"/>
+                    <TabItem {...args} data-state="hover" id="tab-preview-hover" label="Hover"/>
+                    <TabItem {...args} data-state="active" id="tab-preview-active" label="Active"/>
+                    <TabItem {...args} data-state="focus-visible" id="tab-preview-focus-visible" label="Focus"/>
+                    <TabItem
+                        {...args}
+                        isDisabled
+                        data-state="disabled"
+                        id="tab-preview-disabled"
+                        label="Disabled"
+                    />
+                </Tab>
+            </section>
             <div aria-labelledby="tab-preview-default" id="panel-preview" role="tabpanel">Preview content</div>
-        </section>
+        </>
     ),
     parameters: {
         pseudo: {
