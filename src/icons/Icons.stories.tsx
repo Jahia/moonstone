@@ -56,8 +56,10 @@ export default {
 };
 
 export const _Default = () => (
-    <section className="storyGrid">{displayIcons()}</section>
+    <section className="storyGrid storyGrid_dense">{displayIcons()}</section>
 );
+// The visual test screenshots the icons as a square: 11 columns of 22 rows
+_Default.parameters = { visual: { width: 1710 } };
 
 export const Colored = () => <Love color="red"/>;
 
