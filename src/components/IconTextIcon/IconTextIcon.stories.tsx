@@ -20,8 +20,6 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default = {
-    name: 'Icon + Text + Icon',
-
     args: {
         children: 'content item',
     },
