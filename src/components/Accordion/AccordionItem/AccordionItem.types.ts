@@ -40,7 +40,7 @@ export type AccordionContextType = {
     /**
      * Id of the AccordionItem opened
      */
-    currentItem?: string;
+    currentItem?: string | null;
     /**
      * Function to set the opened AccordionItem
      */
