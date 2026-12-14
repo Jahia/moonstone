@@ -53,6 +53,8 @@ export const Overview = {
 } satisfies Story;
 
 export const Centered = {
+    // The centered content is wider than the 414 px of the tester iframe
+    parameters: { visual: { width: 600 } },
     args: {
         header: <Header title="Header"/>,
         children: <FakeContent/>,

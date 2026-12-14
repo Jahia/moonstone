@@ -89,6 +89,8 @@ export const WithDropdown = {
 } satisfies Story;
 
 export const WithListSelector = {
+    // The ListSelector is wider than the 414 px of the tester iframe
+    parameters: { visual: { width: 560 } },
     args: {
         id: 'page-title',
         label: 'Title',

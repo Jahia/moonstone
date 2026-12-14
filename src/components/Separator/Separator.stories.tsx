@@ -66,6 +66,8 @@ export const Horizontal = {
 } satisfies Story;
 
 export const Vertical = {
+    // .storyItem has a min-width of 500 px
+    parameters: { visual: { width: 600 } },
     render: args => (
         <div className="storyItem">
             <Typography variant="heading">Before</Typography>
@@ -82,6 +84,8 @@ export const Vertical = {
 } satisfies Story;
 
 export const Invisible = {
+    // .storyItem has a min-width of 500 px
+    parameters: { visual: { width: 600 } },
     render: args => (
         <section className="storyColumn">
             <div className="storyItem">

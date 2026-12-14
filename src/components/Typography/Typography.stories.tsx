@@ -79,6 +79,8 @@ export const OverviewButton = {
 } satisfies Story;
 
 export const Links = {
+    // .storyWrapper has a min-width of 600 px
+    parameters: { visual: { width: 700 } },
     args: { component: 'a', href: '#links' },
     render: args => (
         <section className="storyWrapper">

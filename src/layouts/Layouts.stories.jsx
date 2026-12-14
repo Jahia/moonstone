@@ -25,6 +25,8 @@ const accordionIds = ['01', '02', '03'];
 
 export default {
     title: 'Layouts/Demos',
+    // A whole application layout needs a desktop width
+    parameters: { visual: { width: 1024 } },
 };
 
 export const ControlledExample = {

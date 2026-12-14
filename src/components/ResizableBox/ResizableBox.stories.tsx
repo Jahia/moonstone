@@ -97,6 +97,8 @@ export const Controlled = {
 } satisfies Story;
 
 export const Actions = {
+    // At its maxWidth of 600 px, the box and its handle are wider than the 414 px of the tester iframe
+    parameters: { visual: { width: 700 } },
     args: {
         'role': 'region',
         'aria-label': 'Properties panel',

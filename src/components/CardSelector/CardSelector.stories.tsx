@@ -43,7 +43,7 @@ export const Overview = {
         cardAction: <Button aria-label="Remove" icon={<Close/>} key="btn" variant="ghost"/>,
     },
     render: args => (
-        <section className="storyGrid">
+        <section className="storyColumn">
             <CardSelector {...args} data-state="default" id="hero-image-default"/>
             <CardSelector {...args} data-state="hover" id="hero-image-hover"/>
             <CardSelector {...args} data-state="active" id="hero-image-active"/>
@@ -52,6 +52,8 @@ export const Overview = {
         </section>
     ),
     parameters: {
+        // A card takes the width of its column: 500 px show its information without an ellipsis
+        visual: { width: 500 },
         pseudo: {
             hover: '[data-state="hover"]',
             active: '[data-state="active"]',

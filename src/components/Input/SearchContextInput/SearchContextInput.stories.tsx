@@ -110,6 +110,8 @@ export const Controlled = {
 } satisfies Story;
 
 export const SearchContext = {
+    // .storyWrapper has a min-width of 600 px
+    parameters: { visual: { width: 700 } },
     args: {
         'aria-label': 'Search',
         'searchContext': (

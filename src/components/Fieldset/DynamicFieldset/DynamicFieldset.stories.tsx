@@ -94,6 +94,8 @@ export const Overview = {
 } satisfies Story;
 
 export const Expanded = {
+    // The fields are wider than the 414 px of the tester iframe
+    parameters: { visual: { width: 520 } },
     args: {
         id: 'fieldset',
         label: 'Label',
