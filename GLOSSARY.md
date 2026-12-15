@@ -27,12 +27,20 @@ A named criterion with a value, shown by a filter chip.
 _Avoid_: Advanced search
 
 **Filter chip**:
-The button of one filter, which shows its name and, once set, its value, and opens its popup.
+The button of one filter, which shows its name and, once set, its value. It opens the popup of the filter, or turns a toggle filter on and off.
 _Avoid_: Chip (a static label in Moonstone)
 
 **Addable filter**:
 A filter whose chip shows only once the user adds it with Add filter.
 _Avoid_: Hidden filter, filter not displayed by default
+
+**Toggle filter**:
+A filter that is on or off, with no popup and no text for its value.
+_Avoid_: Boolean filter, switch
+
+**Filter factory**:
+A function that returns a common filter ready to use, such as a list of options, a text or a toggle filter.
+_Avoid_: Typed filter, filter component
 
 **Popup**:
 The non-modal dialog that a filter chip opens, below the chip.
