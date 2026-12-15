@@ -1,0 +1,115 @@
+import { useState } from 'react';
+import { fn, screen, userEvent, within } from 'storybook/test';
+
+import markdownNotes from './Filters.md?raw';
+import { Filters } from './index';
+import { CheckboxGroup, CheckboxItem, Input } from '~/components';
+import { filtersData, filtersDataValues } from '~/data';
+import { filterBarStatuses } from '~/data/filterBar';
+import { Publish } from '~/icons';
+
+import type { Meta, StoryObj } from '@storybook/react-vite';
+
+import '~/__storybook__/storybook.scss';
+
+const meta = {
+    title: 'Components/Filters',
+    component: Filters,
+    tags: ['beta', 'interactive', 'combobox'],
+    parameters: {
+        componentSubtitle: 'The filters of a set of items.',
+        docs: { description: { component: markdownNotes } },
+    },
+} satisfies Meta<typeof Filters>;
+export default meta;
+
+type Story = StoryObj<typeof meta>;
+
+export const Default = {
+    args: { filters: filtersData },
+} satisfies Story;
+
+// A state forced on the root of an item reaches its chips and Add filter
+export const Overview = {
+    args: { filters: filtersData },
+    render: args => (
+        <section className="storyGrid">
+            <Filters {...args} data-state="default"/>
+            <Filters {...args} data-state="hover"/>
+            <Filters {...args} data-state="active"/>
+            <Filters {...args} data-state="focus-visible"/>
+            <Filters {...args} isDisabled data-state="disabled"/>
+        </section>
+    ),
+    parameters: {
+        pseudo: {
+            hover: '[data-state="hover"] button',
+            active: '[data-state="active"] button',
+            focusVisible: '[data-state="focus-visible"] button',
+        },
+    },
+} satisfies Story;
+
+export const Open = {
+    args: { filters: filtersData },
+    play: async ({ canvasElement }) => {
+        await userEvent.click(within(canvasElement).getByRole('button', { name: 'Path' }));
+        await screen.findByRole('dialog');
+    },
+} satisfies Story;
+
+export const WithValues = {
+    args: { filters: filtersDataValues },
+    play: async ({ canvasElement }) => {
+        await userEvent.click(within(canvasElement).getByRole('button', { name: 'User: Walter' }));
+        await screen.findByRole('dialog');
+    },
+} satisfies Story;
+
+export const ControlledFilters = {
+    args: { filters: filtersData, onClearAll: fn() },
+    render: (args) => {
+        const [path, setPath] = useState('');
+        const [statuses, setStatuses] = useState<string[]>([]);
+        return (
+            <Filters
+                {...args}
+                filters={[
+                    {
+                        key: 'path',
+                        label: 'Path',
+                        valueLabel: path,
+                        onClear: () => setPath(''),
+                        content: <Input aria-label="Path" value={path} onChange={e => setPath(e.target.value)} onClear={() => setPath('')}/>,
+                    },
+                    {
+                        key: 'status',
+                        label: 'Publication status',
+                        valueLabel: statuses.join(', '),
+                        isAddable: true,
+                        iconStart: <Publish/>,
+                        onClear: () => setStatuses([]),
+                        content: (
+                            <CheckboxGroup
+                                name="status"
+                                onChange={(_event, value, checked) => setStatuses(checked ? [...statuses, value] : statuses.filter(status => status !== value))}
+                            >
+                                {filterBarStatuses.map(status => (
+                                    <CheckboxItem checked={statuses.includes(status)} key={status} label={status} value={status}/>
+                                ))}
+                            </CheckboxGroup>
+                        ),
+                    },
+                ]}
+                onClearAll={() => {
+                    setPath('');
+                    setStatuses([]);
+                }}
+            />
+        );
+    },
+    play: async ({ canvasElement }) => {
+        await userEvent.click(within(canvasElement).getByRole('button', { name: 'Add filter' }));
+        await screen.findByRole('list', { name: 'Add filter' });
+    },
+} satisfies Story;

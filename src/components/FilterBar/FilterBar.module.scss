@@ -1,0 +1,25 @@
+// One row, which wraps when room lacks: the blocks at the end then go to a line of their own, at its end
+.filterBar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--moon-spacing-small);
+    align-items: center;
+    padding: var(--moon-spacing-small);
+}
+
+.filterBar_start,
+.filterBar_end {
+    display: flex;
+    gap: var(--moon-spacing-small);
+    align-items: center;
+    min-width: 0;
+}
+
+.filterBar_start {
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+}
+
+.filterBar_end {
+    margin-left: auto;
+}
