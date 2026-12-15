@@ -21,6 +21,12 @@ const menuAnchorPosition = {
 // The max height of the menu of a default Dropdown
 const MENU_MAX_HEIGHT = '270px';
 
+// The chip to focus after a render, and the element that had the focus when a handler asked for it
+type FocusRequest = {
+    key: string | typeof ADD_FILTER;
+    from: Element | null;
+};
+
 const hasValue = (filter: FiltersItem) => filter.hasValue ?? Boolean(filter.valueLabel);
 
 export const Filters: React.FC<FiltersProps> = ({
@@ -47,13 +53,30 @@ export const Filters: React.FC<FiltersProps> = ({
 
     // A close or a clear can remove the control that has the focus: a popup, a clear button, a chip, Clear all.
     // The next render then gives the focus to the chip of this key, or else to Add filter, or else to the first control
-    const focusAfter = useRef<string | typeof ADD_FILTER | null>(null);
+    const focusAfter = useRef<FocusRequest | null>(null);
+    const focusAfterRender = (key: FocusRequest['key']) => {
+        focusAfter.current = {
+            key,
+            from: document.activeElement,
+        };
+    };
+
     useLayoutEffect(() => {
-        const key = focusAfter.current;
-        focusAfter.current = null;
-        if (key === null || document.activeElement !== document.body) {
+        const request = focusAfter.current;
+        const active = document.activeElement;
+        const isFromHere = Boolean(request && rootRef.current?.contains(request.from));
+        // The control still has the focus: the product may remove it after another render
+        if (!request || (isFromHere && request.from === active)) {
             return;
         }
+
+        focusAfter.current = null;
+        // The focus is on the page with the control still there: the user left it
+        if (active !== document.body || isFromHere) {
+            return;
+        }
+
+        const { key } = request;
 
         const chip = typeof key === 'string' ? chipButtons.current.get(key) : null;
         const addFilter = addFilterRef.current?.disabled ? null : addFilterRef.current;
@@ -83,7 +106,7 @@ export const Filters: React.FC<FiltersProps> = ({
         }
 
         if (reason !== 'outside') {
-            focusAfter.current = key;
+            focusAfterRender(key);
         }
 
         changeOpen(null, reason);
@@ -92,7 +115,7 @@ export const Filters: React.FC<FiltersProps> = ({
     // A filter with no popup: its chip can leave when it turns off, and it appears when the Add filter menu turns it on
     const toggle = (filter: FiltersItem, event: React.MouseEvent) => {
         setIsCleared(false);
-        focusAfter.current = filter.key;
+        focusAfterRender(filter.key);
         changeOpen(null);
         filter.onToggle?.(event);
     };
@@ -121,7 +144,7 @@ export const Filters: React.FC<FiltersProps> = ({
                     key={filter.key}
                     onClear={(event) => {
                         setIsCleared(false);
-                        focusAfter.current = filter.key;
+                        focusAfterRender(filter.key);
                         filter.onClear?.(event);
                     }}
                     onClose={reason => close(filter.key, reason)}
@@ -177,7 +200,7 @@ export const Filters: React.FC<FiltersProps> = ({
                     variant="outlined"
                     onClick={(event) => {
                         // The button leaves with the values, so the focus goes to Add filter, or else to the first chip
-                        focusAfter.current = ADD_FILTER;
+                        focusAfterRender(ADD_FILTER);
                         setIsCleared(true);
                         onClearAll(event);
                     }}

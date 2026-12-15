@@ -43,6 +43,28 @@ const TestFilters = ({
     );
 };
 
+// A product that loads its data: the clear shows a loading state, then the value leaves
+const TestAsyncClear = () => {
+    const [path, setPath] = useState('/sites');
+    const [isLoading, setIsLoading] = useState(false);
+
+    return (
+        <Filters
+            aria-busy={isLoading}
+            filters={[{
+                key: 'path',
+                label: 'Path',
+                valueLabel: path,
+                content: 'x',
+                onClear: () => {
+                    setIsLoading(true);
+                    setTimeout(() => setPath(''), 0);
+                },
+            }]}
+        />
+    );
+};
+
 const addFilter = async (user: ReturnType<typeof userEvent.setup>, label: string) => {
     await user.click(screen.getByRole('button', { name: 'Add filter' }));
     // The hidden chips are not rendered, so this name is an item of the menu
@@ -249,6 +271,28 @@ describe('Filters', () => {
         await user.click(screen.getByRole('button', { name: 'Pick' }));
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Path' })).toHaveFocus();
+    });
+
+    it('should give the focus to the chip when the product clears the value after another render', async () => {
+        const user = userEvent.setup();
+        render(<TestAsyncClear/>);
+
+        await user.click(screen.getByRole('button', { name: 'Clear the Path filter' }));
+        await waitFor(() => expect(screen.getByRole('button', { name: 'Path' })).toHaveFocus());
+    });
+
+    it('should leave the focus where the user put it while the product has not cleared the value', async () => {
+        const user = userEvent.setup();
+        render(
+            <>
+                <Filters filters={[{ key: 'path', label: 'Path', valueLabel: '/sites', content: 'x', onClear: () => undefined }]}/>
+                <button type="button">Other</button>
+            </>,
+        );
+
+        await user.click(screen.getByRole('button', { name: 'Clear the Path filter' }));
+        await user.click(screen.getByRole('button', { name: 'Other' }));
+        expect(screen.getByRole('button', { name: 'Other' })).toHaveFocus();
     });
 });
 
