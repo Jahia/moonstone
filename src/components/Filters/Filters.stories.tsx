@@ -117,6 +117,7 @@ export const ControlledFilters = {
 // Each factory builds a common filter: the product keeps only the value and its setter
 export const ControlledFactories = {
     args: { filters: filtersData, onClearAll: fn() },
+    parameters: { docs: { source: { type: 'code' } } },
     render: (args) => {
         const [path, setPath] = useState('');
         const [statuses, setStatuses] = useState<string[]>([]);
