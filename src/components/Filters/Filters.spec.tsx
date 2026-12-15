@@ -2,7 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Profiler, useState } from 'react';
 
-import { Filters } from './index';
+import { Filters, optionsFilter, textFilter, toggleFilter } from './index';
 import { Input } from '~/components';
 
 import type { FiltersProps } from './index';
@@ -293,5 +293,130 @@ describe('Filters renders', () => {
         await user.keyboard('a');
         expect(screen.getByRole('button', { name: 'Filter 3: xa' })).toBeInTheDocument();
         expect(onRender).toHaveBeenCalledTimes(1);
+    });
+});
+
+type TestToggleProps = { initialValue?: boolean; isAddable?: boolean };
+
+// A filter with no popup: the product holds whether it is on
+const TestToggle = ({ initialValue = false, isAddable = false }: TestToggleProps) => {
+    const [isPng, setIsPng] = useState(initialValue);
+
+    return (
+        <Filters
+            filters={[
+                { key: 'date', label: 'Date', content: <Input aria-label="Date"/> },
+                toggleFilter({ key: 'png', label: 'PNG only', isAddable, value: isPng, onChange: setIsPng }),
+            ]}
+            onClearAll={() => setIsPng(false)}
+        />
+    );
+};
+
+describe('Filters toggle filter', () => {
+    it('should show a filter with onToggle as a toggle button with no popup, pressed while it has a value', async () => {
+        const user = userEvent.setup();
+        render(<TestToggle/>);
+        expect(screen.getByRole('button', { name: 'PNG only' })).toHaveAttribute('aria-pressed', 'false');
+        expect(screen.getByRole('button', { name: 'PNG only' })).not.toHaveAttribute('aria-haspopup');
+
+        await user.click(screen.getByRole('button', { name: 'PNG only' }));
+        expect(screen.getByRole('button', { name: 'PNG only' })).toHaveAttribute('aria-pressed', 'true');
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Clear all' })).toBeInTheDocument();
+
+        await user.click(screen.getByRole('button', { name: 'PNG only' }));
+        expect(screen.getByRole('button', { name: 'PNG only' })).toHaveAttribute('aria-pressed', 'false');
+    });
+
+    it('should turn on a toggle filter from the Add filter menu with no popup, and give the focus to its chip', async () => {
+        const user = userEvent.setup();
+        render(<TestToggle isAddable/>);
+        expect(screen.queryByRole('button', { name: 'PNG only' })).not.toBeInTheDocument();
+
+        await addFilter(user, 'PNG only');
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'PNG only' })).toHaveAttribute('aria-pressed', 'true');
+        expect(screen.getByRole('button', { name: 'PNG only' })).toHaveFocus();
+    });
+
+    it('should remove an added toggle filter that turns off, and give the focus to Add filter', async () => {
+        const user = userEvent.setup();
+        render(<TestToggle isAddable initialValue/>);
+
+        await user.click(screen.getByRole('button', { name: 'PNG only' }));
+        expect(screen.queryByRole('button', { name: 'PNG only' })).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Add filter' })).toHaveFocus();
+    });
+
+    it('should turn off a toggle filter with its clear button', async () => {
+        const user = userEvent.setup();
+        render(<TestToggle initialValue/>);
+
+        await user.click(screen.getByRole('button', { name: 'Clear the PNG only filter' }));
+        expect(screen.getByRole('button', { name: 'PNG only' })).toHaveAttribute('aria-pressed', 'false');
+        expect(screen.getByRole('button', { name: 'PNG only' })).toHaveFocus();
+    });
+
+    it('should show a filter with hasValue and no valueLabel as a chip with a value', () => {
+        render(
+            <Filters
+                filters={[{ key: 'date', label: 'Date', hasValue: true, content: 'x', onClear: () => undefined }]}
+                onClearAll={() => undefined}
+            />,
+        );
+        expect(screen.getByRole('button', { name: 'Date' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Clear the Date filter' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Clear all' })).toBeInTheDocument();
+    });
+});
+
+const TestFactories = () => {
+    const [statuses, setStatuses] = useState<string[]>([]);
+    const [path, setPath] = useState('');
+
+    return (
+        <Filters
+            filters={[
+                optionsFilter({
+                    key: 'status',
+                    label: 'Status',
+                    options: [{ value: 'new', label: 'New' }, { value: 'modified', label: 'Modified' }],
+                    value: statuses,
+                    onChange: setStatuses,
+                }),
+                textFilter({ key: 'path', label: 'Path', value: path, onChange: setPath }),
+            ]}
+        />
+    );
+};
+
+describe('Filters factories', () => {
+    it('should build with optionsFilter a filter of checkboxes, which shows the names of the checked options and clears them', async () => {
+        const user = userEvent.setup();
+        render(<TestFactories/>);
+
+        await user.click(screen.getByRole('button', { name: 'Status' }));
+        await user.click(screen.getByRole('checkbox', { name: 'Modified' }));
+        await user.click(screen.getByRole('checkbox', { name: 'New' }));
+        expect(screen.getByRole('button', { name: 'Status: New, Modified' })).toBeInTheDocument();
+
+        await user.click(screen.getByRole('checkbox', { name: 'New' }));
+        expect(screen.getByRole('button', { name: 'Status: Modified' })).toBeInTheDocument();
+
+        await user.click(screen.getByRole('button', { name: 'Clear the Status filter' }));
+        expect(screen.getByRole('button', { name: 'Status' })).toBeInTheDocument();
+    });
+
+    it('should build with textFilter a filter of a text field named after it, which shows the text and clears it', async () => {
+        const user = userEvent.setup();
+        render(<TestFactories/>);
+
+        await user.click(screen.getByRole('button', { name: 'Path' }));
+        await user.type(screen.getByRole('textbox', { name: 'Path' }), '/sites');
+        expect(screen.getByRole('button', { name: 'Path: /sites' })).toBeInTheDocument();
+
+        await user.click(screen.getByRole('button', { name: 'Clear the Path filter' }));
+        expect(screen.getByRole('button', { name: 'Path' })).toBeInTheDocument();
     });
 });

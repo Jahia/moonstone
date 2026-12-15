@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { fn, screen, userEvent, within } from 'storybook/test';
 
 import markdownNotes from './Filters.md?raw';
-import { Filters } from './index';
+import { Filters, optionsFilter, textFilter, toggleFilter } from './index';
 import { CheckboxGroup, CheckboxItem, Input } from '~/components';
-import { filtersData, filtersDataValues } from '~/data';
+import { filtersData, filtersDataOptions, filtersDataValues } from '~/data';
 import { filterBarStatuses } from '~/data/filterBar';
 import { Publish } from '~/icons';
 
@@ -111,5 +111,38 @@ export const ControlledFilters = {
     play: async ({ canvasElement }) => {
         await userEvent.click(within(canvasElement).getByRole('button', { name: 'Add filter' }));
         await screen.findByRole('list', { name: 'Add filter' });
+    },
+} satisfies Story;
+
+// Each factory builds a common filter: the product keeps only the value and its setter
+export const ControlledFactories = {
+    args: { filters: filtersData, onClearAll: fn() },
+    render: (args) => {
+        const [path, setPath] = useState('');
+        const [statuses, setStatuses] = useState<string[]>([]);
+        const [isPng, setIsPng] = useState(true);
+        return (
+            <Filters
+                {...args}
+                filters={[
+                    textFilter({ key: 'path', label: 'Path', value: path, onChange: setPath }),
+                    optionsFilter({
+                        key: 'status',
+                        label: 'Publication status',
+                        isAddable: true,
+                        iconStart: <Publish/>,
+                        options: filtersDataOptions,
+                        value: statuses,
+                        onChange: setStatuses,
+                    }),
+                    toggleFilter({ key: 'png', label: 'PNG only', isAddable: true, value: isPng, onChange: setIsPng }),
+                ]}
+                onClearAll={() => {
+                    setPath('');
+                    setStatuses([]);
+                    setIsPng(false);
+                }}
+            />
+        );
     },
 } satisfies Story;

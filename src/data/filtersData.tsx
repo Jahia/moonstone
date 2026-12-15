@@ -1,7 +1,8 @@
 import { Input } from '~/components/Input';
+import { filterBarStatuses } from '~/data/filterBar';
 import { Person } from '~/icons';
 
-import type { FiltersItem } from '~/components/Filters';
+import type { FiltersItem, FiltersOption } from '~/components/Filters';
 
 export const filtersData: FiltersItem[] = [
     { key: 'path', label: 'Path', content: <Input aria-label="Path" placeholder="/sites/digitall/home"/> },
@@ -17,3 +18,5 @@ export const filtersDataValues: FiltersItem[] = [
     },
     { key: 'user', label: 'User', isAddable: true, iconStart: <Person/>, valueLabel: 'Walter', content: <Input aria-label="User" defaultValue="Walter"/> },
 ];
+
+export const filtersDataOptions: FiltersOption[] = filterBarStatuses.map(status => ({ value: status, label: status }));

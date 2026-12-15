@@ -17,10 +17,7 @@ export type FiltersContentContext = {
  */
 export type FiltersCloseReason = 'escape' | 'outside' | 'chip' | 'content';
 
-/**
- * One filter, shown as a chip that opens a popup
- */
-export type FiltersItem = {
+type FiltersItemBase = {
     /**
      * Unique key of the filter
      */
@@ -37,10 +34,10 @@ export type FiltersItem = {
     valueLabel?: string;
 
     /**
-     * Controls that edit the value, such as an Input or a CheckboxGroup. The chip opens them in a popup.
-     * The function form gets a `close`
+     * Whether the filter has a value. Set it for a filter whose value has no text, such as a filter that is on or off
+     * @default true when `valueLabel` is not empty
      */
-    content: React.ReactNode | ((context: FiltersContentContext) => React.ReactNode);
+    hasValue?: boolean;
 
     /**
      * Whether the chip shows only once the user adds it with Add filter: then while its popup is open or while it has a value
@@ -65,17 +62,109 @@ export type FiltersItem = {
      * @param event - The click on the clear button, or the key pressed on the chip.
      */
     onClear?: (event: React.MouseEvent | React.KeyboardEvent) => void;
+};
+
+type FiltersPopupItem = FiltersItemBase & {
+    /**
+     * Controls that edit the value, such as an Input or a CheckboxGroup. The chip opens them in a popup.
+     * The function form gets a `close`
+     */
+    content: React.ReactNode | ((context: FiltersContentContext) => React.ReactNode);
 
     /**
      * Called when the popup of the filter closes, such as to apply or discard a draft that its content holds
      * @param reason - Why the popup closed: `escape`, `outside`, `chip` or `content`.
      */
     onClose?: (reason: FiltersCloseReason) => void;
+
+    onToggle?: never;
+};
+
+type FiltersToggleItem = FiltersItemBase & {
+    /**
+     * Called when the user presses the chip, or picks the filter in the Add filter menu. Give it in place of `content`,
+     * for a filter that is on or off: the chip is then a toggle button with no popup, pressed while `hasValue` is true
+     * @param event - The click on the chip, or on the item of the menu.
+     */
+    onToggle: (event: React.MouseEvent) => void;
+
+    content?: never;
+    onClose?: never;
+};
+
+/**
+ * One filter, shown as a chip: a chip that opens a popup with `content`, or a toggle button with `onToggle`
+ */
+export type FiltersItem = FiltersPopupItem | FiltersToggleItem;
+
+/**
+ * What every factory of a filter takes from the filter it builds
+ */
+type FiltersFactoryItem = Pick<FiltersItemBase, 'key' | 'label' | 'isAddable' | 'iconStart' | 'isDisabled'>;
+
+/**
+ * One option of a filter built by `optionsFilter`
+ */
+export type FiltersOption = {
+    /**
+     * Value of the option, in the value of the filter
+     */
+    value: string;
+
+    /**
+     * Name of the option, in the popup and on the chip
+     */
+    label: string;
+};
+
+export type OptionsFilterParams = FiltersFactoryItem & {
+    /**
+     * Options of the filter, in the order of their checkboxes
+     */
+    options: ReadonlyArray<FiltersOption>;
+
+    /**
+     * Values of the checked options
+     */
+    value: ReadonlyArray<string>;
+
+    /**
+     * Called when the user checks or unchecks an option, or clears the filter
+     * @param value - The values of the checked options. It is empty after a clear.
+     */
+    onChange: (value: string[]) => void;
+};
+
+export type TextFilterParams = FiltersFactoryItem & {
+    /**
+     * Text of the filter
+     */
+    value: string;
+
+    /**
+     * Called when the user types in the field, or clears the filter
+     * @param value - The text of the field. It is empty after a clear.
+     */
+    onChange: (value: string) => void;
+};
+
+export type ToggleFilterParams = FiltersFactoryItem & {
+    /**
+     * Whether the filter is on
+     */
+    value: boolean;
+
+    /**
+     * Called when the user presses the chip, picks the filter in the Add filter menu, or clears the filter
+     * @param value - Whether the filter is on. It is false after a clear.
+     */
+    onChange: (value: boolean) => void;
 };
 
 export type FiltersProps = Omit<React.ComponentPropsWithoutRef<'div'>, 'children' | 'className'> & {
     /**
-     * Filters, in the order of their chips. Put the filters that are `isAddable` last
+     * Filters, in the order of their chips. Put the filters that are `isAddable` last.
+     * `optionsFilter`, `textFilter` and `toggleFilter` each build a common filter
      */
     filters: ReadonlyArray<FiltersItem>;
 

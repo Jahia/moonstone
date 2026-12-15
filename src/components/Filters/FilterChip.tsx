@@ -13,11 +13,12 @@ import styles from './Filters.module.scss';
 
 type FilterChipProps = {
     filter: FiltersItem;
+    hasValue: boolean;
     clearLabel: string;
     isOpen: boolean;
     isDisabled: boolean;
     buttonRef: React.RefCallback<HTMLButtonElement>;
-    onToggle: () => void;
+    onToggle: (event: React.MouseEvent) => void;
     onClose: (reason: FiltersCloseReason) => void;
     onClear: (event: React.MouseEvent | React.KeyboardEvent) => void;
 };
@@ -27,6 +28,7 @@ type FilterChipProps = {
  */
 export const FilterChip = ({
     filter,
+    hasValue,
     clearLabel,
     isOpen,
     isDisabled,
@@ -37,9 +39,12 @@ export const FilterChip = ({
 }: FilterChipProps) => {
     // The chip anchors its popup. It is in a state, so that the popup renders once the chip is in the DOM
     const [chip, setChip] = useState<HTMLSpanElement | null>(null);
-    const { label, valueLabel, content } = filter;
-    const hasValue = Boolean(valueLabel);
+    const { label, content } = filter;
+    // A filter can have a value with no text, such as a toggle
+    const valueLabel = hasValue ? filter.valueLabel : undefined;
     const hasClear = hasValue && Boolean(filter.onClear);
+    // A filter with no popup is a toggle button, pressed while it has a value
+    const isToggle = Boolean(filter.onToggle);
 
     // Escape closes the popup from the two buttons of the chip, which keep the popup open while they have the focus
     const closeOnEscape = (e: React.KeyboardEvent) => {
@@ -52,11 +57,12 @@ export const FilterChip = ({
     const chipButton = (
         <Button
             isDisabled={isDisabled}
-            aria-expanded={isOpen}
-            aria-haspopup="dialog"
+            aria-expanded={isToggle ? undefined : isOpen}
+            aria-haspopup={isToggle ? undefined : 'dialog'}
+            aria-pressed={isToggle ? hasValue : undefined}
             className={styles.filters_chipButton}
-            iconEnd={<ChevronDown/>}
-            label={hasValue ? <><strong>{label}:</strong> {valueLabel}</> : label}
+            iconEnd={isToggle ? undefined : <ChevronDown/>}
+            label={valueLabel ? <><strong>{label}:</strong> {valueLabel}</> : label}
             ref={buttonRef}
             variant="outlined"
             onClick={onToggle}
@@ -78,7 +84,7 @@ export const FilterChip = ({
                 ref={setChip}
             >
                 {/* The tooltip shows the full text of a value that the chip cuts */}
-                {hasValue ? <Tooltip className={styles.filters_chipTooltip} label={`${label}: ${valueLabel}`}>{chipButton}</Tooltip> : chipButton}
+                {valueLabel ? <Tooltip className={styles.filters_chipTooltip} label={`${label}: ${valueLabel}`}>{chipButton}</Tooltip> : chipButton}
                 {hasClear && (
                     <Tooltip className={styles.filters_clearTooltip} label={clearLabel}>
                         <Button

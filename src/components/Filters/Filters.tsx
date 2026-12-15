@@ -21,7 +21,7 @@ const menuAnchorPosition = {
 // The max height of the menu of a default Dropdown
 const MENU_MAX_HEIGHT = '270px';
 
-const hasValue = (filter: FiltersItem) => Boolean(filter.valueLabel);
+const hasValue = (filter: FiltersItem) => filter.hasValue ?? Boolean(filter.valueLabel);
 
 export const Filters: React.FC<FiltersProps> = ({
     filters,
@@ -89,6 +89,14 @@ export const Filters: React.FC<FiltersProps> = ({
         changeOpen(null, reason);
     };
 
+    // A filter with no popup: its chip can leave when it turns off, and it appears when the Add filter menu turns it on
+    const toggle = (filter: FiltersItem, event: React.MouseEvent) => {
+        setIsCleared(false);
+        focusAfter.current = filter.key;
+        changeOpen(null);
+        filter.onToggle?.(event);
+    };
+
     return (
         <div
             className={clsx(styles.filters, className)}
@@ -98,6 +106,7 @@ export const Filters: React.FC<FiltersProps> = ({
         >
             {shownFilters.map(filter => (
                 <FilterChip
+                    hasValue={hasValue(filter)}
                     isDisabled={isDisabled || Boolean(filter.isDisabled)}
                     isOpen={open === filter.key}
                     buttonRef={(button) => {
@@ -116,7 +125,15 @@ export const Filters: React.FC<FiltersProps> = ({
                         filter.onClear?.(event);
                     }}
                     onClose={reason => close(filter.key, reason)}
-                    onToggle={() => (openRef.current === filter.key ? close(filter.key, 'chip') : changeOpen(filter.key))}
+                    onToggle={(event) => {
+                        if (filter.onToggle) {
+                            toggle(filter, event);
+                        } else if (openRef.current === filter.key) {
+                            close(filter.key, 'chip');
+                        } else {
+                            changeOpen(filter.key);
+                        }
+                    }}
                 />
             ))}
             {filters.some(filter => filter.isAddable) && (
@@ -148,7 +165,7 @@ export const Filters: React.FC<FiltersProps> = ({
                             iconStart={filter.iconStart}
                             key={filter.key}
                             label={filter.label}
-                            onClick={() => changeOpen(filter.key)}
+                            onClick={event => (filter.onToggle ? toggle(filter, event) : changeOpen(filter.key))}
                         />
                     ))}
                 </Menu>
