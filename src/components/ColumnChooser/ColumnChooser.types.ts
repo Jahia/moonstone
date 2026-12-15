@@ -17,6 +17,26 @@ export type ColumnChooserColumn = {
      * @default false
      */
     isLocked?: boolean;
+
+    /**
+     * Key of the group that lists the column while it is hidden. A column with no group, or with a key that is not in `groups`, goes to the hidden columns
+     */
+    group?: string;
+};
+
+/**
+ * A group of hidden columns, such as the fields of one content type
+ */
+export type ColumnChooserGroup = {
+    /**
+     * Unique key of the group, that a column gives in its `group`
+     */
+    key: string;
+
+    /**
+     * Title of the group
+     */
+    label: string;
 };
 
 /**
@@ -63,10 +83,15 @@ export type ColumnChooserProps = Omit<React.ComponentPropsWithoutRef<'button'>, 
     value: ReadonlyArray<string>;
 
     /**
-     * Called when the user shows or hides a column
+     * Called when the user shows, hides or moves a column
      * @param value - The keys of the visible columns, in display order: a column shown again goes after the closest column before it in `columns` that is visible.
      */
     onChange: (value: string[]) => void;
+
+    /**
+     * Groups of the hidden columns, in display order, after the visible columns. Without groups, every hidden column is in the hidden columns
+     */
+    groups?: ReadonlyArray<ColumnChooserGroup>;
 
     /**
      * Buttons at the foot of the popup, such as one that shows the default columns again
@@ -103,6 +128,21 @@ export type ColumnChooserProps = Omit<React.ComponentPropsWithoutRef<'button'>, 
          * @default 'Hidden columns'
          */
         hiddenColumns?: string;
+        /**
+         * aria-label of the button that moves a column up. `{{name}}` is replaced by the label of the column
+         * @default 'Move {{name}} up'
+         */
+        moveUp?: string;
+        /**
+         * aria-label of the button that moves a column down. `{{name}}` is replaced by the label of the column
+         * @default 'Move {{name}} down'
+         */
+        moveDown?: string;
+        /**
+         * Text read by screen readers after a column moves. `{{name}}` is replaced by the label of the column, `{{position}}` by its new position
+         * @default '{{name}} moved to position {{position}}'
+         */
+        columnMoved?: string;
         /**
          * Text shown when the search matches no column
          * @default 'No column matches the search'

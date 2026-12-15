@@ -3,7 +3,7 @@ import { fn, screen, userEvent, within } from 'storybook/test';
 
 import markdownNotes from './ColumnChooser.md?raw';
 import { ColumnChooser } from './index';
-import { columnChooserData } from '~/data';
+import { columnChooserData, columnChooserGroupedData, columnChooserGroupsData } from '~/data';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
@@ -63,6 +63,31 @@ export const ControlledActions = {
             <ColumnChooser
                 {...args}
                 actions={[{ key: 'reset', label: 'Show the default columns', onClick: () => setValue(args.value) }]}
+                value={value}
+                onChange={setValue}
+            />
+        );
+    },
+    play: async ({ canvasElement }) => {
+        await userEvent.click(within(canvasElement).getByRole('button', { name: 'Choose the columns' }));
+        await screen.findByRole('dialog');
+    },
+} satisfies Story;
+
+export const ControlledGroups = {
+    args: {
+        columns: columnChooserGroupedData,
+        groups: columnChooserGroupsData,
+        value: ['name', 'headline', 'lastModified', 'publication'],
+        onChange: fn(),
+        i18n: { visibleColumns: 'Visible fields' },
+    },
+    render: (args) => {
+        const [value, setValue] = useState(args.value);
+        return (
+            <ColumnChooser
+                {...args}
+                actions={[{ key: 'reset', label: 'Reset', onClick: () => setValue(args.value) }]}
                 value={value}
                 onChange={setValue}
             />
