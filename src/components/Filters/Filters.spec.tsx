@@ -141,17 +141,17 @@ describe('Filters', () => {
         expect(screen.getByRole('button', { name: 'Add filter' })).toHaveFocus();
     });
 
-    it('should show no clear button without onClear, and take the clear label of the filter', () => {
+    it('should show no clear button without onClear, and name the clear button after the filter', () => {
         render(
             <Filters
                 filters={[
                     { key: 'date', label: 'Date', valueLabel: '2026', content: 'x' },
-                    { key: 'path', label: 'Path', valueLabel: '/sites', content: 'x', onClear: () => undefined, clearLabel: 'Effacer le chemin' },
+                    { key: 'path', label: 'Path', valueLabel: '/sites', content: 'x', onClear: () => undefined },
                 ]}
             />,
         );
         expect(screen.queryByRole('button', { name: 'Clear the Date filter' })).not.toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'Effacer le chemin' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Clear the Path filter' })).toBeInTheDocument();
     });
 
     it('should disable Add filter when every filter is shown, and show none when no filter is addable', () => {
@@ -196,6 +196,22 @@ describe('Filters', () => {
         expect(screen.getByRole('button', { name: 'Add filter' })).toHaveFocus();
     });
 
+    it('should announce that Clear all cleared the filters, until a chip is cleared alone', async () => {
+        const user = userEvent.setup();
+        render(<TestFilters hasClearAll initialValues={{ date: '2026' }}/>);
+        expect(screen.getByRole('status')).toBeEmptyDOMElement();
+
+        await user.click(screen.getByRole('button', { name: 'Clear all' }));
+        expect(screen.getByRole('status')).toHaveTextContent('Filters cleared');
+
+        await user.click(screen.getByRole('button', { name: 'Date' }));
+        await user.type(screen.getByRole('textbox', { name: 'Date' }), '2027');
+        expect(screen.getByRole('status')).toBeEmptyDOMElement();
+
+        await user.click(screen.getByRole('button', { name: 'Clear the Date filter' }));
+        expect(screen.getByRole('status')).toBeEmptyDOMElement();
+    });
+
     it('should give the focus to the first chip after Clear all when there is no Add filter', async () => {
         const user = userEvent.setup();
         render(<TestFilters hasClearAll initialValues={{ date: '2026' }} setup={[{ key: 'date', label: 'Date' }]}/>);
@@ -205,9 +221,16 @@ describe('Filters', () => {
     });
 
     it('should take its labels from i18n', () => {
-        render(<TestFilters hasClearAll i18n={{ addFilter: 'Ajouter un filtre', clearAll: 'Tout effacer' }} initialValues={{ date: '2026' }}/>);
+        render(
+            <TestFilters
+                hasClearAll
+                i18n={{ addFilter: 'Ajouter un filtre', clearAll: 'Tout effacer', clearFilter: 'Effacer le filtre {{name}}' }}
+                initialValues={{ date: '2026' }}
+            />,
+        );
         expect(screen.getByRole('button', { name: 'Ajouter un filtre' })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Tout effacer' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Effacer le filtre Date' })).toBeInTheDocument();
     });
 
     it('should give a close to the function form of the content, which gives the focus back to the chip', async () => {

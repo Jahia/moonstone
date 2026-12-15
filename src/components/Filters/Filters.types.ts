@@ -71,12 +71,6 @@ export type FiltersItem = {
      * @param reason - Why the popup closed: `escape`, `outside`, `chip` or `content`.
      */
     onClose?: (reason: FiltersCloseReason) => void;
-
-    /**
-     * aria-label and tooltip of the clear button
-     * @default 'Clear the <label> filter'
-     */
-    clearLabel?: string;
 };
 
 export type FiltersProps = Omit<React.ComponentPropsWithoutRef<'div'>, 'children' | 'className'> & {
@@ -112,6 +106,16 @@ export type FiltersProps = Omit<React.ComponentPropsWithoutRef<'div'>, 'children
          * @default 'Clear all'
          */
         clearAll?: string;
+        /**
+         * aria-label and tooltip of the clear button of a chip, where `{{name}}` stands for the name of the filter
+         * @default 'Clear the {{name}} filter'
+         */
+        clearFilter?: string;
+        /**
+         * Text that screen readers announce once Clear all has cleared the filters
+         * @default 'Filters cleared'
+         */
+        filtersCleared?: string;
     };
 
     /**

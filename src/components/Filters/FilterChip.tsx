@@ -13,6 +13,7 @@ import styles from './Filters.module.scss';
 
 type FilterChipProps = {
     filter: FiltersItem;
+    clearLabel: string;
     isOpen: boolean;
     isDisabled: boolean;
     buttonRef: React.RefCallback<HTMLButtonElement>;
@@ -26,6 +27,7 @@ type FilterChipProps = {
  */
 export const FilterChip = ({
     filter,
+    clearLabel,
     isOpen,
     isDisabled,
     buttonRef,
@@ -38,7 +40,6 @@ export const FilterChip = ({
     const { label, valueLabel, content } = filter;
     const hasValue = Boolean(valueLabel);
     const hasClear = hasValue && Boolean(filter.onClear);
-    const clearLabel = filter.clearLabel || `Clear the ${label} filter`;
 
     // Escape closes the popup from the two buttons of the chip, which keep the popup open while they have the focus
     const closeOnEscape = (e: React.KeyboardEvent) => {

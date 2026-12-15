@@ -37,6 +37,9 @@ export const Filters: React.FC<FiltersProps> = ({
     const chipButtons = useRef(new Map<string, HTMLButtonElement>());
     const addFilterRef = useRef<HTMLButtonElement>(null);
     const addFilterLabel = i18n?.addFilter || 'Add filter';
+    const clearFilterLabel = i18n?.clearFilter || 'Clear the {{name}} filter';
+    // Clear all leaves with the values, so a status says it cleared them; a clear of one chip hides it again
+    const [isCleared, setIsCleared] = useState(false);
 
     // An added chip shows while its popup is open or while it has a value
     const shownFilters = filters.filter(filter => !filter.isAddable || hasValue(filter) || filter.key === open);
@@ -104,9 +107,11 @@ export const Filters: React.FC<FiltersProps> = ({
                             chipButtons.current.delete(filter.key);
                         }
                     }}
+                    clearLabel={clearFilterLabel.replaceAll('{{name}}', filter.label)}
                     filter={filter}
                     key={filter.key}
                     onClear={(event) => {
+                        setIsCleared(false);
                         focusAfter.current = filter.key;
                         filter.onClear?.(event);
                     }}
@@ -156,10 +161,15 @@ export const Filters: React.FC<FiltersProps> = ({
                     onClick={(event) => {
                         // The button leaves with the values, so the focus goes to Add filter, or else to the first chip
                         focusAfter.current = ADD_FILTER;
+                        setIsCleared(true);
                         onClearAll(event);
                     }}
                 />
             )}
+            {/* The status stays mounted, so that a screen reader announces its new text */}
+            <div className={styles.filters_status} role="status">
+                {isCleared && !filters.some(hasValue) && (i18n?.filtersCleared || 'Filters cleared')}
+            </div>
         </div>
     );
 };

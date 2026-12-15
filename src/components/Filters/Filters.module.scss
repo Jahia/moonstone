@@ -96,3 +96,7 @@ $chip-maxWidth: 400px;
 .withClear .filters_clearButton[data-variant]:focus-visible:not(:disabled) {
     @include utils.focus-ring(true);
 }
+
+.filters_status {
+    @include utils.visually-hidden;
+}
