@@ -1,13 +1,14 @@
 import { Thumbnail } from './Thumbnail';
 import markdownNotes from './Thumbnail.md?raw';
-import imgHorizontal from '~/__storybook__/assets/img-horizontal.webp';
-import imgIcon from '~/__storybook__/assets/img-icon.webp';
+import { thumbnailSizes } from './Thumbnail.types';
 import imgVertical from '~/__storybook__/assets/img-vertical.webp';
 import { Love } from '~/icons';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-const meta: Meta<typeof Thumbnail> = {
+import '~/__storybook__/storybook.scss';
+
+const meta = {
     title: 'Components/Thumbnail',
     component: Thumbnail,
     tags: ['beta'],
@@ -26,52 +27,58 @@ const meta: Meta<typeof Thumbnail> = {
             options: ['preview', 'icon'],
         },
     },
-};
+} satisfies Meta<typeof Thumbnail>;
 
 export default meta;
 
-type Story = StoryObj<typeof Thumbnail>;
+type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {
-    args: {},
-};
-
-export const WithImage: Story = {
+export const Default = {
     args: {
         src: imgVertical,
-        alt: 'vertical image',
+        alt: 'Image description',
     },
-};
+} satisfies Story;
 
-export const WithReactElement: Story = {
+export const OverviewPreview = {
+    args: {
+        src: imgVertical,
+        alt: 'Image description',
+    },
+    render: args => (
+        <section className="storyGrid">
+            <Thumbnail {...args}/>
+        </section>
+    ),
+} satisfies Story;
+
+export const OverviewIcon = {
+    args: {
+        src: imgVertical,
+        alt: 'Image description',
+        variant: 'icon',
+    },
+    render: args => (
+        <section className="storyGrid">
+            <Thumbnail {...args}/>
+        </section>
+    ),
+} satisfies Story;
+
+export const Sizes = {
+    args: {
+        src: imgVertical,
+        alt: 'Image description',
+    },
+    render: args => (
+        <section className="storyGrid">
+            {thumbnailSizes.map(size => <Thumbnail key={size} {...args} size={size}/>)}
+        </section>
+    ),
+} satisfies Story;
+
+export const WithReactElement = {
     args: {
         src: <Love color="gray" size="big"/>,
     },
-};
-
-export const SmallSize: Story = {
-    args: {
-        src: imgHorizontal,
-        alt: 'Small thumbnail',
-        size: 'small',
-    },
-};
-
-export const IconVariant: Story = {
-    args: {
-        src: imgIcon,
-        alt: 'Icon variant',
-        variant: 'icon',
-    },
-};
-
-export const AllVariants: Story = {
-    render: () => (
-        <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
-            <Thumbnail alt=""/>
-            <Thumbnail alt="Horizontal image" src={imgHorizontal} variant="preview"/>
-            <Thumbnail alt="" src={<Love color="gray" size="big"/>} variant="icon"/>
-            <Thumbnail alt="Small image" size="small" src={imgVertical} variant="preview"/>
-        </div>
-    ),
-};
+} satisfies Story;
