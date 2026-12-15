@@ -1,5 +1,7 @@
 @use '../../utils/index' as utils;
 
+$handle-width: 16px;
+
 .columnChooser_popover {
     width: 280px;
 }
@@ -40,8 +42,14 @@
 
 .columnChooser_handle {
     display: flex;
+    width: $handle-width;
 
     cursor: grab;
+}
+
+// A hidden column has no handle: its checkbox stays under the checkboxes of the visible columns
+.columnChooser_row_indented {
+    padding-left: calc(#{$handle-width} + var(--moon-spacing-nano));
 }
 
 .columnChooser_checkbox {

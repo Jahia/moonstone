@@ -212,7 +212,7 @@ export const ColumnChooser: React.FC<ColumnChooserProps> = ({
     };
 
     const renderHiddenRow = (column: ColumnChooserColumn) => (
-        <li className={styles.columnChooser_row} key={column.key}>
+        <li className={clsx(styles.columnChooser_row, isReorderable && styles.columnChooser_row_indented)} key={column.key}>
             <CheckboxItem
                 checked={false}
                 id={checkboxId(column)}
