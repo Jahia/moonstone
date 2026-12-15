@@ -24,8 +24,7 @@ type TreeItemProps = {
     className?: string;
 };
 
-// The accessible name that the Accessibility section of TreeView.md asks for
-type BasicTreeViewProps = Pick<React.AriaAttributes, 'aria-label' | 'aria-labelledby'> & {
+type BasicTreeViewProps = Omit<React.ComponentPropsWithoutRef<'ul'>, 'className' | 'children' | 'role'> & {
     /**
      * Data to generate the tree
      */

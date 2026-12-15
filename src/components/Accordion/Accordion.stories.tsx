@@ -71,7 +71,7 @@ export const Controlled = {
         ],
     },
     render: (args) => {
-        const [openedItem, setOpenedItem] = useState<string>(null);
+        const [openedItem, setOpenedItem] = useState<string | null>(null);
         return <Accordion {...args} openedItem={openedItem} onSetOpenedItem={setOpenedItem}/>;
     },
 } satisfies Story;
