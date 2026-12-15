@@ -1,67 +1,58 @@
 import { SecondaryNav, SecondaryNavHeader } from './index';
 import markdownNotes from './SecondaryNav.md?raw';
-import { Love } from '~/icons';
 
-import type { SecondaryNavProps } from './SecondaryNav.types';
-import type { Meta, StoryFn } from '@storybook/react-vite';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 
-export default {
+import '~/__storybook__/storybook.scss';
+
+const meta = {
     title: 'Components/SecondaryNav',
     component: SecondaryNav,
     subcomponents: { SecondaryNavHeader },
     tags: ['interactive', 'expandable', 'test-dark-theme'],
-    decorators: [
-        StoryCmp => (
-            <div
-                style={{ display: 'flex', flexDirection: 'column', height: '100vh' }}
-            >
-                <StoryCmp/>
-            </div>
-        ),
-    ],
     parameters: {
         componentSubtitle: 'The second-level navigation of an application section.',
         docs: { description: { component: markdownNotes } },
     },
     args: { children: 'My content here' },
-} as Meta<typeof SecondaryNav>;
+} satisfies Meta<typeof SecondaryNav>;
+export default meta;
 
-const Template: StoryFn<SecondaryNavProps> = args => (
-    <SecondaryNav {...args}/>
-);
+type Story = StoryObj<typeof meta>;
 
-export const TextTitle = {
-    render: Template,
-
+export const Default = {
     args: {
-        header: 'Header here',
+        'aria-label': 'Administration',
+        'header': <SecondaryNavHeader>Content</SecondaryNavHeader>,
     },
-};
+} satisfies Story;
 
-export const WithHeaderImage = {
-    render: Template,
-
+export const Overview = {
     args: {
-        header: <Love size="big"/>,
+        'aria-label': 'Administration',
+        'header': <SecondaryNavHeader>Content</SecondaryNavHeader>,
     },
-};
+    render: args => (
+        <section className="storyGrid">
+            <SecondaryNav {...args} data-state="default"/>
+            <SecondaryNav {...args} data-state="hover"/>
+            <SecondaryNav {...args} data-state="active"/>
+            <SecondaryNav {...args} data-state="focus-visible"/>
+        </section>
+    ),
+    parameters: {
+        pseudo: {
+            hover: '[data-state="hover"]',
+            active: '[data-state="active"]',
+            focusVisible: '[data-state="focus-visible"]',
+        },
+    },
+} satisfies Story;
 
-export const WithTextInHeaderComponent = {
-    render: Template,
-
+export const Collapsed = {
     args: {
-        header: <SecondaryNavHeader>Secondary Header</SecondaryNavHeader>,
+        'aria-label': 'Administration',
+        'header': <SecondaryNavHeader>Content</SecondaryNavHeader>,
+        'isDefaultVisible': false,
     },
-};
-
-export const WithHeaderComponent = {
-    render: Template,
-
-    args: {
-        header: (
-            <SecondaryNavHeader>
-                <Love size="big"/>
-            </SecondaryNavHeader>
-        ),
-    },
-};
+} satisfies Story;
