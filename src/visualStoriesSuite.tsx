@@ -32,9 +32,7 @@ const stories = import.meta.glob<never>('./**/*.stories.{js,jsx,ts,tsx}', { eage
 
 // The unstable stories that the visual tests skip, each with its issue: step 4 of https://github.com/Jahia/moonstone/issues/1712
 const ignore = new Map<string, `https://github.com/Jahia/moonstone/issues/${number}`>([
-    ['./components/Dropdown/CustomDropdown/CustomDropdown.stories.tsx-MultipleChoices', 'https://github.com/Jahia/moonstone/issues/1755'],
     ['./components/Dropdown/CustomDropdown/CustomDropdown.stories.tsx-SortingDropdown', 'https://github.com/Jahia/moonstone/issues/1755'],
-    ['./components/Dropdown/CustomDropdown/CustomDropdown.stories.tsx-WithButtons', 'https://github.com/Jahia/moonstone/issues/1755'],
 ]);
 
 // The size of the tester iframe, which a wide or tall story changes for its screenshot
