@@ -15,23 +15,12 @@ import React, { useId } from 'react';
 import { Typography } from '~/components/Typography';
 import { shouldIgnoreKey } from '~/hooks';
 
+import type { PopoverProps } from './Popover.types';
+
 import styles from './Popover.module.scss';
 
-// `outside`: a click outside the popup, or the focus that leaves it
-export type PopoverCloseReason = 'escape' | 'outside';
-
-type PopoverProps = {
-    /** The element below which the popup sits. The popup stays open while the focus is in it */
-    anchor: HTMLElement;
-    /** Title of the popup, which names the dialog */
-    title: string;
-    children: React.ReactNode;
-    onClose: (reason: PopoverCloseReason) => void;
-    className?: string;
-};
-
 /**
- * A non-modal dialog below a control, with the look of a Menu. Internal: the library does not export it.
+ * A non-modal dialog below a control, with the look of a Menu. Internal: the library does not export it
  * It renders in a portal, so a transformed or clipping ancestor does not move it.
  * The control that opens it handles its own Escape, with the focus on it
  */
@@ -93,3 +82,5 @@ export const Popover = ({
         </FloatingPortal>
     );
 };
+
+Popover.displayName = 'Popover';

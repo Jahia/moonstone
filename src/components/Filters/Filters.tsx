@@ -6,8 +6,7 @@ import { Button } from '~/components/Button';
 import { Menu, MenuItem } from '~/components/Menu';
 import { Filter } from '~/icons';
 
-import type { FiltersItem, FiltersProps } from './Filters.types';
-import type { PopoverCloseReason } from '~/components/Popover/Popover';
+import type { FiltersCloseReason, FiltersItem, FiltersProps } from './Filters.types';
 
 import styles from './Filters.module.scss';
 
@@ -58,14 +57,33 @@ export const Filters: React.FC<FiltersProps> = ({
         (chip ?? addFilter ?? rootRef.current?.querySelector<HTMLElement>('button:not(:disabled)'))?.focus();
     });
 
+    // The open popup as the handlers see it, before the next render: two handlers of one click see the same popup
+    const openRef = useRef(open);
+    const changeOpen = (next: string | typeof ADD_FILTER | null, reason: FiltersCloseReason = 'outside') => {
+        const previous = openRef.current;
+        if (previous === next) {
+            return;
+        }
+
+        openRef.current = next;
+        setOpen(next);
+        if (typeof previous === 'string') {
+            filters.find(filter => filter.key === previous)?.onClose?.(reason);
+        }
+    };
+
     // A click outside or a Tab out leaves the focus where the user put it; every other close gives it back to the chip.
-    // Only the popup that is still open closes: the click that opens another popup also closes this one
-    const close = (key: string | typeof ADD_FILTER, reason?: PopoverCloseReason) => {
+    // Only the popup that is still open closes: the click that opens another popup has already closed this one
+    const close = (key: string | typeof ADD_FILTER, reason: FiltersCloseReason) => {
+        if (openRef.current !== key) {
+            return;
+        }
+
         if (reason !== 'outside') {
             focusAfter.current = key;
         }
 
-        setOpen(current => (current === key ? null : current));
+        changeOpen(null, reason);
     };
 
     return (
@@ -93,7 +111,7 @@ export const Filters: React.FC<FiltersProps> = ({
                         filter.onClear?.(event);
                     }}
                     onClose={reason => close(filter.key, reason)}
-                    onToggle={() => (open === filter.key ? close(filter.key) : setOpen(filter.key))}
+                    onToggle={() => (openRef.current === filter.key ? close(filter.key, 'chip') : changeOpen(filter.key))}
                 />
             ))}
             {filters.some(filter => filter.isAddable) && (
@@ -105,7 +123,7 @@ export const Filters: React.FC<FiltersProps> = ({
                     label={addFilterLabel}
                     ref={addFilterRef}
                     variant="outlined"
-                    onClick={() => setOpen(open === ADD_FILTER ? null : ADD_FILTER)}
+                    onClick={() => changeOpen(openRef.current === ADD_FILTER ? null : ADD_FILTER)}
                 />
             )}
             {open === ADD_FILTER && (
@@ -125,7 +143,7 @@ export const Filters: React.FC<FiltersProps> = ({
                             iconStart={filter.iconStart}
                             key={filter.key}
                             label={filter.label}
-                            onClick={() => setOpen(filter.key)}
+                            onClick={() => changeOpen(filter.key)}
                         />
                     ))}
                 </Menu>

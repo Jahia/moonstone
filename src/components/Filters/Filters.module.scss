@@ -40,7 +40,8 @@ $chip-maxWidth: 400px;
 .empty .filters_chipButton[data-variant] {
     color: var(--moon-color-gray_dark);
 
-    border: 1px dashed var(--moon-color-gray40);
+    border: var(--moon-border-selector);
+    border-style: dashed;
     background-color: var(--moon-background-selector);
 }
 

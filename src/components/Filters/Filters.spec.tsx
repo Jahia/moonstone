@@ -56,14 +56,14 @@ describe('Filters', () => {
         expect(screen.getByTestId('filters')).toHaveAttribute('data-moonstone', 'Filters');
     });
 
-    it('shows the chips displayed by default and Add filter', () => {
+    it('should show the chips displayed by default and Add filter', () => {
         render(<TestFilters/>);
         expect(screen.getByRole('button', { name: 'Date' })).toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'User' })).not.toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Add filter' })).toBeEnabled();
     });
 
-    it('adds a filter from the Add filter menu and opens its popup', async () => {
+    it('should add a filter from the Add filter menu and open its popup', async () => {
         const user = userEvent.setup();
         render(<TestFilters/>);
 
@@ -82,7 +82,7 @@ describe('Filters', () => {
         expect(screen.getByRole('textbox', { name: 'User' })).toHaveFocus();
     });
 
-    it('removes an added filter that closes with no value, and gives the focus to Add filter', async () => {
+    it('should remove an added filter that closes with no value, and give the focus to Add filter', async () => {
         const user = userEvent.setup();
         render(<TestFilters/>);
 
@@ -100,7 +100,7 @@ describe('Filters', () => {
         expect(screen.getByText('User')).toBeInTheDocument();
     });
 
-    it('keeps an added filter that has a value, and gives the focus to its chip', async () => {
+    it('should keep an added filter that has a value, and give the focus to its chip', async () => {
         const user = userEvent.setup();
         render(<TestFilters/>);
 
@@ -111,7 +111,7 @@ describe('Filters', () => {
         expect(screen.getByRole('button', { name: 'User: root' })).toHaveFocus();
     });
 
-    it('closes the open popup when another chip opens', async () => {
+    it('should close the open popup when another chip opens', async () => {
         const user = userEvent.setup();
         render(<TestFilters initialValues={{ user: 'root' }}/>);
 
@@ -122,7 +122,7 @@ describe('Filters', () => {
         expect(screen.queryByRole('dialog', { name: 'Date' })).not.toBeInTheDocument();
     });
 
-    it('clears a filter with its clear button, and gives the focus to its chip', async () => {
+    it('should clear a filter with its clear button, and give the focus to its chip', async () => {
         const user = userEvent.setup();
         render(<TestFilters initialValues={{ date: '2026' }}/>);
 
@@ -131,7 +131,7 @@ describe('Filters', () => {
         expect(screen.queryByRole('button', { name: 'Clear the Date filter' })).not.toBeInTheDocument();
     });
 
-    it('gives the focus to Add filter after the clear of an added chip', async () => {
+    it('should give the focus to Add filter after the clear of an added chip', async () => {
         const user = userEvent.setup();
         render(<TestFilters initialValues={{ user: 'root', action: 'Published' }}/>);
         expect(screen.getByRole('button', { name: 'Add filter' })).toBeDisabled();
@@ -141,7 +141,7 @@ describe('Filters', () => {
         expect(screen.getByRole('button', { name: 'Add filter' })).toHaveFocus();
     });
 
-    it('shows no clear button without onClear, and takes the clear label of the filter', () => {
+    it('should show no clear button without onClear, and take the clear label of the filter', () => {
         render(
             <Filters
                 filters={[
@@ -154,7 +154,7 @@ describe('Filters', () => {
         expect(screen.getByRole('button', { name: 'Effacer le chemin' })).toBeInTheDocument();
     });
 
-    it('disables Add filter when every filter is shown, and shows none when no filter is addable', () => {
+    it('should disable Add filter when every filter is shown, and show none when no filter is addable', () => {
         const { rerender } = render(<TestFilters initialValues={{ user: 'root', action: 'Published' }}/>);
         expect(screen.getByRole('button', { name: 'Add filter' })).toBeDisabled();
 
@@ -162,13 +162,13 @@ describe('Filters', () => {
         expect(screen.queryByRole('button', { name: 'Add filter' })).not.toBeInTheDocument();
     });
 
-    it('disables every chip and Add filter with isDisabled', () => {
+    it('should disable every chip and Add filter with isDisabled', () => {
         render(<TestFilters isDisabled/>);
         expect(screen.getByRole('button', { name: 'Date' })).toBeDisabled();
         expect(screen.getByRole('button', { name: 'Add filter' })).toBeDisabled();
     });
 
-    it('disables the chip of a disabled filter only, and shows the icon of a filter in the Add filter menu', async () => {
+    it('should disable the chip of a disabled filter only, and show the icon of a filter in the Add filter menu', async () => {
         const user = userEvent.setup();
         render(
             <Filters
@@ -186,7 +186,7 @@ describe('Filters', () => {
         expect(screen.getByTestId('user-icon')).toBeInTheDocument();
     });
 
-    it('shows Clear all only while a filter has a value, then gives the focus to Add filter', async () => {
+    it('should show Clear all only while a filter has a value, then give the focus to Add filter', async () => {
         const user = userEvent.setup();
         render(<TestFilters hasClearAll initialValues={{ date: '2026' }}/>);
 
@@ -196,7 +196,7 @@ describe('Filters', () => {
         expect(screen.getByRole('button', { name: 'Add filter' })).toHaveFocus();
     });
 
-    it('gives the focus to the first chip after Clear all when there is no Add filter', async () => {
+    it('should give the focus to the first chip after Clear all when there is no Add filter', async () => {
         const user = userEvent.setup();
         render(<TestFilters hasClearAll initialValues={{ date: '2026' }} setup={[{ key: 'date', label: 'Date' }]}/>);
 
@@ -204,13 +204,13 @@ describe('Filters', () => {
         expect(screen.getByRole('button', { name: 'Date' })).toHaveFocus();
     });
 
-    it('takes its labels from i18n', () => {
+    it('should take its labels from i18n', () => {
         render(<TestFilters hasClearAll i18n={{ addFilter: 'Ajouter un filtre', clearAll: 'Tout effacer' }} initialValues={{ date: '2026' }}/>);
         expect(screen.getByRole('button', { name: 'Ajouter un filtre' })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Tout effacer' })).toBeInTheDocument();
     });
 
-    it('gives a close to the function form of the content, which gives the focus back to the chip', async () => {
+    it('should give a close to the function form of the content, which gives the focus back to the chip', async () => {
         const user = userEvent.setup();
         render(
             <Filters
@@ -230,6 +230,34 @@ describe('Filters', () => {
 });
 
 describe('Filters renders', () => {
+    it('should call the onClose of a filter with the reason of each close', async () => {
+        const user = userEvent.setup();
+        const onDateClose = vi.fn();
+        const onUserClose = vi.fn();
+        render(
+            <Filters
+                filters={[
+                    { key: 'date', label: 'Date', content: ({ close }) => <button type="button" onClick={close}>Done</button>, onClose: onDateClose },
+                    { key: 'user', label: 'User', content: <input aria-label="User"/>, onClose: onUserClose },
+                ]}
+            />,
+        );
+
+        await user.click(screen.getByRole('button', { name: 'Date' }));
+        await user.click(screen.getByRole('button', { name: 'Date' }));
+        expect(onDateClose).toHaveBeenLastCalledWith('chip');
+
+        await user.click(screen.getByRole('button', { name: 'Date' }));
+        await user.click(screen.getByRole('button', { name: 'Done' }));
+        expect(onDateClose).toHaveBeenLastCalledWith('content');
+
+        await user.click(screen.getByRole('button', { name: 'Date' }));
+        await user.click(screen.getByRole('button', { name: 'User' }));
+        expect(onDateClose).toHaveBeenLastCalledWith('outside');
+        expect(onDateClose).toHaveBeenCalledTimes(3);
+        expect(onUserClose).not.toHaveBeenCalled();
+    });
+
     it('should render once when the value of a filter changes, whatever the number of filters', async () => {
         const user = userEvent.setup();
         const onRender = vi.fn();

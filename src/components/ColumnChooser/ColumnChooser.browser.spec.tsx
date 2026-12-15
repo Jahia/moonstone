@@ -1,7 +1,9 @@
 import { render, screen } from '@testing-library/react';
+import { vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 
 import { ColumnChooser } from './index';
+import { Modal } from '~/components/Modal';
 
 const columns = [{ key: 'date', label: 'Date' }, { key: 'path', label: 'Path' }];
 
@@ -41,5 +43,29 @@ describe('ColumnChooser keyboard', () => {
         await userEvent.click(screen.getByTestId('outside'));
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Choose the columns' })).not.toHaveFocus();
+    });
+
+    it('closes on Escape inside a Modal, and leaves the Modal open', async () => {
+        const onOpenChange = vi.fn();
+        render(
+            <Modal isOpen aria-label="Settings" onOpenChange={onOpenChange}>
+                <ColumnChooser columns={columns} value={['date']} onChange={() => undefined}/>
+            </Modal>,
+        );
+        await userEvent.click(screen.getByRole('button', { name: 'Choose the columns' }));
+        await expect.poll(() => screen.getByRole('dialog', { name: 'Choose the columns' }).contains(document.activeElement)).toBe(true);
+
+        await userEvent.keyboard('{Escape}');
+        expect(screen.queryByRole('dialog', { name: 'Choose the columns' })).not.toBeInTheDocument();
+        expect(onOpenChange).not.toHaveBeenCalled();
+    });
+
+    it('stays open on Escape held with a modifier', async () => {
+        render(<ColumnChooser columns={columns} value={['date']} onChange={() => undefined}/>);
+        await userEvent.click(screen.getByRole('button', { name: 'Choose the columns' }));
+        screen.getByRole('button', { name: 'Choose the columns' }).focus();
+
+        await userEvent.keyboard('{Control>}{Escape}{/Control}');
+        expect(screen.getByRole('dialog', { name: 'Choose the columns' })).toBeInTheDocument();
     });
 });

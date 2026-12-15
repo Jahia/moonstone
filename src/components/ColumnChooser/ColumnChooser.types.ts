@@ -19,6 +19,38 @@ export type ColumnChooserColumn = {
     isLocked?: boolean;
 };
 
+/**
+ * A button at the foot of the popup, such as one that shows the default columns again
+ */
+export type ColumnChooserAction = {
+    /**
+     * Unique key of the action
+     */
+    key: string;
+
+    /**
+     * Label of the button
+     */
+    label: string;
+
+    /**
+     * Called when the user clicks the button. The popup stays open, so that the user sees the columns change
+     * @param event - The click on the button.
+     */
+    onClick: (event: React.MouseEvent) => void;
+
+    /**
+     * Icon before the label
+     */
+    icon?: React.ReactElement;
+
+    /**
+     * Whether the button is disabled
+     * @default false
+     */
+    isDisabled?: boolean;
+};
+
 export type ColumnChooserProps = Omit<React.ComponentPropsWithoutRef<'button'>, 'children' | 'className' | 'onChange' | 'value' | 'defaultValue' | 'color'> & {
     /**
      * Every column the user can show or hide, in display order
@@ -26,15 +58,20 @@ export type ColumnChooserProps = Omit<React.ComponentPropsWithoutRef<'button'>, 
     columns: ReadonlyArray<ColumnChooserColumn>;
 
     /**
-     * Keys of the visible columns
+     * Keys of the visible columns, in display order: give the table its columns in this order
      */
     value: ReadonlyArray<string>;
 
     /**
      * Called when the user shows or hides a column
-     * @param value - The keys of the visible columns, in the order of `columns`.
+     * @param value - The keys of the visible columns, in display order: a column shown again goes after the closest column before it in `columns` that is visible.
      */
     onChange: (value: string[]) => void;
+
+    /**
+     * Buttons at the foot of the popup, such as one that shows the default columns again
+     */
+    actions?: ReadonlyArray<ColumnChooserAction>;
 
     /**
      * Whether the button is disabled

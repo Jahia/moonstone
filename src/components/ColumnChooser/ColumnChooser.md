@@ -12,7 +12,7 @@ const [value, setValue] = useState(['date', 'user']);
 ```
 
 ## Do
-- Use it to let the user show and hide the columns of a table, such as a [DataTable](?path=/docs/components-datatable--docs). Give the table the columns whose key is in `value`.
+- Use it to let the user show and hide the columns of a table, such as a [DataTable](?path=/docs/components-datatable--docs).
 
 ## Don't
 - Don't use it above a view that has no columns, such as thumbnails.

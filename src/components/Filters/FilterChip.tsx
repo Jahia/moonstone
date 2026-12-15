@@ -2,13 +2,12 @@ import clsx from 'clsx';
 import React, { useState } from 'react';
 
 import { Button } from '~/components/Button';
-import { Popover } from '~/components/Popover/Popover';
+import { Popover } from '~/components/Popover';
 import { Tooltip } from '~/components/Tooltip';
 import { shouldIgnoreKey } from '~/hooks';
 import { ChevronDown, Close } from '~/icons';
 
-import type { FiltersItem } from './Filters.types';
-import type { PopoverCloseReason } from '~/components/Popover/Popover';
+import type { FiltersCloseReason, FiltersItem } from './Filters.types';
 
 import styles from './Filters.module.scss';
 
@@ -18,7 +17,7 @@ type FilterChipProps = {
     isDisabled: boolean;
     buttonRef: React.RefCallback<HTMLButtonElement>;
     onToggle: () => void;
-    onClose: (reason?: PopoverCloseReason) => void;
+    onClose: (reason: FiltersCloseReason) => void;
     onClear: (event: React.MouseEvent | React.KeyboardEvent) => void;
 };
 
@@ -95,7 +94,7 @@ export const FilterChip = ({
             </span>
             {isOpen && chip && (
                 <Popover anchor={chip} title={label} onClose={onClose}>
-                    {typeof content === 'function' ? content({ close: () => onClose() }) : content}
+                    {typeof content === 'function' ? content({ close: () => onClose('content') }) : content}
                 </Popover>
             )}
         </>

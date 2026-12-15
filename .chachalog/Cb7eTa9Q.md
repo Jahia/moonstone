@@ -3,4 +3,4 @@
 "@jahia/moonstone": minor
 ---
 
-Add `CollectionBar`, `Filters` and `ColumnChooser` in beta: filters and column choice above a table or thumbnails
+Add `FilterBar`, `Filters` and `ColumnChooser` in beta (#1623)

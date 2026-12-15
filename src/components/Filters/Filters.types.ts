@@ -12,6 +12,12 @@ export type FiltersContentContext = {
 };
 
 /**
+ * Why the popup of a filter closed: `escape`, `outside` (a click outside, such as on another chip, or the focus that leaves it),
+ * `chip` (a click on its chip) or `content` (the `close` of its content)
+ */
+export type FiltersCloseReason = 'escape' | 'outside' | 'chip' | 'content';
+
+/**
  * One filter, shown as a chip that opens a popup
  */
 export type FiltersItem = {
@@ -61,6 +67,12 @@ export type FiltersItem = {
     onClear?: (event: React.MouseEvent | React.KeyboardEvent) => void;
 
     /**
+     * Called when the popup of the filter closes, such as to apply or discard a draft that its content holds
+     * @param reason - Why the popup closed: `escape`, `outside`, `chip` or `content`.
+     */
+    onClose?: (reason: FiltersCloseReason) => void;
+
+    /**
      * aria-label and tooltip of the clear button
      * @default 'Clear the <label> filter'
      */
@@ -87,7 +99,7 @@ export type FiltersProps = Omit<React.ComponentPropsWithoutRef<'div'>, 'children
     isDisabled?: boolean;
 
     /**
-     * Texts of the component, shown on screen. Translate them with the rest of the UI.
+     * Texts of the component, shown on screen or read by screen readers. Translate them with the rest of the UI.
      */
     i18n?: {
         /**

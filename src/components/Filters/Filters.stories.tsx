@@ -1,48 +1,115 @@
 import { useState } from 'react';
-import { within } from 'storybook/test';
+import { fn, screen, userEvent, within } from 'storybook/test';
 
 import markdownNotes from './Filters.md?raw';
-import { Filters, Input } from '~/components';
+import { Filters } from './index';
+import { CheckboxGroup, CheckboxItem, Input } from '~/components';
+import { filtersData, filtersDataValues } from '~/data';
+import { filterBarStatuses } from '~/data/filterBar';
+import { Publish } from '~/icons';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-const meta: Meta<typeof Filters> = {
+import '~/__storybook__/storybook.scss';
+
+const meta = {
     title: 'Components/Filters',
     component: Filters,
-    tags: ['beta'],
+    tags: ['beta', 'interactive', 'combobox'],
     parameters: {
-        componentSubtitle: 'The filters of a set of items, as chips.',
+        componentSubtitle: 'The filters of a set of items.',
         docs: { description: { component: markdownNotes } },
     },
-};
+} satisfies Meta<typeof Filters>;
 export default meta;
 
-type Story = StoryObj<typeof Filters>;
+type Story = StoryObj<typeof meta>;
 
-const PathFilter = ({ initialPath = '', ...args }: Partial<React.ComponentProps<typeof Filters>> & { initialPath?: string }) => {
-    const [path, setPath] = useState(initialPath);
-    return (
-        <Filters
-            {...args}
-            filters={[{
-                key: 'path',
-                label: 'Path',
-                valueLabel: path,
-                onClear: () => setPath(''),
-                content: <Input aria-label="Path" value={path} onChange={e => setPath(e.target.value)} onClear={() => setPath('')}/>,
-            }]}
-        />
-    );
-};
+export const Default = {
+    args: { filters: filtersData },
+} satisfies Story;
 
-export const Playground: Story = {
-    render: args => <PathFilter {...args}/>,
-    // The empty chip takes the focus, so that the visual test captures its look and the focus ring in one screenshot
-    play: async ({ canvasElement }) => {
-        within(canvasElement).getByRole('button', { name: 'Path' }).focus({ focusVisible: true } as FocusOptions);
+// A state forced on the root of an item reaches its chips and Add filter
+export const Overview = {
+    args: { filters: filtersData },
+    render: args => (
+        <section className="storyGrid">
+            <Filters {...args} data-state="default"/>
+            <Filters {...args} data-state="hover"/>
+            <Filters {...args} data-state="active"/>
+            <Filters {...args} data-state="focus-visible"/>
+            <Filters {...args} isDisabled data-state="disabled"/>
+        </section>
+    ),
+    parameters: {
+        pseudo: {
+            hover: '[data-state="hover"] button',
+            active: '[data-state="active"] button',
+            focusVisible: '[data-state="focus-visible"] button',
+        },
     },
-};
+} satisfies Story;
 
-export const WithAValue: Story = {
-    render: args => <PathFilter {...args} initialPath="/sites/digitall/home/a-very-long-path/that-ends/with-an-ellipsis-on-the-chip"/>,
-};
+export const Open = {
+    args: { filters: filtersData },
+    play: async ({ canvasElement }) => {
+        await userEvent.click(within(canvasElement).getByRole('button', { name: 'Path' }));
+        await screen.findByRole('dialog');
+    },
+} satisfies Story;
+
+export const WithValues = {
+    args: { filters: filtersDataValues },
+    play: async ({ canvasElement }) => {
+        await userEvent.click(within(canvasElement).getByRole('button', { name: 'User: Walter' }));
+        await screen.findByRole('dialog');
+    },
+} satisfies Story;
+
+export const ControlledFilters = {
+    args: { filters: filtersData, onClearAll: fn() },
+    render: (args) => {
+        const [path, setPath] = useState('');
+        const [statuses, setStatuses] = useState<string[]>([]);
+        return (
+            <Filters
+                {...args}
+                filters={[
+                    {
+                        key: 'path',
+                        label: 'Path',
+                        valueLabel: path,
+                        onClear: () => setPath(''),
+                        content: <Input aria-label="Path" value={path} onChange={e => setPath(e.target.value)} onClear={() => setPath('')}/>,
+                    },
+                    {
+                        key: 'status',
+                        label: 'Publication status',
+                        valueLabel: statuses.join(', '),
+                        isAddable: true,
+                        iconStart: <Publish/>,
+                        onClear: () => setStatuses([]),
+                        content: (
+                            <CheckboxGroup
+                                name="status"
+                                onChange={(_event, value, checked) => setStatuses(checked ? [...statuses, value] : statuses.filter(status => status !== value))}
+                            >
+                                {filterBarStatuses.map(status => (
+                                    <CheckboxItem checked={statuses.includes(status)} key={status} label={status} value={status}/>
+                                ))}
+                            </CheckboxGroup>
+                        ),
+                    },
+                ]}
+                onClearAll={() => {
+                    setPath('');
+                    setStatuses([]);
+                }}
+            />
+        );
+    },
+    play: async ({ canvasElement }) => {
+        await userEvent.click(within(canvasElement).getByRole('button', { name: 'Add filter' }));
+        await screen.findByRole('list', { name: 'Add filter' });
+    },
+} satisfies Story;

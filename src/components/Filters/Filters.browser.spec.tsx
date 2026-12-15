@@ -1,9 +1,10 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import { useState } from 'react';
+import { vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 
 import { Filters } from './index';
-import { CollectionBar, DateTimeInput, Drawer, SearchInput } from '~/components';
+import { DateTimeInput, Drawer, FilterBar, Modal, SearchInput } from '~/components';
 
 const renderFilters = () => (
     <Filters
@@ -35,6 +36,54 @@ describe('Filters keyboard', () => {
         await userEvent.keyboard('{Escape}');
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Date' })).toHaveFocus();
+    });
+
+    it('closes a popup on Escape inside a Modal, and leaves the Modal open', async () => {
+        const onOpenChange = vi.fn();
+        render(<Modal isOpen aria-label="Settings" onOpenChange={onOpenChange}>{renderFilters()}</Modal>);
+        await userEvent.click(screen.getByRole('button', { name: 'Date' }));
+        await expect.poll(() => screen.getByRole('dialog', { name: 'Date' }).contains(document.activeElement)).toBe(true);
+
+        await userEvent.keyboard('{Escape}');
+        expect(screen.queryByRole('dialog', { name: 'Date' })).not.toBeInTheDocument();
+        expect(onOpenChange).not.toHaveBeenCalled();
+    });
+
+    it('keeps a popup open on Escape held with a modifier', async () => {
+        render(renderFilters());
+        await userEvent.click(screen.getByRole('button', { name: 'Date' }));
+        await expect.poll(() => screen.getByRole('dialog', { name: 'Date' }).contains(document.activeElement)).toBe(true);
+
+        await userEvent.keyboard('{Control>}{Escape}{/Control}');
+        expect(screen.getByRole('dialog', { name: 'Date' })).toBeInTheDocument();
+    });
+
+    it('keeps a filled chip on Delete held with a modifier', async () => {
+        const onClear = vi.fn();
+        render(<Filters filters={[{ key: 'date', label: 'Date', valueLabel: 'Today', content: <input aria-label="Date"/>, onClear }]}/>);
+        screen.getByRole('button', { name: /^Date/ }).focus();
+
+        await userEvent.keyboard('{Control>}{Delete}{/Control}');
+        expect(onClear).not.toHaveBeenCalled();
+    });
+
+    it('tells the filter that its popup closed on Escape, or on a click outside', async () => {
+        const onClose = vi.fn();
+        render(
+            <>
+                <button type="button">Outside</button>
+                <Filters filters={[{ key: 'date', label: 'Date', content: <input aria-label="Date"/>, onClose }]}/>
+            </>,
+        );
+        await userEvent.click(screen.getByRole('button', { name: 'Date' }));
+        await expect.poll(() => screen.getByRole('dialog', { name: 'Date' }).contains(document.activeElement)).toBe(true);
+        await userEvent.keyboard('{Escape}');
+        expect(onClose).toHaveBeenLastCalledWith('escape');
+
+        await userEvent.click(screen.getByRole('button', { name: 'Date' }));
+        await userEvent.click(screen.getByRole('button', { name: 'Outside' }));
+        expect(onClose).toHaveBeenLastCalledWith('outside');
+        expect(onClose).toHaveBeenCalledTimes(2);
     });
 
     it('closes a popup when Tab moves the focus out of it', async () => {
@@ -183,19 +232,41 @@ describe('Filters popup', () => {
     });
 });
 
-describe('Filters in a narrow CollectionBar', () => {
+describe('Filters in a wide FilterBar', () => {
+    // Case 1 of the issue: the filters on the left, the column button at the right end
+    it('puts the end blocks at the right end of the bar', () => {
+        render(
+            <div style={{ width: 800 }}>
+                <FilterBar aria-label="Filters" end={<button type="button">End</button>}>
+                    {renderFilters()}
+                </FilterBar>
+            </div>,
+        );
+        const bar = screen.getByRole('group', { name: 'Filters' });
+        const contentRight = bar.getBoundingClientRect().right - Number.parseFloat(getComputedStyle(bar).paddingRight);
+        const end = screen.getByRole('button', { name: 'End' }).getBoundingClientRect();
+        const chip = screen.getByRole('button', { name: 'Date' }).getBoundingClientRect();
+        expect(end.right).toBeCloseTo(contentRight, 0);
+        expect(end.top).toBeLessThan(chip.bottom);
+    });
+});
+
+describe('Filters in a narrow FilterBar', () => {
     it('wraps: the end blocks go below the filters', () => {
         render(
             <div style={{ width: 320 }}>
-                <CollectionBar aria-label="Filters" end={<button style={{ width: 200 }} type="button">End</button>}>
+                <FilterBar aria-label="Filters" end={<button style={{ width: 200 }} type="button">End</button>}>
                     {renderFilters()}
-                </CollectionBar>
+                </FilterBar>
             </div>,
         );
+        const bar = screen.getByRole('group', { name: 'Filters' });
+        const contentRight = bar.getBoundingClientRect().right - Number.parseFloat(getComputedStyle(bar).paddingRight);
         const chip = screen.getByRole('button', { name: 'Date' }).getBoundingClientRect();
         const end = screen.getByRole('button', { name: 'End' }).getBoundingClientRect();
         expect(end.top).toBeGreaterThanOrEqual(chip.bottom);
-        expect(end.right).toBeLessThanOrEqual(320);
+        // On its own line, the end group stays at the right end
+        expect(end.right).toBeCloseTo(contentRight, 0);
     });
 });
 
@@ -220,29 +291,19 @@ describe('Filters pointer', () => {
     });
 });
 
-describe('CollectionBar search', () => {
-    const search = <SearchInput aria-label="Search" value="" onChange={() => undefined}/>;
+describe('FilterBar search', () => {
+    // The product sets the width of a SearchInput with a class of its own, which reaches the root of the SearchInput
+    it('gives a SearchInput the width of a class of the product, in end and in children', () => {
+        const style = document.createElement('style');
+        style.textContent = '.productSearch { width: 320px; }';
+        document.head.append(style);
+        const search = <SearchInput aria-label="Search" className="productSearch" value="" onChange={() => undefined}/>;
 
-    it('gives a SearchInput the width of searchInputWidth, in end and in children', () => {
-        const { rerender } = render(<CollectionBar aria-label="Filters" end={search} searchInputWidth="320px"/>);
+        const { rerender } = render(<FilterBar aria-label="Filters" end={search}/>);
         expect(screen.getByRole('search').getBoundingClientRect().width).toBe(320);
 
-        rerender(<CollectionBar aria-label="Filters" searchInputWidth="320px">{search}</CollectionBar>);
+        rerender(<FilterBar aria-label="Filters">{search}</FilterBar>);
         expect(screen.getByRole('search').getBoundingClientRect().width).toBe(320);
-    });
-
-    it('keeps a SearchInput at the start on the line of the filters, with no searchInputWidth', () => {
-        render(
-            <div style={{ width: 800 }}>
-                <CollectionBar aria-label="Filters">
-                    {search}
-                    {renderFilters()}
-                </CollectionBar>
-            </div>,
-        );
-        const searchBox = screen.getByRole('search').getBoundingClientRect();
-        const chip = screen.getByRole('button', { name: 'Date' }).getBoundingClientRect();
-        expect(searchBox.right).toBeLessThanOrEqual(chip.left);
-        expect(chip.top).toBeLessThan(searchBox.bottom);
+        style.remove();
     });
 });

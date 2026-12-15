@@ -21,3 +21,9 @@
     align-items: center;
     min-height: 32px;
 }
+
+.columnChooser_actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--moon-spacing-small);
+}
