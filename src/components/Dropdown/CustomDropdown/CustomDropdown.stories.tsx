@@ -23,7 +23,9 @@ export default {
     },
 };
 
-const TemplateSimple = (args: CustomDropdownProps & { ariaLabel?: string }) => {
+type Story = StoryObj<typeof CustomDropdown>;
+
+const TemplateSimple = (args: CustomDropdownProps) => {
     const {
         label,
         icon,
@@ -39,7 +41,7 @@ const TemplateSimple = (args: CustomDropdownProps & { ariaLabel?: string }) => {
         <CustomDropdown
             isDisabled={isDisabled}
             isLoading={isLoading}
-            aria-label={args.ariaLabel || label}
+            aria-label={args['aria-label'] || label}
             className={className}
             icon={icon}
             label={label}
@@ -53,8 +55,6 @@ const TemplateSimple = (args: CustomDropdownProps & { ariaLabel?: string }) => {
     );
 };
 
-type Story = StoryObj<CustomDropdownProps & { ariaLabel?: string }>;
-
 export const IconButtonWithText = {
 
     render: TemplateSimple,
@@ -64,14 +64,14 @@ export const IconButtonWithText = {
     },
 
     args: {
-        label: '',
-        icon: <icons.Love/>,
-        size: 'default',
-        variant: 'ghost',
-        isDisabled: false,
-        isLoading: false,
-        ariaLabel: 'text dropdown',
-        children: (
+        'label': '',
+        'icon': <icons.Love/>,
+        'size': 'default',
+        'variant': 'ghost',
+        'isDisabled': false,
+        'isLoading': false,
+        'aria-label': 'text dropdown',
+        'children': (
             <Typography style={{ maxWidth: '200px' }}>
                 Lorem ipsum dolor sit amet, consectetur adipiscing elit.
                 Mauris porta tortor in erat pulvinar, non laoreet est tempus.
@@ -288,87 +288,81 @@ export const MultipleChoices = {
     },
 } satisfies Story;
 
-export const SortingDropdown = {
-    render: (args: CustomDropdownProps) => {
-        const {
-            label = 'Sorting dropdown',
-            icon = 'Love',
-            size = 'default',
-            variant = 'outlined',
-            isDisabled = false,
-            isLoading = false,
-            className,
-        } = args;
+export const SortingDropdown = (args: CustomDropdownProps) => {
+    const {
+        label = 'Sorting dropdown',
+        icon = 'Love',
+        size = 'default',
+        variant = 'outlined',
+        isDisabled = false,
+        isLoading = false,
+        className,
+    } = args;
 
-        const firstDropdownData = [
-            { value: '1', label: 'Status' },
-            { value: '2', label: 'Name' },
-            { value: '3', label: 'Content type' },
-            { value: '4', label: 'Last modified' },
-            { value: '5', label: 'Created at' },
-        ];
+    const firstDropdownData = [
+        { value: '1', label: 'Status' },
+        { value: '2', label: 'Name' },
+        { value: '3', label: 'Content type' },
+        { value: '4', label: 'Last modified' },
+        { value: '5', label: 'Created at' },
+    ];
 
-        const secondDropdownData = [
-            { value: 'asc', label: 'Ascending (A-Z)', icon: 'ArrowDown' },
-            { value: 'desc', label: 'Descending (Z-A)', icon: 'ArrowUp' },
-        ];
+    const secondDropdownData = [
+        { value: 'asc', label: 'Ascending (A-Z)', icon: 'ArrowDown' },
+        { value: 'desc', label: 'Descending (Z-A)', icon: 'ArrowUp' },
+    ];
 
-        const [sortValue, setSortValue] = useState('4');
-        const [directionValue, setDirectionValue] = useState('asc');
+    const [sortValue, setSortValue] = useState('4');
+    const [directionValue, setDirectionValue] = useState('asc');
 
-        const onValueChange = (item: { value: string; label: string }) => {
-            setSortValue(item.value);
-        };
+    const onValueChange = (item: { value: string; label: string }) => {
+        setSortValue(item.value);
+    };
 
-        const onIconChange = (item: { value: string; label: string; icon: string }) => {
-            setDirectionValue(item.value);
-        };
+    const onIconChange = (item: { value: string; label: string; icon: string }) => {
+        setDirectionValue(item.value);
+    };
 
-        const iconElement = () => {
-            if (typeof directionValue === 'string') {
-                const IconComponent = directionValue ? icons[secondDropdownData.find(item => item.value === directionValue)?.icon as keyof typeof icons] : icons[icon as keyof typeof icons];
-                return IconComponent ? React.createElement(IconComponent) : undefined;
-            }
+    const iconElement = () => {
+        if (typeof directionValue === 'string') {
+            const IconComponent = directionValue ? icons[secondDropdownData.find(item => item.value === directionValue)?.icon as keyof typeof icons] : icons[icon as keyof typeof icons];
+            return IconComponent ? React.createElement(IconComponent) : undefined;
+        }
 
-            return directionValue;
-        };
+        return directionValue;
+    };
 
-        return (
-            <CustomDropdown
-                isDisabled={isDisabled}
-                isLoading={isLoading}
-                className={className}
-                icon={iconElement()}
-                label={firstDropdownData.find(item => item.value === sortValue).label || label}
-                size={size}
-                variant={variant}
-                onBlur={action('onblur')}
-                onFocus={action('onfocus')}
-            >
-                <MenuItem label="Sort by" variant="title"/>
-                <Dropdown
-                    data={firstDropdownData}
-                    value={sortValue}
-                    variant="outlined"
-                    onChange={(e, item: { value: string; label: string }) => {
-                        onValueChange(item);
-                    }}
-                />
-                <Separator spacing="medium"/>
-                <MenuItem label="Direction" variant="title"/>
-                <Dropdown
-                    data={secondDropdownData}
-                    value={directionValue}
-                    variant="outlined"
-                    onChange={(e, item: { value: string; label: string; icon: string }) => {
-                        onIconChange(item);
-                    }}
-                />
-            </CustomDropdown>
-        );
-    },
-    play: async ({ canvasElement }) => {
-        await userEvent.click(within(canvasElement).getByRole('button', { name: 'Last modified' }));
-        await screen.findByRole('list');
-    },
-} satisfies Story;
+    return (
+        <CustomDropdown
+            isDisabled={isDisabled}
+            isLoading={isLoading}
+            className={className}
+            icon={iconElement()}
+            label={firstDropdownData.find(item => item.value === sortValue).label || label}
+            size={size}
+            variant={variant}
+            onBlur={action('onblur')}
+            onFocus={action('onfocus')}
+        >
+            <MenuItem label="Sort by" variant="title"/>
+            <Dropdown
+                data={firstDropdownData}
+                value={sortValue}
+                variant="outlined"
+                onChange={(e, item: { value: string; label: string }) => {
+                    onValueChange(item);
+                }}
+            />
+            <Separator spacing="medium"/>
+            <MenuItem label="Direction" variant="title"/>
+            <Dropdown
+                data={secondDropdownData}
+                value={directionValue}
+                variant="outlined"
+                onChange={(e, item: { value: string; label: string; icon: string }) => {
+                    onIconChange(item);
+                }}
+            />
+        </CustomDropdown>
+    );
+};

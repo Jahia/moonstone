@@ -3,4 +3,4 @@
 "@jahia/moonstone": patch
 ---
 
-Give the `CustomDropdown` menu its padding with the global styles, outside the height cap of its content (#1755)
+Fix the missing padding of the `CustomDropdown` menu in the products (#1755)
