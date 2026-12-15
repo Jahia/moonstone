@@ -59,6 +59,9 @@
     flex-direction: column;
     gap: var(--moon-spacing-medium);
     align-items: flex-start;
+
+    // Room for the focus ring of an item as wide as the column, as .storyGrid gives
+    padding: 1rem;
 }
 
 .storyCode {
