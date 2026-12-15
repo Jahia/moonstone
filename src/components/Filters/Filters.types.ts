@@ -1,4 +1,5 @@
 import type React from 'react';
+import type { NumberInputProps } from '~/components/Input/NumberInput/NumberInput.types';
 
 /**
  * What the function form of the content of a filter receives
@@ -117,6 +118,88 @@ export type FiltersOption = {
     label: string;
 };
 
+export type DateFilterParams = FiltersFactoryItem & {
+    /**
+     * Date of the filter, as an ISO date such as `'2026-06-19'`. An empty text: the filter has no value
+     */
+    value: string;
+
+    /**
+     * BCP 47 locale of the field and of the date on the chip, such as `'fr-FR'`
+     * @default the locale of the browser
+     */
+    locale?: string;
+
+    /**
+     * Called when the user picks a date, or clears the filter
+     * @param value - The date, as an ISO date. It is empty after a clear.
+     */
+    onChange: (value: string) => void;
+};
+
+/**
+ * The two dates of a filter built by `dateRangeFilter`
+ */
+export type FiltersDateRange = {
+    /**
+     * First date of the period, as an ISO date such as `'2026-06-19'`. An empty text: the period has no start
+     */
+    from: string;
+
+    /**
+     * Last date of the period, as an ISO date. An empty text: the period has no end
+     */
+    to: string;
+};
+
+export type DateRangeFilterParams = FiltersFactoryItem & {
+    /**
+     * Dates of the filter
+     */
+    value: FiltersDateRange;
+
+    /**
+     * BCP 47 locale of the fields and of the dates on the chip, such as `'fr-FR'`
+     * @default the locale of the browser
+     */
+    locale?: string;
+
+    /**
+     * Labels of the two fields. The chip shows the label of a field before its date when the other date is empty
+     */
+    i18n?: {
+        /**
+         * Label of the field of the first date
+         * @default 'From'
+         */
+        from?: string;
+        /**
+         * Label of the field of the last date
+         * @default 'To'
+         */
+        to?: string;
+    };
+
+    /**
+     * Called when the user picks a date, or clears the filter
+     * @param value - The two dates. Both are empty after a clear.
+     */
+    onChange: (value: FiltersDateRange) => void;
+};
+
+export type NumberFilterParams = FiltersFactoryItem & Pick<NumberInputProps, 'allowDecimal' | 'allowNegative' | 'max' | 'min' | 'separator' | 'step'> & {
+    /**
+     * Number of the filter, as the text of its field. An empty text: the filter has no value
+     */
+    value: string;
+
+    /**
+     * Called when the user types in the field, or clears the filter
+     * @param value - The text of the field. It is empty after a clear.
+     */
+    onChange: (value: string) => void;
+};
+
 export type OptionsFilterParams = FiltersFactoryItem & {
     /**
      * Options of the filter, in the order of their checkboxes
@@ -164,7 +247,7 @@ export type ToggleFilterParams = FiltersFactoryItem & {
 export type FiltersProps = Omit<React.ComponentPropsWithoutRef<'div'>, 'children' | 'className'> & {
     /**
      * Filters, in the order of their chips. Put the filters that are `isAddable` last.
-     * `optionsFilter`, `textFilter` and `toggleFilter` each build a common filter
+     * `dateFilter`, `dateRangeFilter`, `numberFilter`, `optionsFilter`, `textFilter` and `toggleFilter` each build a common filter
      */
     filters: ReadonlyArray<FiltersItem>;
 

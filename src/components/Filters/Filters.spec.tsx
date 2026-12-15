@@ -2,7 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Profiler, useState } from 'react';
 
-import { Filters, optionsFilter, textFilter, toggleFilter } from './index';
+import { dateFilter, dateRangeFilter, Filters, numberFilter, optionsFilter, textFilter, toggleFilter } from './index';
 import { Input } from '~/components';
 
 import type { FiltersProps } from './index';
@@ -418,6 +418,9 @@ describe('Filters toggle filter', () => {
 const TestFactories = () => {
     const [statuses, setStatuses] = useState<string[]>([]);
     const [path, setPath] = useState('');
+    const [size, setSize] = useState('');
+    const [date, setDate] = useState('2026-06-19');
+    const [period, setPeriod] = useState({ from: '2026-06-19', to: '' });
 
     return (
         <Filters
@@ -430,6 +433,9 @@ const TestFactories = () => {
                     onChange: setStatuses,
                 }),
                 textFilter({ key: 'path', label: 'Path', value: path, onChange: setPath }),
+                numberFilter({ key: 'size', label: 'Size', allowDecimal: true, value: size, onChange: setSize }),
+                dateFilter({ key: 'modified', label: 'Modified', locale: 'en-US', value: date, onChange: setDate }),
+                dateRangeFilter({ key: 'created', label: 'Created', locale: 'en-US', value: period, onChange: setPeriod }),
             ]}
         />
     );
@@ -462,5 +468,56 @@ describe('Filters factories', () => {
 
         await user.click(screen.getByRole('button', { name: 'Clear the Path filter' }));
         expect(screen.getByRole('button', { name: 'Path' })).toBeInTheDocument();
+    });
+
+    it('should build with numberFilter a filter of a number field named after it, which takes a decimal when allowed, shows the number and clears it', async () => {
+        const user = userEvent.setup();
+        render(<TestFactories/>);
+
+        await user.click(screen.getByRole('button', { name: 'Size' }));
+        await user.type(screen.getByRole('textbox', { name: 'Size' }), '1.5');
+        expect(screen.getByRole('button', { name: 'Size: 1.5' })).toBeInTheDocument();
+
+        await user.click(screen.getByRole('button', { name: 'Clear the Size filter' }));
+        expect(screen.getByRole('button', { name: 'Size' })).toBeInTheDocument();
+    });
+
+    it('should build with dateFilter a filter of a date field, which shows the date in its locale and clears it', async () => {
+        const user = userEvent.setup();
+        render(<TestFactories/>);
+        expect(screen.getByRole('button', { name: 'Modified: 6/19/2026' })).toBeInTheDocument();
+
+        await user.click(screen.getByRole('button', { name: 'Clear the Modified filter' }));
+        expect(screen.getByRole('button', { name: 'Modified' })).toBeInTheDocument();
+    });
+
+    it('should build with dateRangeFilter a filter of two date fields, which shows the only date after the label of its field and clears it', async () => {
+        const user = userEvent.setup();
+        render(<TestFactories/>);
+
+        await user.click(screen.getByRole('button', { name: 'Created: From 6/19/2026' }));
+        expect(screen.getByRole('textbox', { name: 'From' })).toHaveValue('6/19/2026');
+        expect(screen.getByRole('textbox', { name: 'To' })).toHaveValue('');
+
+        await user.click(screen.getByRole('button', { name: 'Clear the Created filter' }));
+        expect(screen.getByRole('button', { name: 'Created' })).toBeInTheDocument();
+    });
+
+    it('should show the two dates of a dateRangeFilter on its chip', () => {
+        render(
+            <Filters
+                filters={[dateRangeFilter({
+                    key: 'created',
+                    label: 'Created',
+                    locale: 'en-US',
+                    value: {
+                        from: '2026-06-19',
+                        to: '2026-06-30',
+                    },
+                    onChange: vi.fn(),
+                })]}
+            />,
+        );
+        expect(screen.getByRole('button', { name: 'Created: 6/19/2026 – 6/30/2026' })).toBeInTheDocument();
     });
 });

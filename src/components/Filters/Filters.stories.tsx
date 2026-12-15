@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { fn, screen, userEvent, within } from 'storybook/test';
 
 import markdownNotes from './Filters.md?raw';
-import { Filters, optionsFilter, textFilter, toggleFilter } from './index';
+import { dateFilter, dateRangeFilter, Filters, numberFilter, optionsFilter, textFilter, toggleFilter } from './index';
 import { CheckboxGroup, CheckboxItem, Input } from '~/components';
 import { filtersData, filtersDataOptions, filtersDataValues } from '~/data';
 import { filterBarStatuses } from '~/data/filterBar';
@@ -122,6 +122,9 @@ export const ControlledFactories = {
         const [path, setPath] = useState('');
         const [statuses, setStatuses] = useState<string[]>([]);
         const [isPng, setIsPng] = useState(true);
+        const [size, setSize] = useState('');
+        const [date, setDate] = useState('');
+        const [period, setPeriod] = useState({ from: '', to: '' });
         return (
             <Filters
                 {...args}
@@ -137,11 +140,17 @@ export const ControlledFactories = {
                         onChange: setStatuses,
                     }),
                     toggleFilter({ key: 'png', label: 'PNG only', isAddable: true, value: isPng, onChange: setIsPng }),
+                    numberFilter({ key: 'size', label: 'Minimum size (MB)', isAddable: true, allowDecimal: true, value: size, onChange: setSize }),
+                    dateFilter({ key: 'date', label: 'Modified after', isAddable: true, locale: 'en', value: date, onChange: setDate }),
+                    dateRangeFilter({ key: 'period', label: 'Created', isAddable: true, locale: 'en', value: period, onChange: setPeriod }),
                 ]}
                 onClearAll={() => {
                     setPath('');
                     setStatuses([]);
                     setIsPng(false);
+                    setSize('');
+                    setDate('');
+                    setPeriod({ from: '', to: '' });
                 }}
             />
         );
