@@ -1,13 +1,13 @@
 import markdownNotes from './Button.md?raw';
+import { buttonColors, buttonSizes } from './Button.types';
 import { Button } from './index';
-import { Love, OpenInNew } from '~/icons';
+import { Love } from '~/icons';
 
-import type { ButtonProps } from './Button.types';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import '~/__storybook__/storybook.scss';
 
-const meta: Meta<typeof Button> = {
+const meta = {
     title: 'Components/Button',
     component: Button,
     tags: ['interactive', 'test-dark-theme'],
@@ -18,123 +18,207 @@ const meta: Meta<typeof Button> = {
         componentSubtitle: 'The control that triggers an action when clicked.',
         docs: { description: { component: markdownNotes } },
     },
-};
+} satisfies Meta<typeof Button>;
 export default meta;
 
-type Story = StoryObj<ButtonProps>;
+type Story = StoryObj<typeof meta>;
 
-export const Overview: Story = {
+export const Default = {
+    args: {
+        label: 'Save',
+    },
+} satisfies Story;
+
+export const OverviewDefault = {
+    args: { label: 'Save', icon: <Love/>, iconEnd: <Love/> },
     render: args => (
         <>
-            <section className="storyGrid">
-                <Button label="default" {...args} variant="default"/>
-                <Button label="outlined" {...args} variant="outlined"/>
-                <Button label="ghost" {...args} variant="ghost"/>
-            </section>
-            <section className="storyGrid" style={{ backgroundColor: 'var(--moon-color-gray_dark)' }}>
-                <Button isReversed label="default" {...args} variant="default"/>
-                <Button isReversed label="outlined" {...args} variant="outlined"/>
-                <Button isReversed label="ghost" {...args} variant="ghost"/>
-            </section>
+            {buttonColors.map(color => (
+                <section className="storyGrid" key={color}>
+                    <Button {...args} color={color} data-state="default" label="Default"/>
+                    <Button {...args} color={color} data-state="hover" label="Hover"/>
+                    <Button {...args} color={color} data-state="active" label="Active"/>
+                    <Button {...args} color={color} data-state="focus-visible" label="Focus"/>
+                    <Button
+                        {...args}
+                        isDisabled
+                        color={color}
+                        data-state="disabled"
+                        label="Disabled"
+                    />
+                </section>
+            ))}
         </>
     ),
-};
-
-export const Default: Story = {
-    args: {
-        icon: <Love/>,
-        label: 'Button',
+    parameters: {
+        pseudo: {
+            hover: '[data-state="hover"]',
+            active: '[data-state="active"]',
+            focusVisible: '[data-state="focus-visible"]',
+        },
     },
-};
+} satisfies Story;
 
-export const Ghost: Story = {
-    args: {
-        variant: 'ghost',
-        icon: <Love/>,
-        label: 'Button',
+export const OverviewGhost = {
+    args: { label: 'Save', icon: <Love/>, iconEnd: <Love/>, variant: 'ghost' },
+    render: args => (
+        <>
+            {buttonColors.map(color => (
+                <section className="storyGrid" key={color}>
+                    <Button {...args} color={color} data-state="default" label="Default"/>
+                    <Button {...args} color={color} data-state="hover" label="Hover"/>
+                    <Button {...args} color={color} data-state="active" label="Active"/>
+                    <Button {...args} color={color} data-state="focus-visible" label="Focus"/>
+                    <Button
+                        {...args}
+                        isDisabled
+                        color={color}
+                        data-state="disabled"
+                        label="Disabled"
+                    />
+                </section>
+            ))}
+        </>
+    ),
+    parameters: {
+        pseudo: {
+            hover: '[data-state="hover"]',
+            active: '[data-state="active"]',
+            focusVisible: '[data-state="focus-visible"]',
+        },
     },
-};
+} satisfies Story;
 
-export const Outlined: Story = {
-    args: {
-        variant: 'outlined',
-        icon: <Love/>,
-        label: 'Button',
+export const OverviewOutlined = {
+    args: { label: 'Save', icon: <Love/>, iconEnd: <Love/>, variant: 'outlined' },
+    render: args => (
+        <>
+            {buttonColors.map(color => (
+                <section className="storyGrid" key={color}>
+                    <Button {...args} color={color} data-state="default" label="Default"/>
+                    <Button {...args} color={color} data-state="hover" label="Hover"/>
+                    <Button {...args} color={color} data-state="active" label="Active"/>
+                    <Button {...args} color={color} data-state="focus-visible" label="Focus"/>
+                    <Button
+                        {...args}
+                        isDisabled
+                        color={color}
+                        data-state="disabled"
+                        label="Disabled"
+                    />
+                </section>
+            ))}
+        </>
+    ),
+    parameters: {
+        pseudo: {
+            hover: '[data-state="hover"]',
+            active: '[data-state="active"]',
+            focusVisible: '[data-state="focus-visible"]',
+        },
     },
-};
+} satisfies Story;
 
-const IconAndLabelTemplate = (args: ButtonProps) => {
-    return (
+export const Sizes = {
+    args: { label: 'Save', icon: <Love/>, iconEnd: <Love/> },
+    render: args => (
         <section className="storyGrid">
-            <Button
-                label="default"
-                {...args}
-                variant="default"
-            />
-            <Button
-                label="ghost"
-                {...args}
-                variant="ghost"
-            />
-            <Button
-                label="outlined"
-                {...args}
-                variant="outlined"
-            />
+            {buttonSizes.map(size => <Button key={size} {...args} label={size} size={size}/>)}
         </section>
-    );
-};
+    ),
+} satisfies Story;
 
-export const IconAndLabel: Story = {
-    args: {
-        icon: <Love/>,
-        iconEnd: <OpenInNew/>,
-    },
+export const ReversedDefault = {
+    args: { label: 'Save', icon: <Love/>, iconEnd: <Love/>, isReversed: true },
+    render: args => (
+        <>
+            {buttonColors.map(color => (
+                <section className="storyGrid" key={color}>
+                    <Button {...args} color={color} data-state="default" label="Default"/>
+                    <Button {...args} color={color} data-state="hover" label="Hover"/>
+                    <Button {...args} color={color} data-state="active" label="Active"/>
+                    <Button {...args} color={color} data-state="focus-visible" label="Focus"/>
+                    <Button
+                        {...args}
+                        isDisabled
+                        color={color}
+                        data-state="disabled"
+                        label="Disabled"
+                    />
+                </section>
+            ))}
+        </>
+    ),
     parameters: {
-        controls: { exclude: ['variant', 'label'] },
+        pseudo: {
+            hover: '[data-state="hover"]',
+            active: '[data-state="active"]',
+            focusVisible: '[data-state="focus-visible"]',
+        },
     },
-    render: IconAndLabelTemplate,
-};
+} satisfies Story;
 
-export const OnlyLabel = {
-    render: (args: ButtonProps) => {
-        return (
-            <section className="storyGrid">
-                <Button
-                    label="default"
-                    {...args}
-                    variant="default"
-                />
-                <Button
-                    label="ghost"
-                    {...args}
-                    variant="ghost"
-                />
-                <Button
-                    label="outlined"
-                    {...args}
-                    variant="outlined"
-                />
-            </section>
-        );
-    },
-
+export const ReversedGhost = {
+    args: { label: 'Save', icon: <Love/>, iconEnd: <Love/>, variant: 'ghost', isReversed: true },
+    render: args => (
+        <>
+            {buttonColors.map(color => (
+                <section className="storyGrid" key={color}>
+                    <Button {...args} color={color} data-state="default" label="Default"/>
+                    <Button {...args} color={color} data-state="hover" label="Hover"/>
+                    <Button {...args} color={color} data-state="active" label="Active"/>
+                    <Button {...args} color={color} data-state="focus-visible" label="Focus"/>
+                    <Button
+                        {...args}
+                        isDisabled
+                        color={color}
+                        data-state="disabled"
+                        label="Disabled"
+                    />
+                </section>
+            ))}
+        </>
+    ),
     parameters: {
-        controls: { exclude: ['variant', 'label'] },
+        pseudo: {
+            hover: '[data-state="hover"]',
+            active: '[data-state="active"]',
+            focusVisible: '[data-state="focus-visible"]',
+        },
     },
-};
+} satisfies Story;
+
+export const ReversedOutlined = {
+    args: { label: 'Save', icon: <Love/>, iconEnd: <Love/>, variant: 'outlined', isReversed: true },
+    render: args => (
+        <>
+            {buttonColors.map(color => (
+                <section className="storyGrid" key={color}>
+                    <Button {...args} color={color} data-state="default" label="Default"/>
+                    <Button {...args} color={color} data-state="hover" label="Hover"/>
+                    <Button {...args} color={color} data-state="active" label="Active"/>
+                    <Button {...args} color={color} data-state="focus-visible" label="Focus"/>
+                    <Button
+                        {...args}
+                        isDisabled
+                        color={color}
+                        data-state="disabled"
+                        label="Disabled"
+                    />
+                </section>
+            ))}
+        </>
+    ),
+    parameters: {
+        pseudo: {
+            hover: '[data-state="hover"]',
+            active: '[data-state="active"]',
+            focusVisible: '[data-state="focus-visible"]',
+        },
+    },
+} satisfies Story;
 
 export const OnlyIcon = {
-    render: (args: ButtonProps) => {
-        return (
-            <section className="storyGrid">
-                <Button {...args} variant="default"/>
-                <Button {...args} variant="ghost"/>
-                <Button {...args} variant="outlined"/>
-            </section>
-        );
-    },
-
     args: {
         'icon': <Love/>,
         'aria-label': 'Button with Love icon',
@@ -143,62 +227,4 @@ export const OnlyIcon = {
     parameters: {
         controls: { exclude: ['variant', 'label'] },
     },
-};
-
-export const Disabled = {
-    render: (args: ButtonProps) => {
-        return (
-            <section className="storyGrid">
-                <Button
-                    label="default"
-                    {...args}
-                    variant="default"
-                />
-                <Button
-                    label="ghost"
-                    {...args}
-                    variant="ghost"
-                />
-                <Button
-                    label="outlined"
-                    {...args}
-                    variant="outlined"
-                />
-            </section>
-        );
-    },
-
-    args: {
-        icon: <Love/>,
-        isDisabled: true,
-    },
-
-    parameters: {
-        controls: { exclude: ['variant', 'label'] },
-    },
-};
-
-export const States: Story = {
-    render: args => (
-        <section className="storyGrid">
-            <Button {...args} data-state="default" label="Default"/>
-            <Button {...args} data-state="hover" label="Hover"/>
-            <Button {...args} data-state="active" label="Active"/>
-            <Button {...args} data-state="focus-visible" label="Focus"/>
-            <Button {...args} isDisabled data-state="disabled" label="Disabled"/>
-        </section>
-    ),
-
-    args: {
-        icon: <Love/>,
-    },
-
-    parameters: {
-        pseudo: {
-            hover: '[data-state="hover"]',
-            active: '[data-state="active"]',
-            focusVisible: '[data-state="focus-visible"]',
-        },
-        controls: { exclude: ['label', 'isDisabled'] },
-    },
-};
+} satisfies Story;
