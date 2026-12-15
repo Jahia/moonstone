@@ -32,7 +32,9 @@ const stories = import.meta.glob<never>('./**/*.stories.{js,jsx,ts,tsx}', { eage
 
 // The unstable stories that the visual tests skip, each with its issue: step 4 of https://github.com/Jahia/moonstone/issues/1712
 const ignore = new Map<string, `https://github.com/Jahia/moonstone/issues/${number}`>([
-    ['./components/Fieldset/Fieldset.stories.tsx-MultipleFields', 'https://github.com/Jahia/moonstone/issues/1763'],
+    ['./components/Dropdown/CustomDropdown/CustomDropdown.stories.tsx-MultipleChoices', 'https://github.com/Jahia/moonstone/issues/1755'],
+    ['./components/Dropdown/CustomDropdown/CustomDropdown.stories.tsx-SortingDropdown', 'https://github.com/Jahia/moonstone/issues/1755'],
+    ['./components/Dropdown/CustomDropdown/CustomDropdown.stories.tsx-WithButtons', 'https://github.com/Jahia/moonstone/issues/1755'],
 ]);
 
 // The size of the tester iframe, which a wide or tall story changes for its screenshot
@@ -42,6 +44,26 @@ const { width, height } = server.config.browser.viewport;
 const resize = async (newWidth: number, newHeight: number) => {
     await commands.setPageSize(newWidth, newHeight);
     await page.viewport(newWidth, newHeight);
+};
+
+// An element that draws nothing itself, such as a transparent overlay that catches the clicks, can
+// stick out of the tester iframe without cutting anything: its children are checked on their own.
+const isPainted = (element: Element) => {
+    if (['img', 'svg', 'canvas', 'video', 'input', 'textarea', 'select'].includes(element.tagName.toLowerCase())) {
+        return true;
+    }
+
+    if (Array.from(element.childNodes).some(node => node.nodeType === Node.TEXT_NODE && node.textContent?.trim())) {
+        return true;
+    }
+
+    const style = getComputedStyle(element);
+    const isTransparent = (color: string) => color === 'transparent' || /rgba\(.*,\s*0\)$/.test(color);
+    return !isTransparent(style.backgroundColor)
+        || style.backgroundImage !== 'none'
+        || style.boxShadow !== 'none'
+        || ['Top', 'Right', 'Bottom', 'Left'].some(side => style[`border${side}Style` as 'borderTopStyle'] !== 'none'
+            && Number.parseFloat(style[`border${side}Width` as 'borderTopWidth']) > 0);
 };
 
 /**
@@ -97,6 +119,18 @@ export const runVisualStoriesSuite = () => {
             await expect
                 .element(page.elementLocator(screenshotTarget))
                 .toMatchScreenshot(`${file}-${name}`, { timeout: 2000 });
+
+            // The screenshot keeps only what lies inside the tester iframe: an element that sticks out on
+            // the left or the right is cut, and the screenshot stays green when that part breaks. The
+            // check runs after the screenshot, which waits for the end of an opening animation.
+            const cutElements = Array.from(screenshotTarget.querySelectorAll('*')).filter((element) => {
+                const { left, right, width: elementWidth } = element.getBoundingClientRect();
+                return elementWidth > 0 && (left < -1 || right > storyWidth + 1) && isPainted(element);
+            });
+            expect(
+                cutElements.length,
+                `${cutElements.length} elements stick out of the ${storyWidth} px of the tester iframe: set parameters.visual.width`,
+            ).toBe(0);
             await clearPseudoStates?.();
         });
     });

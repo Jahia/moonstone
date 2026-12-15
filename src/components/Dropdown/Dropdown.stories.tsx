@@ -1,9 +1,8 @@
-import React, { useState } from 'react';
-import { action } from 'storybook/actions';
+import { fn, screen, userEvent, within } from 'storybook/test';
 
 import markdownNotes from './Dropdown.md?raw';
+import { dropdownSizes } from './Dropdown.types';
 import { Dropdown } from './index';
-import { Pill } from '~/components';
 import {
     dropdownData,
     dropdownDataGrouped,
@@ -16,9 +15,11 @@ import {
 } from '~/data';
 import { Love } from '~/icons';
 
-import type { DropdownDataOption, DropdownProps } from './Dropdown.types';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 
-export default {
+import '~/__storybook__/storybook.scss';
+
+const meta = {
     title: 'Components/Dropdown',
     component: Dropdown,
     tags: ['interactive', 'combobox'],
@@ -31,312 +32,284 @@ export default {
     args: {
         icon: <Love/>,
     },
-};
-export const FlatData = {
-    render: (args: Omit<DropdownProps, 'value' | 'values' | 'data' | 'treeData'>) => {
-        const [currentOption, setCurrentOption] = useState<DropdownDataOption | null>(null);
-        const [currentImage, setCurrentImage] = useState<DropdownDataOption | null>(null);
-        const [currentPill, setCurrentPill] = useState<DropdownDataOption>({
-            label: 'French',
-            value: 'fr',
-            iconEnd: <Pill>FR</Pill>,
-        });
+} satisfies Meta<typeof Dropdown>;
+export default meta;
 
-        const handleOnChange = (e: React.MouseEvent, item: DropdownDataOption) => {
-            setCurrentOption(item);
-            action('onChange')(e, item);
-            return true;
-        };
+type Story = StoryObj<typeof meta>;
 
-        const handleOnChangeImage = (e: React.MouseEvent, item: DropdownDataOption) => {
-            setCurrentImage(item);
-            action('onChangeImage')(e, item);
-            return true;
-        };
-
-        const handleOnChangePill = (e: React.MouseEvent, item: DropdownDataOption) => {
-            setCurrentPill(item);
-            action('onChangePill')(e, item);
-            return true;
-        };
-
-        return (
-            <section className="storyGrid">
-                <Dropdown
-                    {...args}
-                    isDisabled={args.isDisabled || false}
-                    data={dropdownData}
-                    icon={args.icon}
-                    placeholder={args.placeholder || 'Select something'}
-                    value={currentOption?.value || null}
-                    onChange={handleOnChange}
-                />
-
-                <Dropdown
-                    {...args}
-                    data={dropdownDataImages}
-                    icon={args.icon}
-                    imageSize={args.imageSize || 'small'}
-                    placeholder={args.placeholder || 'Select an image'}
-                    value={currentImage?.value || null}
-                    onChange={handleOnChangeImage}
-                />
-
-                <Dropdown
-                    {...args}
-                    data={dropdownDataTreePill}
-                    icon={args.icon}
-                    placeholder={args.placeholder || 'Select a language'}
-                    value={currentPill.value}
-                    onChange={handleOnChangePill}
-                />
-            </section>
-        );
+export const Default = {
+    args: {
+        'data': dropdownData,
+        'value': '',
+        'placeholder': 'Select a value',
+        'aria-label': 'Status',
+        'onChange': fn(),
     },
-};
+} satisfies Story;
+
+export const OverviewGhost = {
+    args: {
+        'data': dropdownData,
+        'value': '',
+        'placeholder': 'Select a value',
+        'aria-label': 'Status',
+        'onChange': fn(),
+        'icon': <Love/>,
+    },
+    render: args => (
+        <section className="storyGrid">
+            <Dropdown {...args} data-state="default"/>
+            <Dropdown {...args} data-state="hover"/>
+            <Dropdown {...args} data-state="active"/>
+            <Dropdown {...args} data-state="focus-visible"/>
+            <Dropdown {...args} isDisabled data-state="disabled"/>
+        </section>
+    ),
+    parameters: {
+        pseudo: {
+            hover: '[data-state="hover"]',
+            active: '[data-state="active"]',
+            focusVisible: '[data-state="focus-visible"]',
+        },
+    },
+} satisfies Story;
+
+export const OverviewOutlined = {
+    args: {
+        'data': dropdownData,
+        'value': '',
+        'placeholder': 'Select a value',
+        'aria-label': 'Status',
+        'onChange': fn(),
+        'icon': <Love/>,
+        'variant': 'outlined',
+    },
+    render: args => (
+        <section className="storyGrid">
+            <Dropdown {...args} data-state="default"/>
+            <Dropdown {...args} data-state="hover"/>
+            <Dropdown {...args} data-state="active"/>
+            <Dropdown {...args} data-state="focus-visible"/>
+            <Dropdown {...args} isDisabled data-state="disabled"/>
+        </section>
+    ),
+    parameters: {
+        pseudo: {
+            hover: '[data-state="hover"]',
+            active: '[data-state="active"]',
+            focusVisible: '[data-state="focus-visible"]',
+        },
+    },
+} satisfies Story;
+
+export const Sizes = {
+    args: {
+        'data': dropdownData,
+        'value': '',
+        'placeholder': 'Select a value',
+        'aria-label': 'Status',
+        'onChange': fn(),
+        'icon': <Love/>,
+    },
+    render: args => (
+        <section className="storyGrid">
+            {dropdownSizes.map(size => <Dropdown key={size} {...args} size={size}/>)}
+        </section>
+    ),
+} satisfies Story;
+
+export const FlatDataImages = {
+    args: {
+        'data': dropdownDataImages,
+        'value': '',
+        'imageSize': 'small',
+        'placeholder': 'Select an image',
+        'aria-label': 'Status',
+        'onChange': fn(),
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click(canvas.getByRole('listbox', { name: 'Status Select an image' }));
+        await screen.findByRole('list');
+    },
+} satisfies Story;
+
+export const FlatDataPill = {
+    args: {
+        'data': dropdownDataTreePill,
+        'value': 'fr',
+        'placeholder': 'Select a language',
+        'aria-label': 'Status',
+        'onChange': fn(),
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click(canvas.getByRole('listbox', { name: 'Status French' }));
+        await screen.findByRole('list');
+    },
+} satisfies Story;
 
 export const FlatDataMultiple = {
-    render: (args: Omit<DropdownProps, 'value' | 'values' | 'data' | 'treeData'>) => {
-        const [currentOptionData, setCurrentOptionData] = useState<DropdownDataOption[]>([]);
-        const [currentPill, setCurrentPill] = useState<DropdownDataOption[]>([]);
-
-        const handleOnChangeData = (e: React.MouseEvent, item: DropdownDataOption) => {
-            setCurrentOptionData(prev =>
-                prev.indexOf(item) > -1
-                    ? prev.filter(i => i !== item)
-                    : [...prev, item],
-            );
-            action('onChange');
-            return true;
-        };
-
-        const handleOnChangePill = (e: React.MouseEvent, item: DropdownDataOption) => {
-            setCurrentPill(prev =>
-                prev.indexOf(item) > -1
-                    ? prev.filter(i => i !== item)
-                    : [...prev, item],
-            );
-            action('onChange');
-            return true;
-        };
-
-        return (
-            <section className="storyGrid">
-
-                <Dropdown
-                    {...args}
-                    data={dropdownData}
-                    icon={args.icon}
-                    placeholder={args.placeholder || 'Select something'}
-                    values={currentOptionData.map(v => v.value)}
-                    onChange={(e, item) => handleOnChangeData(e, item)}
-                />
-
-                <Dropdown
-                    {...args}
-                    data={dropdownDataPill}
-                    icon={args.icon}
-                    placeholder={args.placeholder || 'Select languages'}
-                    values={currentPill.map(v => v.value)}
-                    onChange={(e, item) => handleOnChangePill(e, item)}
-                />
-            </section>
-        );
+    args: {
+        'data': dropdownData,
+        'values': [] as string[],
+        'placeholder': 'Select something',
+        'aria-label': 'Status',
+        'onChange': fn(),
     },
-};
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click(canvas.getByRole('listbox', { name: 'Status Select something' }));
+        await screen.findByRole('list');
+    },
+} satisfies Story;
+
+export const FlatDataMultiplePill = {
+    args: {
+        'data': dropdownDataPill,
+        'values': [] as string[],
+        'placeholder': 'Select languages',
+        'aria-label': 'Status',
+        'onChange': fn(),
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click(canvas.getByRole('listbox', { name: 'Status Select languages' }));
+        await screen.findByRole('list');
+    },
+} satisfies Story;
 
 export const GroupedData = {
-    render: (args: Omit<DropdownProps, 'value' | 'values' | 'data' | 'treeData'>) => {
-        const [currentOptionGrouped, setCurrentOptionGrouped] = useState<DropdownDataOption | null>(null);
-        const [currentImage, setCurrentImage] = useState<DropdownDataOption | null>(null);
-        const [currentLanguage, setCurrentLanguage] = useState<DropdownDataOption | null>(null);
-
-        const handleChangeGrouped = (e: React.MouseEvent, item: DropdownDataOption) => {
-            setCurrentOptionGrouped(item);
-            action('onChangeGrouped')(e, item);
-            return true;
-        };
-
-        const handleChangeImage = (e: React.MouseEvent, item: DropdownDataOption) => {
-            setCurrentImage(item);
-            action('onChangeImage')(e, item);
-            return true;
-        };
-
-        const handleChangeLanguage = (e: React.MouseEvent, item: DropdownDataOption) => {
-            setCurrentLanguage(item);
-            action('onChangeLanguage')(e, item);
-            return true;
-        };
-
-        return (
-            <section className="storyGrid">
-                <Dropdown
-                    {...args}
-                    data={dropdownDataGrouped}
-                    icon={args.icon}
-                    placeholder={args.placeholder || 'Select something'}
-                    value={currentOptionGrouped?.value || null}
-                    onChange={handleChangeGrouped}
-                />
-
-                <Dropdown
-                    {...args}
-                    data={dropdownDataGroupedImages}
-                    icon={args.icon}
-                    placeholder={args.placeholder || 'Select an image'}
-                    value={currentImage?.value || null}
-                    onChange={handleChangeImage}
-                />
-
-                <Dropdown
-                    {...args}
-                    data={dropdownDataGroupedPill}
-                    icon={args.icon}
-                    placeholder={args.placeholder || 'Select a language'}
-                    value={currentLanguage?.value || null}
-                    onChange={handleChangeLanguage}
-                />
-            </section>
-        );
+    args: {
+        'data': dropdownDataGrouped,
+        'value': '',
+        'placeholder': 'Select something',
+        'aria-label': 'Status',
+        'onChange': fn(),
     },
-};
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click(canvas.getByRole('listbox', { name: 'Status Select something' }));
+        await screen.findByRole('list');
+    },
+} satisfies Story;
+
+export const GroupedDataImages = {
+    args: {
+        'data': dropdownDataGroupedImages,
+        'value': '',
+        'placeholder': 'Select an image',
+        'aria-label': 'Status',
+        'onChange': fn(),
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click(canvas.getByRole('listbox', { name: 'Status Select an image' }));
+        await screen.findByRole('list');
+    },
+} satisfies Story;
+
+export const GroupedDataPill = {
+    args: {
+        'data': dropdownDataGroupedPill,
+        'value': '',
+        'placeholder': 'Select a language',
+        'aria-label': 'Status',
+        'onChange': fn(),
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click(canvas.getByRole('listbox', { name: 'Status Select a language' }));
+        await screen.findByRole('list');
+    },
+} satisfies Story;
 
 export const GroupedDataMultiple = {
-    render: (args: Omit<DropdownProps, 'value' | 'values' | 'data' | 'treeData'>) => {
-        const [currentOptionDataGrouped, setCurrentOptionDataGrouped] = useState<DropdownDataOption[]>([]);
-        const [currentPill, setCurrentPill] = useState<DropdownDataOption[]>([]);
-
-        const handleOnChangeDataGrouped = (e: React.MouseEvent, item: DropdownDataOption) => {
-            setCurrentOptionDataGrouped(prev =>
-                prev.indexOf(item) > -1
-                    ? prev.filter(i => i !== item)
-                    : [...prev, item],
-            );
-            action('onChange');
-            return true;
-        };
-
-        const handleOnChangePill = (e: React.MouseEvent, item: DropdownDataOption) => {
-            setCurrentPill(prev =>
-                prev.indexOf(item) > -1
-                    ? prev.filter(i => i !== item)
-                    : [...prev, item],
-            );
-            action('onChange');
-            return true;
-        };
-
-        return (
-            <section className="storyGrid">
-                <Dropdown
-                    {...args}
-                    data={dropdownDataGrouped}
-                    icon={args.icon}
-                    placeholder={args.placeholder || 'Select something'}
-                    values={currentOptionDataGrouped.map(v => v.value)}
-                    onChange={(e, item) => handleOnChangeDataGrouped(e, item)}
-                />
-
-                <Dropdown
-                    {...args}
-                    data={dropdownDataGroupedPill}
-                    icon={args.icon}
-                    placeholder={args.placeholder || 'Select languages'}
-                    values={currentPill.map(v => v.value)}
-                    onChange={(e, item) => handleOnChangePill(e, item)}
-                />
-            </section>
-        );
+    args: {
+        'data': dropdownDataGrouped,
+        'values': [] as string[],
+        'placeholder': 'Select something',
+        'aria-label': 'Status',
+        'onChange': fn(),
     },
-};
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click(canvas.getByRole('listbox', { name: 'Status Select something' }));
+        await screen.findByRole('list');
+    },
+} satisfies Story;
+
+export const GroupedDataMultiplePill = {
+    args: {
+        'data': dropdownDataGroupedPill,
+        'values': [] as string[],
+        'placeholder': 'Select languages',
+        'aria-label': 'Status',
+        'onChange': fn(),
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click(canvas.getByRole('listbox', { name: 'Status Select languages' }));
+        await screen.findByRole('list');
+    },
+} satisfies Story;
 
 export const TreeData = {
-    render: (args: Omit<DropdownProps, 'value' | 'values' | 'data' | 'treeData'>) => {
-        const [currentOptionTree, setCurrentOptionTree] = useState<DropdownDataOption | null>(null);
-        const [currentLanguage, setCurrentLanguage] = useState<DropdownDataOption | null>(null);
-
-        const handleChangeTree = (e: React.MouseEvent, item: DropdownDataOption) => {
-            setCurrentOptionTree(item);
-            action('onChangeTree')(e, item);
-            return true;
-        };
-
-        const handleChangeLanguage = (e: React.MouseEvent, item: DropdownDataOption) => {
-            setCurrentLanguage(item);
-            action('onChangeLanguage')(e, item);
-            return true;
-        };
-
-        return (
-            <section>
-                <Dropdown
-                    {...args}
-                    icon={args.icon}
-                    placeholder={args.placeholder || 'Select something'}
-                    treeData={dropdownDataTree}
-                    value={currentOptionTree?.value || null}
-                    onChange={handleChangeTree}
-                />
-
-                <Dropdown
-                    {...args}
-                    icon={args.icon}
-                    placeholder={args.placeholder || 'Select a language'}
-                    treeData={dropdownDataTreePill}
-                    value={currentLanguage?.value || null}
-                    onChange={handleChangeLanguage}
-                />
-            </section>
-        );
+    args: {
+        'treeData': dropdownDataTree,
+        'value': '',
+        'placeholder': 'Select something',
+        'aria-label': 'Status',
+        'onChange': fn(),
     },
-};
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click(canvas.getByRole('listbox', { name: 'Status Select something' }));
+        await screen.findByRole('list');
+    },
+} satisfies Story;
+
+export const TreeDataPill = {
+    args: {
+        'treeData': dropdownDataTreePill,
+        'value': '',
+        'placeholder': 'Select a language',
+        'aria-label': 'Status',
+        'onChange': fn(),
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click(canvas.getByRole('listbox', { name: 'Status Select a language' }));
+        await screen.findByRole('list');
+    },
+} satisfies Story;
 
 export const TreeDataMultiple = {
-    render: (args: Omit<DropdownProps, 'value' | 'values' | 'data' | 'treeData'>) => {
-        const [currentOptionDataMultiple, setCurrentOptionDataMultiple] = useState<DropdownDataOption[]>([]);
-        const [currentPill, setCurrentPill] = useState<DropdownDataOption[]>([]);
-
-        const handleOnChangeDataMultiple = (e: React.MouseEvent, item: DropdownDataOption) => {
-            setCurrentOptionDataMultiple(prev =>
-                prev.indexOf(item) > -1
-                    ? prev.filter(i => i !== item)
-                    : [...prev, item],
-            );
-            action('onChange');
-            return true;
-        };
-
-        const handleOnChangePill = (e: React.MouseEvent, item: DropdownDataOption) => {
-            setCurrentPill(prev =>
-                prev.indexOf(item) > -1
-                    ? prev.filter(i => i !== item)
-                    : [...prev, item],
-            );
-            action('onChange');
-            return true;
-        };
-
-        return (
-            <section className="storyGrid">
-                <Dropdown
-                    {...args}
-                    icon={args.icon}
-                    placeholder={args.placeholder || 'Select something'}
-                    treeData={dropdownDataTree}
-                    values={currentOptionDataMultiple.map(v => v.value)}
-                    onChange={(e, item) => handleOnChangeDataMultiple(e, item)}
-                />
-
-                <Dropdown
-                    {...args}
-                    icon={args.icon}
-                    placeholder={args.placeholder || 'Select a language'}
-                    treeData={dropdownDataTreePill}
-                    values={currentPill.map(v => v.value)}
-                    onChange={(e, item) => handleOnChangePill(e, item)}
-                />
-            </section>
-        );
+    args: {
+        'treeData': dropdownDataTree,
+        'values': [] as string[],
+        'placeholder': 'Select something',
+        'aria-label': 'Status',
+        'onChange': fn(),
     },
-};
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click(canvas.getByRole('listbox', { name: 'Status Select something' }));
+        await screen.findByRole('list');
+    },
+} satisfies Story;
+
+export const TreeDataMultiplePill = {
+    args: {
+        'treeData': dropdownDataTreePill,
+        'values': [] as string[],
+        'placeholder': 'Select a language',
+        'aria-label': 'Status',
+        'onChange': fn(),
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click(canvas.getByRole('listbox', { name: 'Status Select a language' }));
+        await screen.findByRole('list');
+    },
+} satisfies Story;

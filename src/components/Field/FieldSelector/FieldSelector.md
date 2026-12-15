@@ -1,8 +1,10 @@
 ## Example
 ```jsx
-import {FieldSelector, Input} from '@jahia/moonstone';
+import {Field, FieldSelector, Input} from '@jahia/moonstone';
 
-<FieldSelector selector={<Input aria-label="Keyword"/>}/>
+<Field id="keyword" label="Keyword">
+    <FieldSelector selector={<Input/>}/>
+</Field>
 ```
 
 ## Do

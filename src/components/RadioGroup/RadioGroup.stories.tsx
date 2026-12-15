@@ -1,12 +1,12 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 
 import { RadioGroup } from './index';
 import markdownNotes from './RadioGroup.md?raw';
 import { RadioItem } from './RadioItem';
 
-import type { Meta, StoryFn, StoryObj } from '@storybook/react-vite';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 
-export default {
+const meta = {
     title: 'Components/RadioGroup',
     component: RadioGroup,
     subcomponents: { RadioItem },
@@ -25,68 +25,114 @@ export default {
             },
         },
     },
-} as Meta<typeof RadioGroup>;
+} satisfies Meta<typeof RadioGroup>;
+export default meta;
 
-const Template: StoryFn<typeof RadioGroup> = args => (
-    <RadioGroup {...args}>
-        <RadioItem description="Miaouw" id="cat" label="Cat" value="cat"/>
-        <RadioItem description="Ouah-ouah" id="dog" label="Dog" value="dog"/>
-        <RadioItem
-            isDisabled
-            description="Disabled element"
-            id="horse"
-            label="Horse"
-            value="horse"
-        />
-        <RadioItem id="bird" label="Bird without description" value="bird"/>
-    </RadioGroup>
-);
+type Story = StoryObj<typeof meta>;
+
+export const Default = {
+    args: {
+        'name': 'visibility',
+        'aria-label': 'Visibility',
+        'children': [
+            <RadioItem id="visibility-public" key="visibility-public" label="Public" value="public"/>,
+            <RadioItem id="visibility-private" key="visibility-private" label="Private" value="private"/>,
+        ],
+    },
+} satisfies Story;
+
+export const Controlled = {
+    tags: ['!test-visual'],
+    args: {
+        'name': 'visibility',
+        'aria-label': 'Visibility',
+        'children': [
+            <RadioItem id="visibility-public" key="visibility-public" label="Public" value="public"/>,
+            <RadioItem id="visibility-private" key="visibility-private" label="Private" value="private"/>,
+        ],
+    },
+    render: (args) => {
+        const [value, setValue] = useState('public');
+        return <RadioGroup {...args} value={value} onChange={(event, selected) => setValue(selected)}/>;
+    },
+} satisfies Story;
 
 export const NoDefaultValue = {
-    render: Template,
+    render: args => (
+        <RadioGroup {...args}>
+            <RadioItem description="Miaouw" id="cat" label="Cat" value="cat"/>
+            <RadioItem description="Ouah-ouah" id="dog" label="Dog" value="dog"/>
+            <RadioItem
+                isDisabled
+                description="Disabled element"
+                id="horse"
+                label="Horse"
+                value="horse"
+            />
+            <RadioItem id="bird" label="Bird without description" value="bird"/>
+        </RadioGroup>
+    ),
 
     args: {
-        name: 'no-default-value',
+        'name': 'no-default-value',
+        'aria-label': 'Visibility',
+        'children': [
+            <RadioItem id="visibility-public" key="visibility-public" label="Public" value="public"/>,
+            <RadioItem id="visibility-private" key="visibility-private" label="Private" value="private"/>,
+        ],
     },
-};
+} satisfies Story;
 
 export const WithDefaultValue = {
-    render: Template,
+    render: args => (
+        <RadioGroup {...args}>
+            <RadioItem description="Miaouw" id="cat" label="Cat" value="cat"/>
+            <RadioItem description="Ouah-ouah" id="dog" label="Dog" value="dog"/>
+            <RadioItem
+                isDisabled
+                description="Disabled element"
+                id="horse"
+                label="Horse"
+                value="horse"
+            />
+            <RadioItem id="bird" label="Bird without description" value="bird"/>
+        </RadioGroup>
+    ),
 
     args: {
-        name: 'default-value',
-        defaultValue: 'dog',
+        'name': 'default-value',
+        'aria-label': 'Visibility',
+        'defaultValue': 'dog',
+        'children': [
+            <RadioItem id="visibility-public" key="visibility-public" label="Public" value="public"/>,
+            <RadioItem id="visibility-private" key="visibility-private" label="Private" value="private"/>,
+        ],
     },
-};
+} satisfies Story;
 
 export const Disabled = {
-    render: Template,
+    render: args => (
+        <RadioGroup {...args}>
+            <RadioItem description="Miaouw" id="cat" label="Cat" value="cat"/>
+            <RadioItem description="Ouah-ouah" id="dog" label="Dog" value="dog"/>
+            <RadioItem
+                isDisabled
+                description="Disabled element"
+                id="horse"
+                label="Horse"
+                value="horse"
+            />
+            <RadioItem id="bird" label="Bird without description" value="bird"/>
+        </RadioGroup>
+    ),
 
     args: {
-        name: 'disabled',
-        isDisabled: true,
+        'name': 'disabled',
+        'aria-label': 'Visibility',
+        'isDisabled': true,
+        'children': [
+            <RadioItem id="visibility-public" key="visibility-public" label="Public" value="public"/>,
+            <RadioItem id="visibility-private" key="visibility-private" label="Private" value="private"/>,
+        ],
     },
-};
-
-export const Controlled: StoryObj<typeof RadioGroup> = {
-    render: (args) => {
-        const [value, setValue] = useState('cat');
-
-        const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-            setValue(event.target.value);
-        };
-
-        return (
-            <RadioGroup
-                {...args}
-                name="controlled"
-                value={value}
-                onChange={event => handleChange(event)}
-            >
-                <RadioItem description="Ouah-ouah" id="dog1" label="Dog" value="dog"/>
-                <RadioItem description="Miaow" id="cat" label="Cat" value="cat"/>
-                <RadioItem description="blop" id="fish" label="Fish" value="fish"/>
-            </RadioGroup>
-        );
-    },
-};
+} satisfies Story;

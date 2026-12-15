@@ -9,22 +9,14 @@ import {
     Tab,
     TabItem,
 } from '~/components';
+import { dropdownData } from '~/data';
 import { ViewGrid, ViewList } from '~/icons';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-const DropdownData = [
-    {
-        label: 'option 01',
-        value: '1',
-    },
-    {
-        label: 'option 02',
-        value: '2',
-    },
-];
+import '~/__storybook__/storybook.scss';
 
-export default {
+const meta = {
     title: 'Components/Header',
     component: Header,
     parameters: {
@@ -69,23 +61,26 @@ export default {
             },
             control: { disable: true },
         },
-        toolbar: { table: { disable: true } },
         toolbarLeft: { control: { disable: true } },
         toolbarRight: { control: { disable: true } },
     },
-} as Meta<typeof Header>;
+} satisfies Meta<typeof Header>;
+export default meta;
 
-type Story = StoryObj<typeof Header>;
+type Story = StoryObj<typeof meta>;
 
-export const Full: Story = {
+export const Default = {
+    args: { title: 'About us' },
+} satisfies Story;
+
+export const Overview = {
     args: {
-        title: 'Page Title',
+        title: 'About us',
         search: (
             <Button
                 label="Search"
                 size="big"
                 variant="ghost"
-                onClick={() => undefined}
             />
         ),
         mainActions: [
@@ -94,14 +89,12 @@ export const Full: Story = {
                 label="Secondary"
                 size="big"
                 variant="outlined"
-                onClick={() => undefined}
             />,
             <Button
                 color="accent"
                 key="2"
                 label="Primary"
                 size="big"
-                onClick={() => undefined}
             />,
         ],
         status: [
@@ -110,38 +103,36 @@ export const Full: Story = {
         ],
         breadcrumb: [
             <Breadcrumb key="1">
-                <BreadcrumbItem label="item 01" onClick={() => undefined}/>
-                <BreadcrumbItem label="item 02" onClick={() => undefined}/>
-                <BreadcrumbItem label="item 03" onClick={() => undefined}/>
-                <BreadcrumbItem label="item 04" onClick={() => undefined}/>
-                <BreadcrumbItem label="item 05" onClick={() => undefined}/>
+                <BreadcrumbItem label="item 01"/>
+                <BreadcrumbItem label="item 02"/>
+                <BreadcrumbItem label="item 03"/>
+                <BreadcrumbItem label="item 04"/>
+                <BreadcrumbItem label="item 05"/>
             </Breadcrumb>,
         ],
         contentType: <Chip label="Page"/>,
         toolbarLeft: [
             <Dropdown
-                data={DropdownData}
+                data={dropdownData}
                 key="1"
                 label="Dropdown"
                 size="small"
-                value={DropdownData[0].value}
+                value={dropdownData[0].value}
                 variant="ghost"
             />,
             <Tab key="2">
-                <TabItem isSelected label="Tab 1" onClick={() => undefined}/>
-                <TabItem label="Tab 2" onClick={() => undefined}/>
+                <TabItem isSelected label="Tab 1"/>
+                <TabItem label="Tab 2"/>
             </Tab>,
             <Button
                 key="3"
                 label="Action 01"
                 variant="ghost"
-                onClick={() => undefined}
             />,
             <Button
                 key="4"
                 label="Action 02"
                 variant="ghost"
-                onClick={() => undefined}
             />,
         ],
         toolbarRight: [
@@ -150,38 +141,18 @@ export const Full: Story = {
                 icon={<ViewGrid/>}
                 key="1"
                 variant="ghost"
-                onClick={() => undefined}
             />,
             <Button
                 aria-label="List view"
                 icon={<ViewList/>}
                 key="2"
                 variant="ghost"
-                onClick={() => undefined}
             />,
         ],
     },
-};
-
-export const WithoutToolbar: Story = {
-    args: {
-        ...Full.args,
-        toolbarLeft: null,
-        toolbarRight: null,
-    },
-};
-
-export const WithoutInformation: Story = {
-    args: {
-        ...Full.args,
-        breadcrumb: null,
-        status: null,
-        contentType: null,
-    },
-};
-
-export const Simple: Story = {
-    args: {
-        title: 'Application title',
-    },
-};
+    render: args => (
+        <section className="storyGrid">
+            <Header {...args}/>
+        </section>
+    ),
+} satisfies Story;
