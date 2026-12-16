@@ -35,7 +35,8 @@ jobs:
         run: |
           yarn install --immutable
           yarn build
-      # npm records no gitHead for a tarball, which it reads outside the checkout.
+      # npm records no gitHead for a tarball, which it reads outside the checkout. The tag step and
+      # step 1 of the maintenance procedure in CONTRIBUTING.md read it.
       - name: Pack
         run: |
           npm pkg set gitHead="$GITHUB_SHA"
@@ -113,9 +114,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="@jahia/moonstone@$(jq -r .version package.json)"
-          if ! gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --silent 2>/dev/null &&
-            ! gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --silent 2>/dev/null; then
-            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA" --silent
+          if ! gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --silent 2>/dev/null; then
+            # Right after a publish, npm can miss the version: this run then published it from GITHUB_SHA.
+            COMMIT=$(npm view "$TAG" gitHead 2>/dev/null || true)
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="${COMMIT:-$GITHUB_SHA}" --silent
           fi
       - name: Create the GitHub Release
         id: chachalog
