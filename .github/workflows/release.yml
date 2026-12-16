@@ -35,8 +35,11 @@ jobs:
         run: |
           yarn install --immutable
           yarn build
+      # npm records no gitHead for a tarball, which it reads outside the checkout.
       - name: Pack
-        run: yarn pack --out "$RUNNER_TEMP/package.tgz"
+        run: |
+          npm pkg set gitHead="$GITHUB_SHA"
+          yarn pack --out "$RUNNER_TEMP/package.tgz"
       - name: Upload the package
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
@@ -55,9 +58,6 @@ jobs:
   publish-npm:
     needs: build
     runs-on: ubuntu-slim
-    outputs:
-      published: ${{ steps.publish.outputs.published }}
-      latest: ${{ steps.publish.outputs.latest }}
     permissions:
       contents: read # actions/checkout
       id-token: write # npm trusted publishing (OIDC) + provenance
@@ -78,7 +78,6 @@ jobs:
       # Each push to main runs this job, and npm has no --tolerate-republish. npm also refuses to
       # move `latest` back, as a patch of 2_21_x would after 2.22.0.
       - name: Publish to npm
-        id: publish
         run: |
           VERSION=$(jq -r .version package.json)
           if [ "$(npm view "@jahia/moonstone@$VERSION" version 2>/dev/null)" = "$VERSION" ]; then
@@ -88,17 +87,15 @@ jobs:
           LATEST=$(npm view @jahia/moonstone dist-tags.latest)
           if [ "$(printf '%s\n' "$LATEST" "$VERSION" | sort -V | tail -n 1)" = "$VERSION" ]; then
             npm publish "$RUNNER_TEMP/package.tgz" --access public --provenance
-            echo "latest=true" >> "$GITHUB_OUTPUT"
           else
             npm publish "$RUNNER_TEMP/package.tgz" --access public --provenance --tag "maintenance-$GITHUB_REF_NAME"
           fi
-          echo "published=true" >> "$GITHUB_OUTPUT"
 
   publish-release:
     needs: publish-npm
     runs-on: ubuntu-slim
     permissions:
-      contents: write # the tag, and the GitHub Release that chachalog creates
+      contents: write # the tag, the GitHub Release that chachalog creates, and the latest release
     outputs:
       released_moonstone: ${{ steps.chachalog.outputs['released_@jahia/moonstone'] }}
     steps:
@@ -112,35 +109,49 @@ jobs:
       # chachalog names no commit, so GitHub would create the tag on the default branch. GitHub uses
       # a tag that exists as it is.
       - name: Tag the published commit
-        if: needs.publish-npm.outputs.published == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="@jahia/moonstone@$(jq -r .version package.json)"
           # On a 404, gh prints the error body on stdout: read the exit status, not the output.
+          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --silent 2>/dev/null; then
+            exit 0
+          fi
+          # The registry can serve the version some seconds after its publish.
+          for attempt in 1 2 3 4 5 6; do
+            COMMIT=$(npm view "$TAG" gitHead 2>/dev/null) && [ -n "$COMMIT" ] && break
+            sleep 10
+          done
+          if [ -z "$COMMIT" ]; then
+            echo "::error::npm gives no gitHead for $TAG, so the commit to tag is unknown."
+            exit 1
+          fi
           if SHA=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --jq .object.sha 2>/dev/null); then
-            if [ "$SHA" != "$GITHUB_SHA" ]; then
-              echo "::error::$TAG points to $SHA, and npm published $GITHUB_SHA."
+            if [ "$SHA" != "$COMMIT" ]; then
+              echo "::error::$TAG points to $SHA, and npm published $COMMIT."
               exit 1
             fi
           else
-            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA" --silent
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$COMMIT" --silent
           fi
       - name: Create the GitHub Release
         id: chachalog
         run: npx chachalog@0.5.7 publish-release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      # GitHub makes each new release the latest one, a patch of an older version too.
+      # GitHub makes each new release the latest one, a patch of an older version too. Right after a
+      # publish, npm can still give the previous latest version, which is lower.
       - name: Mark the release of the npm latest version as the latest release
-        if: needs.publish-npm.outputs.published == 'true' && needs.publish-npm.outputs.latest != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="@jahia/moonstone@$(npm view @jahia/moonstone dist-tags.latest)"
-          ID=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" | jq -r --arg tag "$TAG" '.[] | select(.tag_name == $tag) | .id')
-          if [ -z "$ID" ]; then
-            echo "::warning::No GitHub release has the tag $TAG, so the latest release stays as it is."
+          VERSION=$(jq -r .version package.json)
+          LATEST=$(npm view @jahia/moonstone dist-tags.latest)
+          if [ "$(printf '%s\n' "$LATEST" "$VERSION" | sort -V | tail -n 1)" = "$VERSION" ]; then
+            exit 0
+          fi
+          if ! ID=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/@jahia/moonstone@$LATEST" --jq .id 2>/dev/null); then
+            echo "::warning::No GitHub release has the tag @jahia/moonstone@$LATEST, so the latest release stays as it is."
             exit 0
           fi
           gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$ID" -f make_latest=true --silent
