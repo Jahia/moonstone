@@ -3,6 +3,10 @@ name: Update Visual Regression Screenshots
 
 on:
   workflow_dispatch: # manual trigger, on the branch to update
+    inputs:
+      base:
+        description: The branch that the branch to update merges into, such as 2_22_x. Empty means the default branch.
+        required: false
   pull_request:
     types: [labeled] # the `update-screenshots` label, see the `if` of the jobs
 
@@ -46,11 +50,11 @@ jobs:
       - name: Check the branch holds its base branch
         env:
           GH_TOKEN: ${{ github.token }}
-          BASE_BRANCH: ${{ github.event.pull_request.base.ref || github.event.repository.default_branch }}
+          BASE_BRANCH: ${{ github.event.pull_request.base.ref || inputs.base || github.event.repository.default_branch }}
         run: |
           behind=$(gh api "repos/$GH_REPO/compare/$BASE_BRANCH...$HEAD_SHA" --jq .behind_by)
           if [ "$behind" != 0 ]; then
-            echo "::error::Merge $BASE_BRANCH into $BRANCH first, then start the update again."
+            echo "::error::Merge $BASE_BRANCH into $BRANCH first, then start the update again. In a manual run, the base input names the branch that $BRANCH merges into."
             exit 1
           fi
 

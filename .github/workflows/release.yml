@@ -55,6 +55,9 @@ jobs:
   publish-npm:
     needs: build
     runs-on: ubuntu-slim
+    outputs:
+      published: ${{ steps.publish.outputs.published }}
+      latest: ${{ steps.publish.outputs.latest }}
     permissions:
       contents: read # actions/checkout
       id-token: write # npm trusted publishing (OIDC) + provenance
@@ -75,6 +78,7 @@ jobs:
       # Each push to main runs this job, and npm has no --tolerate-republish. npm also refuses to
       # move `latest` back, as a patch of 2_21_x would after 2.22.0.
       - name: Publish to npm
+        id: publish
         run: |
           VERSION=$(jq -r .version package.json)
           if [ "$(npm view "@jahia/moonstone@$VERSION" version 2>/dev/null)" = "$VERSION" ]; then
@@ -84,15 +88,17 @@ jobs:
           LATEST=$(npm view @jahia/moonstone dist-tags.latest)
           if [ "$(printf '%s\n' "$LATEST" "$VERSION" | sort -V | tail -n 1)" = "$VERSION" ]; then
             npm publish "$RUNNER_TEMP/package.tgz" --access public --provenance
+            echo "latest=true" >> "$GITHUB_OUTPUT"
           else
             npm publish "$RUNNER_TEMP/package.tgz" --access public --provenance --tag "maintenance-$GITHUB_REF_NAME"
           fi
+          echo "published=true" >> "$GITHUB_OUTPUT"
 
   publish-release:
     needs: publish-npm
     runs-on: ubuntu-slim
     permissions:
-      contents: write # chachalog creates the GitHub Release and its tag
+      contents: write # the tag, and the GitHub Release that chachalog creates
     outputs:
       released_moonstone: ${{ steps.chachalog.outputs['released_@jahia/moonstone'] }}
     steps:
@@ -103,11 +109,41 @@ jobs:
       - uses: jdx/mise-action@7e36c90d9ab29c415a2384db3006f3ec8a8cc654 # v4.2.4
         with:
           cache: false
+      # chachalog names no commit, so GitHub would create the tag on the default branch. GitHub uses
+      # a tag that exists as it is.
+      - name: Tag the published commit
+        if: needs.publish-npm.outputs.published == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="@jahia/moonstone@$(jq -r .version package.json)"
+          # On a 404, gh prints the error body on stdout: read the exit status, not the output.
+          if SHA=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --jq .object.sha 2>/dev/null); then
+            if [ "$SHA" != "$GITHUB_SHA" ]; then
+              echo "::error::$TAG points to $SHA, and npm published $GITHUB_SHA."
+              exit 1
+            fi
+          else
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA" --silent
+          fi
       - name: Create the GitHub Release
         id: chachalog
         run: npx chachalog@0.5.7 publish-release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # GitHub makes each new release the latest one, a patch of an older version too.
+      - name: Mark the release of the npm latest version as the latest release
+        if: needs.publish-npm.outputs.published == 'true' && needs.publish-npm.outputs.latest != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="@jahia/moonstone@$(npm view @jahia/moonstone dist-tags.latest)"
+          ID=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" | jq -r --arg tag "$TAG" '.[] | select(.tag_name == $tag) | .id')
+          if [ -z "$ID" ]; then
+            echo "::warning::No GitHub release has the tag $TAG, so the latest release stays as it is."
+            exit 0
+          fi
+          gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$ID" -f make_latest=true --silent
 
   deploy-storybook:
     needs: publish-release
