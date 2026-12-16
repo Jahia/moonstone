@@ -3,9 +3,6 @@ name: Update Visual Regression Screenshots
 
 on:
   workflow_dispatch: # manual trigger, on the branch to update
-    inputs:
-      base:
-        description: The branch that the branch to update merges into, such as 2_22_x. Empty means the default branch.
   pull_request:
     types: [labeled] # the `update-screenshots` label, see the `if` of the jobs
 
@@ -42,6 +39,7 @@ jobs:
 
     permissions:
       contents: read
+      pull-requests: read # the base of the pull request of the branch, in a manual run
 
     steps:
       # The pull request checks render the merge of the branch into its base branch.
@@ -49,11 +47,15 @@ jobs:
       - name: Check the branch holds its base branch
         env:
           GH_TOKEN: ${{ github.token }}
-          BASE_BRANCH: ${{ github.event.pull_request.base.ref || inputs.base || github.event.repository.default_branch }}
+          PR_BASE: ${{ github.event.pull_request.base.ref }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
+          # A manual run takes the base of the open pull request of the branch, or the default branch.
+          BASE_BRANCH=${PR_BASE:-$(gh pr view "$BRANCH" --json baseRefName --jq .baseRefName 2>/dev/null || true)}
+          BASE_BRANCH=${BASE_BRANCH:-$DEFAULT_BRANCH}
           behind=$(gh api "repos/$GH_REPO/compare/$BASE_BRANCH...$HEAD_SHA" --jq .behind_by)
           if [ "$behind" != 0 ]; then
-            echo "::error::Merge $BASE_BRANCH into $BRANCH first, then start the update again. In a manual run, the base input names the branch that $BRANCH merges into."
+            echo "::error::Merge $BASE_BRANCH into $BRANCH first, then start the update again."
             exit 1
           fi
 
