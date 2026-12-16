@@ -95,7 +95,7 @@ jobs:
     needs: publish-npm
     runs-on: ubuntu-slim
     permissions:
-      contents: write # the tag, the GitHub Release that chachalog creates, and the latest release
+      contents: write # the tag, and the GitHub Release that chachalog creates
     outputs:
       released_moonstone: ${{ steps.chachalog.outputs['released_@jahia/moonstone'] }}
     steps:
@@ -107,54 +107,21 @@ jobs:
         with:
           cache: false
       # chachalog names no commit, so GitHub would create the tag on the default branch. GitHub uses
-      # a tag that exists as it is.
+      # a tag that exists as it is. On a 404, gh exits non-zero.
       - name: Tag the published commit
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="@jahia/moonstone@$(jq -r .version package.json)"
-          # On a 404, gh prints the error body on stdout: read the exit status, not the output.
-          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --silent 2>/dev/null; then
-            exit 0
-          fi
-          # The registry can serve the version some seconds after its publish.
-          for attempt in 1 2 3 4 5 6; do
-            COMMIT=$(npm view "$TAG" gitHead 2>/dev/null) && [ -n "$COMMIT" ] && break
-            sleep 10
-          done
-          if [ -z "$COMMIT" ]; then
-            echo "::error::npm gives no gitHead for $TAG, so the commit to tag is unknown."
-            exit 1
-          fi
-          if SHA=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --jq .object.sha 2>/dev/null); then
-            if [ "$SHA" != "$COMMIT" ]; then
-              echo "::error::$TAG points to $SHA, and npm published $COMMIT."
-              exit 1
-            fi
-          else
-            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$COMMIT" --silent
+          if ! gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --silent 2>/dev/null &&
+            ! gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --silent 2>/dev/null; then
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA" --silent
           fi
       - name: Create the GitHub Release
         id: chachalog
         run: npx chachalog@0.5.7 publish-release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      # GitHub makes each new release the latest one, a patch of an older version too. Right after a
-      # publish, npm can still give the previous latest version, which is lower.
-      - name: Mark the release of the npm latest version as the latest release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          VERSION=$(jq -r .version package.json)
-          LATEST=$(npm view @jahia/moonstone dist-tags.latest)
-          if [ "$(printf '%s\n' "$LATEST" "$VERSION" | sort -V | tail -n 1)" = "$VERSION" ]; then
-            exit 0
-          fi
-          if ! ID=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/@jahia/moonstone@$LATEST" --jq .id 2>/dev/null); then
-            echo "::warning::No GitHub release has the tag @jahia/moonstone@$LATEST, so the latest release stays as it is."
-            exit 0
-          fi
-          gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$ID" -f make_latest=true --silent
 
   deploy-storybook:
     needs: publish-release
