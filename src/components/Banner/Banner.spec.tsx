@@ -1,11 +1,13 @@
 import { render, screen } from '@testing-library/react';
 
+import { bannerVariants } from './Banner.types';
 import { Banner } from '~/components';
 
 describe('Banner', () => {
     it('should display additional className', () => {
-        render(<Banner className="extra" data-testid="banner" title="Test banner">Banner content</Banner>);
+        render(<Banner className="extra" data-moonstone="Foo" data-testid="banner" title="Test banner">Banner content</Banner>);
         expect(screen.getByTestId('banner')).toHaveClass('extra');
+        expect(screen.getByTestId('banner')).toHaveAttribute('data-moonstone', 'Banner');
     });
 
     it('should display children', () => {
@@ -18,7 +20,6 @@ describe('Banner', () => {
         expect(screen.getByText('Test banner')).toBeInTheDocument();
     });
 
-    const bannerVariants = ['neutral', 'info', 'warning', 'danger'] as const;
     test.each(bannerVariants)(
         'should use the specified variant %s',
         (variant) => {

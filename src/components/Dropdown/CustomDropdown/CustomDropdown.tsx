@@ -13,7 +13,7 @@ export const CustomDropdown: React.FC<CustomDropdownProps> = ({
     label,
     children,
     isDisabled,
-    isLoading = false,
+    isLoading,
     variant = 'ghost',
     size = 'default',
     icon,
@@ -120,6 +120,7 @@ export const CustomDropdown: React.FC<CustomDropdownProps> = ({
                         }
                     },
                 })}
+                data-moonstone="CustomDropdown"
             />
 
             {isOpened && (

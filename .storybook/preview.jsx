@@ -1,4 +1,8 @@
+import { Controls, Description, Primary, Subtitle, Title } from '@storybook/addon-docs/blocks';
 import React from 'react';
+
+import { categorizeArgs, controlArgs, nameIconArgs } from '../src/__storybook__/argTypesEnhancers';
+import { iconElements } from '../src/__storybook__/iconArgType';
 
 import '@fontsource-variable/nunito-sans';
 
@@ -12,13 +16,30 @@ import '../src/tokens/borders/borders.scss';
 // Uncomment to use legacy css in storybook
 // import '../dist/legacy-global-bundle.css';
 
-// Dark theme runs: stories tagged `dark-theme` render their reversed variant unless they set it.
+// Icon props hold an icon name (see iconArgType): render it as the icon
+const renderIconArgs = (Story, { args, argTypes }) => {
+    const icons = Object.fromEntries(Object.entries(args)
+        .filter(([key, value]) => argTypes[key]?.isIcon && iconElements[value])
+        .map(([key, value]) => [key, iconElements[value]]));
+    if (Object.keys(icons).length === 0) {
+        return Story();
+    }
+    return Story({
+        args: {
+            ...args,
+            ...icons,
+        },
+    });
+};
+
+// Dark theme runs: stories tagged `test-dark-theme` render their reversed variant unless they set it.
 // Reversed stories get the dark canvas in the same render (a globals update would wait for the a11y run).
 export const decorators = [
+    renderIconArgs,
     (Story, {
         globals, args, tags, viewMode,
     }) => {
-        const themeReversed = globals.theme === 'dark' && tags.includes('dark-theme') && args.isReversed === undefined;
+        const themeReversed = globals.theme === 'dark' && tags.includes('test-dark-theme') && args.isReversed === undefined;
         // In docs, only the block that renders this style (several blocks can show the same story)
         const selector = viewMode === 'docs' ? '.docs-story:has(style[data-reversed])' : 'body';
         return (
@@ -46,19 +67,48 @@ export const parameters = {
     layout: 'fullscreen',
 
     docs: {
-        extractComponentDescription: (component, { notes }) => {
-            if (notes) {
-                return typeof notes === 'string'
-                    ? notes
-                    : notes.markdown || notes.text;
-            }
-            return null;
-        },
+        // One Docs page for every component, built from native blocks only:
+        // subtitle = parameters.componentSubtitle, preview = first story,
+        // prose = parameters.docs.description.component (the component's .md).
+        // No "Show code": it prints the args, not the code a consumer writes (an icon shows as its
+        // name). The .md Example is the code to copy.
+        canvas: { sourceState: 'none' },
+        page: () => (
+            <>
+                <Title/>
+                <Subtitle/>
+                <Primary/>
+                <h2>Props</h2>
+                <Controls/>
+                <Description/>
+            </>
+        ),
     },
 
     options: {
-        storySort: {
-            method: 'alphabetical',
+        // Alphabetical by title, but EmptyCardSelector sorts as "CardSelector Empty", right after
+        // CardSelector. Self-contained: Storybook serializes this function.
+        storySort: (a, b) => {
+            if (a.title === b.title) {
+                return 0;
+            }
+            const key = entry => entry.title.replace(/(^|\/)EmptyCardSelector$/, '$1CardSelector Empty').split('/');
+            const [keyA, keyB] = [key(a), key(b)];
+            for (let i = 0; i < Math.max(keyA.length, keyB.length); i++) {
+                if (keyA[i] === undefined) {
+                    return -1;
+                }
+                if (keyB[i] === undefined) {
+                    return 1;
+                }
+                if (keyA[i] !== keyB[i]) {
+                    return keyA[i].localeCompare(keyB[i], undefined, {
+                        numeric: true,
+                        sensitivity: 'accent',
+                    });
+                }
+            }
+            return 0;
         },
     },
 
@@ -112,4 +162,8 @@ export const parameters = {
     },
 };
 
-export const tags = ['autodocs'];
+// `test-visual`: the visual tests take a screenshot of the story. A story removes it with `!test-visual`.
+export const tags = ['autodocs', 'test-visual'];
+
+export const argTypesEnhancers = [controlArgs, categorizeArgs];
+export const argsEnhancers = [nameIconArgs];

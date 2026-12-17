@@ -26,13 +26,14 @@ describe('Field', () => {
 
     it('should display additional class names', () => {
         render(
-            <Field {...requiredProps} className="extra" data-testid="field">
+            <Field data-moonstone="Foo" {...requiredProps} className="extra" data-testid="field">
                 <FieldSelector
                     selector={<textarea placeholder="Input value"/>}
                 />
             </Field>,
         );
         expect(screen.getByTestId('field')).toHaveClass('extra');
+        expect(screen.getByTestId('field')).toHaveAttribute('data-moonstone', 'Field');
     });
 
     it('should display label', () => {

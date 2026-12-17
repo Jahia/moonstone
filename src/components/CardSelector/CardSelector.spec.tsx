@@ -14,6 +14,7 @@ describe('CardSelector', () => {
     it('should display additional class names on the card that holds the button', () => {
         const { container } = render(<CardSelector {...requiredProps} className="extra"/>);
         expect(container.querySelector('.extra')).toContainElement(screen.getByRole('button', { name: 'card name' }));
+        expect(container.querySelector('.extra')).toHaveAttribute('data-moonstone', 'CardSelector');
     });
 
     it('should display displayName', () => {
@@ -157,10 +158,19 @@ describe('CardSelector', () => {
     });
 
     it('should display errorCardSelector if hasError', () => {
-        render(<CardSelector {...requiredProps} hasError data-testid="card-selector" errorMessage="error message"/>);
+        render(
+            <CardSelector
+                {...requiredProps}
+                hasError
+                data-moonstone="Foo"
+                data-testid="card-selector"
+                errorMessage="error message"
+            />,
+        );
         expect(screen.getByTestId('card-selector')).toHaveClass(
             'moonstone-cardSelector_error',
         );
+        expect(screen.getByTestId('card-selector')).toHaveAttribute('data-moonstone', 'CardSelector');
     });
 
     it('should be disabled even if hasError', () => {

@@ -1,15 +1,16 @@
-import markdownNotes from './AccordionItem.md';
+import markdownNotes from './AccordionItem.md?raw';
 import { AccordionItem } from './index';
-import { iconArgType } from '~/__storybook__/iconArgType';
 import { Accordion } from '~/components/Accordion';
 import { Love } from '~/icons';
 
-import type { AccordionItemProps } from './AccordionItem.types';
-import type { Meta, StoryFn } from '@storybook/react-vite';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 
-export default {
-    title: 'Components/Accordion/AccordionItem',
+import '~/__storybook__/storybook.scss';
+
+const meta = {
+    title: 'Components/AccordionItem',
     component: AccordionItem,
+    tags: ['interactive', 'expandable'],
     decorators: [
         StoryCmp => (
             <div
@@ -20,35 +21,51 @@ export default {
         ),
     ],
     parameters: {
-        notes: { markdown: markdownNotes },
+        componentSubtitle: 'One section of an Accordion.',
+        docs: { description: { component: markdownNotes } },
         actions: { argTypesRegex: '^on.*' },
     },
-    argTypes: {
-        icon: iconArgType,
+    args: { children: 'Content here' },
+} satisfies Meta<typeof AccordionItem>;
+export default meta;
+
+type Story = StoryObj<typeof meta>;
+
+export const Default = {
+    args: { id: 'pages', label: 'Pages' },
+    render: args => (
+        <Accordion>
+            <AccordionItem {...args}/>
+        </Accordion>
+    ),
+} satisfies Story;
+
+export const Overview = {
+    args: { id: 'pages', label: 'Pages', icon: <Love/> },
+    render: args => (
+        <section className="storyGrid">
+            <Accordion>
+                <AccordionItem {...args} data-state="default" id="pages-default" label="Default"/>
+                <AccordionItem {...args} data-state="hover" id="pages-hover" label="Hover"/>
+                <AccordionItem {...args} data-state="active" id="pages-active" label="Active"/>
+                <AccordionItem {...args} data-state="focus-visible" id="pages-focus-visible" label="Focus"/>
+            </Accordion>
+        </section>
+    ),
+    parameters: {
+        pseudo: {
+            hover: '[data-state="hover"] button',
+            active: '[data-state="active"] button',
+            focusVisible: '[data-state="focus-visible"] button',
+        },
     },
-} as Meta<typeof AccordionItem>;
+} satisfies Story;
 
-const Template: StoryFn<AccordionItemProps> = args => (
-    <Accordion>
-        <AccordionItem {...args}>Content here</AccordionItem>
-    </Accordion>
-);
-
-export const WithIcon = {
-    render: Template,
-
-    args: {
-        id: 'id',
-        label: 'AccordionItem',
-        icon: <Love size="big"/>,
-    },
-};
-
-export const WithoutIcon = {
-    render: Template,
-
-    args: {
-        id: 'id',
-        label: 'AccordionItem',
-    },
-};
+export const Expanded = {
+    args: { id: 'pages', label: 'Pages' },
+    render: args => (
+        <Accordion defaultOpenedItem="pages">
+            <AccordionItem {...args}/>
+        </Accordion>
+    ),
+} satisfies Story;

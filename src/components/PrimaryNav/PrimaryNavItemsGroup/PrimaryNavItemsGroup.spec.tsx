@@ -45,11 +45,12 @@ describe('PrimaryNavItemsGroup', () => {
 
     it('should add extra attribute', () => {
         render(
-            <PrimaryNavItemsGroup data-custom="extra" data-testid="primaryNav-itemsGroup">
+            <PrimaryNavItemsGroup data-custom="extra" data-moonstone="Foo" data-testid="primaryNav-itemsGroup">
                 <span>First child</span>
                 <span>Second child</span>
             </PrimaryNavItemsGroup>,
         );
         expect(screen.getByTestId('primaryNav-itemsGroup')).toHaveAttribute('data-custom', 'extra');
+        expect(screen.getByTestId('primaryNav-itemsGroup')).toHaveAttribute('data-moonstone', 'PrimaryNavItemsGroup');
     });
 });

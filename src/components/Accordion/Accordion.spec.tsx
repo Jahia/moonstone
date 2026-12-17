@@ -23,12 +23,13 @@ describe('Accordion', () => {
 
     it('should add extra attribute on Accordion', () => {
         render(
-            <Accordion data-custom="extra" data-testid="id"><div/></Accordion>,
+            <Accordion data-custom="extra" data-moonstone="Foo" data-testid="id"><div/></Accordion>,
         );
         expect(screen.getByTestId('id')).toHaveAttribute(
             'data-custom',
             'extra',
         );
+        expect(screen.getByTestId('id')).toHaveAttribute('data-moonstone', 'Accordion');
     });
 
     it('should display nothing when the component has no children', () => {
@@ -107,6 +108,22 @@ describe('Accordion', () => {
 
             expect(screen.queryByText('content 01')).not.toBeInTheDocument();
             expect(screen.getByText('content 02')).toBeInTheDocument();
+        });
+
+        it('should stay controlled with no item open when given `openedItem={null}`', async () => {
+            const user = userEvent.setup();
+            const onSetOpenedItem = vi.fn();
+
+            render(
+                <Accordion openedItem={null} onSetOpenedItem={onSetOpenedItem}>
+                    <AccordionItem id="1" label="item 01">content 01</AccordionItem>
+                    <AccordionItem id="2" label="item 02">content 02</AccordionItem>
+                </Accordion>,
+            );
+            await user.click(screen.getByRole('button', { name: 'item 01' }));
+
+            expect(onSetOpenedItem).toHaveBeenCalledWith('1');
+            expect(screen.queryByRole('region')).not.toBeInTheDocument();
         });
     });
 });

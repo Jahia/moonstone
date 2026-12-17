@@ -14,11 +14,12 @@ describe('Breadcrumb', () => {
 
     it('should display additional attributes', () => {
         render(
-            <Breadcrumb data-custom="extra" data-testid="breadcrumb">
+            <Breadcrumb data-custom="extra" data-moonstone="Foo" data-testid="breadcrumb">
                 <BreadcrumbItem label="item 1" onClick={() => null}/>
             </Breadcrumb>,
         );
         expect(screen.getByTestId('breadcrumb')).toHaveAttribute('data-custom', 'extra');
+        expect(screen.getByTestId('breadcrumb')).toHaveAttribute('data-moonstone', 'Breadcrumb');
     });
 
     it('should keep the aria-current of the last item', () => {

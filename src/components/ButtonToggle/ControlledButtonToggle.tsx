@@ -18,14 +18,14 @@ const ControlledButtonToggleForwardRef: React.ForwardRefRenderFunction<HTMLButto
     iconStart,
     iconEnd,
     className,
-    onChange = () => undefined,
+    onChange,
     onClick,
     ...props
 }, ref) => {
     const handleOnClick: React.MouseEventHandler = (e) => {
         onClick?.(e);
         if (!isDisabled && !isLoading) {
-            onChange(e, !isPressed);
+            onChange?.(e, !isPressed);
         }
     };
 
@@ -44,6 +44,7 @@ const ControlledButtonToggleForwardRef: React.ForwardRefRenderFunction<HTMLButto
                 className,
             )}
             data-loading={isLoading}
+            data-moonstone="ControlledButtonToggle"
             icon={iconStart}
             iconEnd={iconEnd}
             label={label}

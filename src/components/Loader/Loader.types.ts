@@ -1,3 +1,5 @@
+export const loaderSizes = ['small', 'medium', 'big'] as const;
+
 export type LoaderProps = Omit<React.ComponentPropsWithoutRef<'svg'>, 'className'> & {
     /**
      * Additional classname
@@ -7,7 +9,7 @@ export type LoaderProps = Omit<React.ComponentPropsWithoutRef<'svg'>, 'className
     /**
      * Loader size
      */
-    size?: 'small' | 'medium' | 'big';
+    size?: typeof loaderSizes[number];
 
     /**
      * Whether the component should use reversed colors, it useful with dark background
@@ -15,7 +17,7 @@ export type LoaderProps = Omit<React.ComponentPropsWithoutRef<'svg'>, 'className
     isReversed?: boolean;
 
     /**
-     * Loader labels
+     * Texts of the component, shown on screen or read by screen readers. Translate them with the rest of the UI.
      */
     i18n?: {
         /**

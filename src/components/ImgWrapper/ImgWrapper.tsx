@@ -9,7 +9,7 @@ import type { ImgWrapperProps } from './ImgWrapper.types';
 export const ImgWrapper: React.FC<ImgWrapperProps> = ({
     alt,
     size = 'default',
-    className = '',
+    className,
     ...props
 }) => {
     if (alt === undefined) {
@@ -22,7 +22,7 @@ export const ImgWrapper: React.FC<ImgWrapperProps> = ({
         [`moonstone-icon_${size}`, icons[`moonstone-icon_${size}`]],
     );
     return (
-        <img {...props} alt={alt} className={classes}/>
+        <img {...props} alt={alt} className={classes} data-moonstone="ImgWrapper"/>
     );
 };
 

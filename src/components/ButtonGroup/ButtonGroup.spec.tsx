@@ -66,12 +66,13 @@ describe('ButtonGroup', () => {
 
     it('should add additional attribute', () => {
         render(
-            <ButtonGroup data-custom="extra">
+            <ButtonGroup data-custom="extra" data-moonstone="Foo">
                 <Button label="One" onClick={() => null}/>
                 <Button label="One" onClick={() => null}/>
             </ButtonGroup>,
         );
         expect(screen.getByRole('group')).toHaveAttribute('data-custom', 'extra');
+        expect(screen.getByRole('group')).toHaveAttribute('data-moonstone', 'ButtonGroup');
     });
 
     it('should forward the ref to the group', () => {

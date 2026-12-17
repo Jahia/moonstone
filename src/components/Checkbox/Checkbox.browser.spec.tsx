@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { useState } from 'react';
 import { userEvent } from 'vitest/browser';
 
+import { checkboxSizes } from './Checkbox.types';
 import { Checkbox } from './index';
 
 const IndeterminateCheckbox = ({ onChange }: { readonly onChange: (checked: boolean) => void }) => {
@@ -100,7 +101,7 @@ describe('Checkbox keyboard', () => {
 });
 
 describe('Checkbox pointer', () => {
-    it.each(['default', 'big'] as const)('checks with a click 1px inside the 24px target around a %s box', async (size) => {
+    it.each(checkboxSizes)('checks with a click 1px inside the 24px target around a %s box', async (size) => {
         render(<div style={{ padding: 8 }}><Checkbox aria-label="Accept" size={size} value="a"/></div>);
         const checkbox = screen.getByRole('checkbox');
         const { width, height } = checkbox.getBoundingClientRect();

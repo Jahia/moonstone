@@ -1,19 +1,21 @@
-import markdownNotes from './FieldSelector.md';
+import markdownNotes from './FieldSelector.md?raw';
 import { FieldSelector } from './index';
-import { Button, Dropdown, Input, RadioGroup, RadioItem } from '~/components';
+import { Button, Dropdown, Field, Input } from '~/components';
+import { dropdownData } from '~/data';
 import { Close, MoreVert } from '~/icons';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-const meta: Meta<typeof FieldSelector> = {
-    title: 'Components/Field/FieldSelector',
+const meta = {
+    title: 'Components/FieldSelector',
     component: FieldSelector,
     tags: ['beta'],
 
     parameters: {
         layout: 'padded',
         actions: { argTypesRegex: '^on.*' },
-        notes: { markdown: markdownNotes },
+        componentSubtitle: 'One row of a Field, holding a single control.',
+        docs: { description: { component: markdownNotes } },
     },
     argTypes: {
 
@@ -24,37 +26,40 @@ const meta: Meta<typeof FieldSelector> = {
             control: false,
         },
     },
-};
+} satisfies Meta<typeof FieldSelector>;
 export default meta;
 
-type Story = StoryObj<typeof FieldSelector>;
+type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {
+export const Default = {
+    args: {
+        selector: <Input/>,
+    },
+    render: args => (
+        <Field id="keyword" label="Keyword">
+            <FieldSelector {...args}/>
+        </Field>
+    ),
+} satisfies Story;
+
+export const Overview = {
+    args: {
+        selector: <Input/>,
+        buttons: <><Button aria-label="More actions" icon={<MoreVert/>}/><Button aria-label="Remove" icon={<Close/>}/></>,
+    },
+    render: args => (
+        <Field id="keyword" label="Keyword">
+            <FieldSelector {...args}/>
+        </Field>
+    ),
+} satisfies Story;
+
+export const WithDropdown = {
     args: {
         buttons: <><Button aria-label="More actions" icon={<MoreVert/>}/><Button aria-label="Remove" icon={<Close/>}/></>,
-        selector: <Input placeholder="Input value" size="big"/>,
-    },
-};
-
-export const WithDropdown: Story = {
-    args: {
-        ...Default.args,
         selector: (
             <Dropdown
-                data={[
-                    {
-                        label: 'option 1',
-                        value: '1',
-                    },
-                    {
-                        label: 'option 2',
-                        value: '2',
-                    },
-                    {
-                        label: 'option 3 with very long long label label label label label label label label',
-                        value: '3',
-                    },
-                ]}
+                data={dropdownData}
                 label="Input value"
                 size="medium"
                 value=""
@@ -62,19 +67,4 @@ export const WithDropdown: Story = {
             />
         ),
     },
-};
-
-export const WithTextarea: Story = {
-    args: {
-        ...Default.args,
-        selector: <textarea placeholder="Input value" style={{ width: '100%' }}/>,
-    },
-};
-
-export const WithRadio: Story = {
-    args: {
-        ...Default.args,
-        buttons: <Button aria-label="Remove" icon={<Close/>}/>,
-        selector: <RadioGroup name="radio"><RadioItem id="radio1" label="Yes" value="Yes"/><RadioItem id="radio2" label="No" value="No"/></RadioGroup>,
-    },
-};
+} satisfies Story;

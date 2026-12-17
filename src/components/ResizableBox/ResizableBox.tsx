@@ -22,9 +22,9 @@ export const ResizableBox: React.FC<ResizableBoxProps> = ({
         width: '100%',
         height: 'auto',
     },
-    className = '',
+    className,
     size,
-    children = null,
+    children,
     onResizeStart,
     onResizing,
     onResizeStop,
@@ -112,6 +112,7 @@ export const ResizableBox: React.FC<ResizableBoxProps> = ({
     return (
         <Resizable
             className={clsx(className)}
+            data-moonstone="ResizableBox"
             defaultSize={defaultSize}
             enable={enableZones}
             handleClasses={

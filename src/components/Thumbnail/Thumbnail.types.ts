@@ -1,8 +1,12 @@
 import type React from 'react';
 
 export type ThumbnailSrc = string | React.ReactElement;
-export type ThumbnailSize = 'small' | 'default';
-export type ThumbnailVariant = 'preview' | 'icon';
+
+export const thumbnailSizes = ['small', 'default'] as const;
+export type ThumbnailSize = typeof thumbnailSizes[number];
+
+export const thumbnailVariants = ['preview', 'icon'] as const;
+export type ThumbnailVariant = typeof thumbnailVariants[number];
 
 // Extra props are spread on the root div
 export type ThumbnailProps = Omit<React.ComponentPropsWithoutRef<'div'>, 'className'> & {
@@ -12,7 +16,7 @@ export type ThumbnailProps = Omit<React.ComponentPropsWithoutRef<'div'>, 'classN
     alt?: string;
     /** Size: 'small' (40x40) or 'default' (46x46) @default 'default' */
     size?: ThumbnailSize;
-    /** Display variant: 'preview' (object-fit cover) or 'icon' (centered) @default 'preview' */
+    /** Display variant: 'preview' fills the area, cropping as needed; 'icon' is centered and not cropped @default 'preview' */
     variant?: ThumbnailVariant;
     /** Additional className */
     className?: string;

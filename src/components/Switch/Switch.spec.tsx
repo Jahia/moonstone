@@ -16,6 +16,7 @@ describe('Switch', () => {
             'data-custom',
             'test',
         );
+        expect(screen.getByRole('switch').parentElement).toHaveAttribute('data-moonstone', 'Switch');
     });
 
     it('should call onChange function with checked status', async () => {
@@ -107,5 +108,17 @@ describe('Switch', () => {
         render(<Switch checked aria-label="switch" ref={ref} onChange={vi.fn()}/>);
 
         expect(ref.current).toBe(screen.getByRole('switch'));
+    });
+
+    it('should not throw when clicked without onChange (controlled)', async () => {
+        const user = userEvent.setup();
+        const onError = vi.fn();
+        window.addEventListener('error', onError);
+
+        render(<Switch checked aria-label="switch"/>);
+        await user.click(screen.getByRole('switch'));
+
+        window.removeEventListener('error', onError);
+        expect(onError).not.toHaveBeenCalled();
     });
 });

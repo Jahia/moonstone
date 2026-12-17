@@ -11,7 +11,7 @@ import styles from './Header.module.scss';
 
 export const Header: React.FC<HeaderProps> = ({
     title,
-    search = null,
+    search,
     mainActions,
     status,
     contentType,
@@ -31,7 +31,7 @@ export const Header: React.FC<HeaderProps> = ({
     }
 
     return (
-        <header className={clsx('moonstone-header', styles['moonstone-header'], className)} {...props}>
+        <header className={clsx('moonstone-header', styles['moonstone-header'], className)} {...props} data-moonstone="Header">
             {/* Main area */}
             <div
                 className={clsx(

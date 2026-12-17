@@ -9,7 +9,7 @@ export const Separator: React.FC<SeparatorProps> = ({
     size = 'full',
     spacing = 'small',
     variant = 'horizontal',
-    invisible = null,
+    invisible,
     className,
     ...props
 }) => {
@@ -25,6 +25,7 @@ export const Separator: React.FC<SeparatorProps> = ({
                 invisible && [`moonstone-invisible_${invisible}`, styles[`moonstone-invisible_${invisible}`]],
                 className,
             )}
+            data-moonstone="Separator"
         />
     );
 };
