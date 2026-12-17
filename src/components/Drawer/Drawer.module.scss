@@ -7,7 +7,7 @@
     overflow-y: auto;
 }
 
-.drawer[data-state='open'] {
+.drawer[data-state='open']:not(.renderedOpen) {
     animation: slide-in var(--drawer-animation-duration) cubic-bezier(0.39, 0.575, 0.565, 1) both; // easeOutSine
 }
 
@@ -36,7 +36,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .drawer[data-state='open'],
+    .drawer[data-state='open']:not(.renderedOpen),
     .drawer[data-state='closed'] {
         animation: none;
     }
