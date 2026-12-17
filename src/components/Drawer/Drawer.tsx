@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useState} from 'react';
 import clsx from 'clsx';
 import type {PolymorphicComponent} from '~/types/Polymorphic.types';
 import type {BasicPaperProps, PaperProps} from '~/components/Paper/Paper.types';
@@ -22,12 +22,17 @@ export const Drawer = React.forwardRef(<C extends React.ElementType = 'aside'>({
     ref: React.Ref<HTMLElement>) => {
     const {isPresent, state} = usePresence(isOpen, ANIMATION_DURATION);
 
+    const [isRenderedOpen, setIsRenderedOpen] = useState(isOpen);
+    if (isRenderedOpen && !isOpen) {
+        setIsRenderedOpen(false);
+    }
+
     // The <C> resolved by Drawer's own polymorphism can't be statically verified against Paper's
     // independent <C> at the same time, so the merged prop bag is cast once as an escape hatch.
     const paperProps = {
         ref,
         component: component || 'aside',
-        className: clsx(styles.drawer, className),
+        className: clsx(styles.drawer, {[styles.renderedOpen]: isRenderedOpen}, className),
         ...props as BasicPaperProps,
         style: {...style, '--drawer-animation-duration': `${ANIMATION_DURATION}ms`} as React.CSSProperties,
         'data-state': state,
