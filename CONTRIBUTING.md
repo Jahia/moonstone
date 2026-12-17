@@ -47,12 +47,14 @@ On a pull request from a fork, the `update-screenshots` label does nothing, beca
 
 A release ships from `main`. On each push to `main`, the changelog bot updates the release pull request from the entries of `.chachalog/`. The merge of that pull request starts the Release workflow, which publishes the new version to npm and creates the GitHub release and its tag.
 
-A patch of an older version ships from its maintenance branch, named `<major>_<minor>_x`, such as `2_21_x`:
+A patch of an older version ships from its maintenance branch, named `<major>_<minor>_x`, such as `2_22_x`. The Maintenance branches ruleset protects each branch whose name matches `*_*_x`, except `release-*` and `chachalog-tmp-*`. The ruleset refuses a deletion and a force push, and it takes each change through a pull request that merges with a squash. Give no other branch a name that matches `*_*_x`, because the ruleset protects it too.
 
-1. Create the maintenance branch from the release commit of that version, if it does not exist yet. Its first pull request brings the `.github/workflows/release.yml` of `main`: an older one installs and builds in the job that publishes.
-2. Fix the bug on `main` first, then cherry-pick the fix and its `.chachalog/` entry into the maintenance branch through a pull request. When the code of `main` has changed too much, fix the bug on the maintenance branch only.
-3. From the Actions tab, run the Chachalog - Prepare Changelog workflow on the maintenance branch. The changelog bot opens the release pull request into that branch.
-4. Merge that pull request, then run the Release workflow on the maintenance branch from the Actions tab.
+1. If the maintenance branch does not exist yet, create it from the commit that npm published for the version. `npm view @jahia/moonstone@<version> gitHead` prints that commit. Do not use the tag of the version, because an older tag can point to another commit. For example, run `gh api -X POST repos/Jahia/moonstone/git/refs -f ref=refs/heads/2_22_x -f sha=<gitHead>`.
+2. Compare the workflows of the branch with the workflows of `main`. The release needs the `.github/workflows/release.yml` of `main`. The release pull request gets its checks only when `on-code-change.yml` and `pkg-pr-new.yml` have a `workflow_dispatch` trigger. The first pull request into the branch brings what is missing, and keeps each job that runs a script of the branch.
+3. Fix the bug on `main` first. Then cherry-pick the squash commit of the fix and its `.chachalog/` entry into the maintenance branch, through a pull request. When the code of `main` has changed too much, write the fix for the maintenance branch. To update its screenshots by hand, run the Update Visual Regression Screenshots workflow on the branch of that pull request.
+4. From the Actions tab, run the Chachalog - Prepare Changelog workflow on the maintenance branch. The changelog bot opens the release pull request into that branch.
+5. Merge that pull request, then run the Release workflow on the maintenance branch from the Actions tab. The workflow tags the commit that it publishes. When the patch is not the highest version, npm gets the patch under the tag `maintenance-<branch>`.
+6. Once npm has the patch, open a pull request into `main`. The pull request adds the section of the patch to `CHANGELOG.md`, and removes the `.chachalog/` entries that the patch shipped. When the version of `main` is lower than the patch, it also sets the `version` of `package.json` to the patch. The Release workflow runs on each push to `main`. With that version before npm has the patch, it would publish the code of `main` under that version.
 
 ## <a name="rules"></a> Coding Rules
 

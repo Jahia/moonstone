@@ -39,6 +39,7 @@ jobs:
 
     permissions:
       contents: read
+      pull-requests: read # the base of the pull request of the branch, in a manual run
 
     steps:
       # The pull request checks render the merge of the branch into its base branch.
@@ -46,8 +47,13 @@ jobs:
       - name: Check the branch holds its base branch
         env:
           GH_TOKEN: ${{ github.token }}
-          BASE_BRANCH: ${{ github.event.pull_request.base.ref || github.event.repository.default_branch }}
+          PR_BASE: ${{ github.event.pull_request.base.ref }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
+          # A manual run takes the base of the open pull request of the branch, or the default branch.
+          # --head matches the branch name only, so a fork can have an open pull request from the same name.
+          BASE_BRANCH=${PR_BASE:-$(gh pr list --head "$BRANCH" --state open --json baseRefName,isCrossRepository --jq 'map(select(.isCrossRepository | not))[0].baseRefName // empty')}
+          BASE_BRANCH=${BASE_BRANCH:-$DEFAULT_BRANCH}
           behind=$(gh api "repos/$GH_REPO/compare/$BASE_BRANCH...$HEAD_SHA" --jq .behind_by)
           if [ "$behind" != 0 ]; then
             echo "::error::Merge $BASE_BRANCH into $BRANCH first, then start the update again."
