@@ -3,4 +3,4 @@
 "@jahia/moonstone": patch
 ---
 
-Fixed `Drawer` sliding in when it is open by default (#1696)
+Fixed `Drawer` sliding in when it mounts open (#1696). To animate an opening, keep the Drawer rendered and toggle `isOpen`.

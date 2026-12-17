@@ -28,7 +28,6 @@ export const Drawer = React.forwardRef(<C extends React.ElementType = 'aside'>({
     ref: React.Ref<HTMLElement>) => {
     const { isPresent, state } = usePresence(isOpen, ANIMATION_DURATION);
 
-    // True from a first render with `isOpen` until the first close. Reset during render, like usePresence
     const [isRenderedOpen, setIsRenderedOpen] = useState(isOpen);
     if (isRenderedOpen && !isOpen) {
         setIsRenderedOpen(false);

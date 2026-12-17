@@ -77,26 +77,32 @@ describe('Drawer keyboard', () => {
 });
 
 describe('Drawer animation', () => {
-    const renderDrawer = (isOpen: boolean) => render(<Drawer isOpen={isOpen} aria-label="Side panel"><p>Drawer content</p></Drawer>);
-    const animationsOf = () => screen.getByRole('complementary', { name: 'Side panel' }).getAnimations() as CSSAnimation[];
+    const drawer = (isOpen: boolean) => <Drawer isOpen={isOpen} aria-label="Side panel"><p>Drawer content</p></Drawer>;
+    const animationNames = () => (screen.getByRole('complementary', { name: 'Side panel' }).getAnimations() as CSSAnimation[]).map(a => a.animationName);
 
     it('should not slide in when it is rendered open', () => {
-        renderDrawer(true);
-        expect(animationsOf()).toHaveLength(0);
+        render(drawer(true));
+        expect(animationNames()).toEqual([]);
+    });
+
+    it('should not slide in when it renders again while it stays open', () => {
+        const { rerender } = render(drawer(true));
+        rerender(drawer(true));
+        expect(animationNames()).toEqual([]);
     });
 
     it('should slide in when it opens', () => {
-        const { rerender } = renderDrawer(false);
-        rerender(<Drawer isOpen aria-label="Side panel"><p>Drawer content</p></Drawer>);
-        expect(animationsOf().map(a => a.animationName)).toEqual([expect.stringContaining('slide-in')]);
+        const { rerender } = render(drawer(false));
+        rerender(drawer(true));
+        expect(animationNames()).toEqual([expect.stringContaining('slide-in')]);
     });
 
     it('should slide out, then in again, once it was rendered open', () => {
-        const { rerender } = renderDrawer(true);
-        rerender(<Drawer isOpen={false} aria-label="Side panel"><p>Drawer content</p></Drawer>);
-        expect(animationsOf().map(a => a.animationName)).toEqual([expect.stringContaining('slide-out')]);
-        rerender(<Drawer isOpen aria-label="Side panel"><p>Drawer content</p></Drawer>);
-        expect(animationsOf().map(a => a.animationName)).toEqual([expect.stringContaining('slide-in')]);
+        const { rerender } = render(drawer(true));
+        rerender(drawer(false));
+        expect(animationNames()).toEqual([expect.stringContaining('slide-out')]);
+        rerender(drawer(true));
+        expect(animationNames()).toEqual([expect.stringContaining('slide-in')]);
     });
 });
 
