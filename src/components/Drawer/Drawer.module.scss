@@ -36,7 +36,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .drawer[data-state='open'],
+    .drawer[data-state='open']:not(.renderedOpen),
     .drawer[data-state='closed'] {
         animation: none;
     }
