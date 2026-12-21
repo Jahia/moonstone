@@ -76,6 +76,36 @@ describe('Drawer keyboard', () => {
     });
 });
 
+describe('Drawer animation', () => {
+    const drawer = (isOpen: boolean) => <Drawer isOpen={isOpen} aria-label="Side panel"><p>Drawer content</p></Drawer>;
+    const animationNames = () => (screen.getByRole('complementary', { name: 'Side panel' }).getAnimations() as CSSAnimation[]).map(a => a.animationName);
+
+    it('should not slide in when it is rendered open', () => {
+        render(drawer(true));
+        expect(animationNames()).toEqual([]);
+    });
+
+    it('should not slide in when it renders again while it stays open', () => {
+        const { rerender } = render(drawer(true));
+        rerender(drawer(true));
+        expect(animationNames()).toEqual([]);
+    });
+
+    it('should slide in when it opens', () => {
+        const { rerender } = render(drawer(false));
+        rerender(drawer(true));
+        expect(animationNames()).toEqual([expect.stringContaining('slide-in')]);
+    });
+
+    it('should slide out, then in again, once it was rendered open', () => {
+        const { rerender } = render(drawer(true));
+        rerender(drawer(false));
+        expect(animationNames()).toEqual([expect.stringContaining('slide-out')]);
+        rerender(drawer(true));
+        expect(animationNames()).toEqual([expect.stringContaining('slide-in')]);
+    });
+});
+
 // The 2.21.1 fix was lost once on main (app-shell#409)
 describe('Drawer styles', () => {
     it('lets its consumer set its width, with no min-width of 100%', () => {
