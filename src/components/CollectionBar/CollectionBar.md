@@ -1,10 +1,10 @@
 ## Example
 ```jsx
-import {FilterBar} from '@jahia/moonstone';
+import {CollectionBar} from '@jahia/moonstone';
 
-<FilterBar aria-label="Label">
+<CollectionBar aria-label="Label">
     <YourContent/>
-</FilterBar>
+</CollectionBar>
 ```
 
 ## Do

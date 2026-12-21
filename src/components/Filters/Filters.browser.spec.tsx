@@ -4,7 +4,7 @@ import { vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 
 import { Filters } from './index';
-import { DateTimeInput, Drawer, FilterBar, Modal, SearchInput } from '~/components';
+import { CollectionBar, DateTimeInput, Drawer, Modal, SearchInput } from '~/components';
 
 const renderFilters = () => (
     <Filters
@@ -232,14 +232,14 @@ describe('Filters popup', () => {
     });
 });
 
-describe('Filters in a wide FilterBar', () => {
+describe('Filters in a wide CollectionBar', () => {
     // Case 1 of the issue: the filters on the left, the column button at the right end
     it('puts the end blocks at the right end of the bar', () => {
         render(
             <div style={{ width: 800 }}>
-                <FilterBar aria-label="Filters" end={<button type="button">End</button>}>
+                <CollectionBar aria-label="Filters" end={<button type="button">End</button>}>
                     {renderFilters()}
-                </FilterBar>
+                </CollectionBar>
             </div>,
         );
         const bar = screen.getByRole('group', { name: 'Filters' });
@@ -251,13 +251,13 @@ describe('Filters in a wide FilterBar', () => {
     });
 });
 
-describe('Filters in a narrow FilterBar', () => {
+describe('Filters in a narrow CollectionBar', () => {
     it('wraps: the end blocks go below the filters', () => {
         render(
             <div style={{ width: 320 }}>
-                <FilterBar aria-label="Filters" end={<button style={{ width: 200 }} type="button">End</button>}>
+                <CollectionBar aria-label="Filters" end={<button style={{ width: 200 }} type="button">End</button>}>
                     {renderFilters()}
-                </FilterBar>
+                </CollectionBar>
             </div>,
         );
         const bar = screen.getByRole('group', { name: 'Filters' });
@@ -291,7 +291,7 @@ describe('Filters pointer', () => {
     });
 });
 
-describe('FilterBar search', () => {
+describe('CollectionBar search', () => {
     // The product sets the width of a SearchInput with a class of its own, which reaches the root of the SearchInput
     it('gives a SearchInput the width of a class of the product, in end and in children', () => {
         const style = document.createElement('style');
@@ -299,10 +299,10 @@ describe('FilterBar search', () => {
         document.head.append(style);
         const search = <SearchInput aria-label="Search" className="productSearch" value="" onChange={() => undefined}/>;
 
-        const { rerender } = render(<FilterBar aria-label="Filters" end={search}/>);
+        const { rerender } = render(<CollectionBar aria-label="Filters" end={search}/>);
         expect(screen.getByRole('search').getBoundingClientRect().width).toBe(320);
 
-        rerender(<FilterBar aria-label="Filters">{search}</FilterBar>);
+        rerender(<CollectionBar aria-label="Filters">{search}</CollectionBar>);
         expect(screen.getByRole('search').getBoundingClientRect().width).toBe(320);
         style.remove();
     });

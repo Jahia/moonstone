@@ -3,4 +3,4 @@
 "@jahia/moonstone": minor
 ---
 
-Add `FilterBar`, `Filters` and `ColumnChooser` in beta (#1623)
+Add `CollectionBar`, `Filters` and `ColumnChooser` in beta (#1623)

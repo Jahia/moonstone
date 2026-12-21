@@ -5,7 +5,7 @@ import markdownNotes from './Filters.md?raw';
 import { dateFilter, dateRangeFilter, Filters, numberFilter, optionsFilter, textFilter, toggleFilter } from './index';
 import { CheckboxGroup, CheckboxItem, Input } from '~/components';
 import { filtersData, filtersDataOptions, filtersDataValues } from '~/data';
-import { filterBarStatuses } from '~/data/filterBar';
+import { collectionBarStatuses } from '~/data/collectionBar';
 import { Publish } from '~/icons';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
@@ -94,7 +94,7 @@ export const ControlledFilters = {
                                 name="status"
                                 onChange={(_event, value, checked) => setStatuses(checked ? [...statuses, value] : statuses.filter(status => status !== value))}
                             >
-                                {filterBarStatuses.map(status => (
+                                {collectionBarStatuses.map(status => (
                                     <CheckboxItem checked={statuses.includes(status)} key={status} label={status} value={status}/>
                                 ))}
                             </CheckboxGroup>

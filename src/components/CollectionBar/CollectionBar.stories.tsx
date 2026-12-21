@@ -1,25 +1,25 @@
 import { useState } from 'react';
 
-import markdownNotes from './FilterBar.md?raw';
-import { FilterBar } from './index';
+import markdownNotes from './CollectionBar.md?raw';
+import { CollectionBar } from './index';
 import { CheckboxGroup, CheckboxItem, ColumnChooser, CustomDropdown, DataTable, Dropdown, Filters, Input, MenuItem, SearchInput, Separator, Thumbnail, Typography } from '~/components';
 import { columnChooserData, filtersData } from '~/data';
+import { collectionBarStatuses, filterUsers } from '~/data/collectionBar';
 import { dataColumnsUser, tableFlat } from '~/data/dataTable';
-import { filterBarStatuses, filterUsers } from '~/data/filterBar';
 import { ArrowDown, ArrowUp, Person, Publish } from '~/icons';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { DataUser } from '~/data/dataTable';
 
 const meta = {
-    title: 'Components/FilterBar',
-    component: FilterBar,
+    title: 'Components/CollectionBar',
+    component: CollectionBar,
     tags: ['beta'],
     parameters: {
         componentSubtitle: 'The controls that filter and arrange a set of items.',
         docs: { description: { component: markdownNotes } },
     },
-} satisfies Meta<typeof FilterBar>;
+} satisfies Meta<typeof CollectionBar>;
 export default meta;
 
 type Story = StoryObj<typeof meta>;
@@ -41,7 +41,7 @@ export const ControlledAboveADataTable = {
 
         return (
             <>
-                <FilterBar
+                <CollectionBar
                     {...args}
                     end={(
                         <>
@@ -66,7 +66,7 @@ export const ControlledAboveADataTable = {
                                         name="status"
                                         onChange={(_event, value, checked) => setStatuses(checked ? [...statuses, value] : statuses.filter(status => status !== value))}
                                     >
-                                        {filterBarStatuses.map(status => (
+                                        {collectionBarStatuses.map(status => (
                                             <CheckboxItem checked={statuses.includes(status)} key={status} label={status} value={status}/>
                                         ))}
                                     </CheckboxGroup>
@@ -95,7 +95,7 @@ export const ControlledAboveADataTable = {
                             setName('');
                         }}
                     />
-                </FilterBar>
+                </CollectionBar>
                 <DataTable
                     columns={columns.flatMap(key => dataColumnsUser.filter(column => column.key === key))}
                     data={rows as DataUser[]}
@@ -122,7 +122,7 @@ export const ControlledAboveThumbnails = {
 
         return (
             <>
-                <FilterBar
+                <CollectionBar
                     {...args}
                     end={(
                         <>
@@ -160,7 +160,7 @@ export const ControlledAboveThumbnails = {
                             ),
                         }]}
                     />
-                </FilterBar>
+                </CollectionBar>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--moon-spacing-medium)' }}>
                     {rows.map(row => (
                         <div key={row.id} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--moon-spacing-small)', width: 120 }}>

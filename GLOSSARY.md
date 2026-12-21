@@ -10,9 +10,9 @@ _Avoid_: Logic, business logic
 
 ## Collections
 
-**Filter bar**:
+**Collection bar**:
 The optional row above a set of items that lays out its blocks, the same way in every product.
-_Avoid_: Collection bar, toolbar
+_Avoid_: Filter bar, toolbar
 
 **Block**:
 A control placed in the bar above a set of items, such as the filters, a search field or the column choice.

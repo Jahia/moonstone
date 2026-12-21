@@ -1,6 +1,6 @@
 import type React from 'react';
 
-export type FilterBarProps = Omit<React.ComponentPropsWithoutRef<'div'>, 'className' | 'children'> & {
+export type CollectionBarProps = Omit<React.ComponentPropsWithoutRef<'div'>, 'className' | 'children'> & {
     /**
      * Accessible name of the bar, which names the set of items it filters, such as 'History filters'
      */
