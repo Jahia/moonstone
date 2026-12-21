@@ -35,8 +35,12 @@ jobs:
         run: |
           yarn install --immutable
           yarn build
+      # npm records no gitHead for a tarball, which it reads outside the checkout. The tag step and
+      # step 1 of the maintenance procedure in CONTRIBUTING.md read it.
       - name: Pack
-        run: yarn pack --out "$RUNNER_TEMP/package.tgz"
+        run: |
+          npm pkg set gitHead="$GITHUB_SHA"
+          yarn pack --out "$RUNNER_TEMP/package.tgz"
       - name: Upload the package
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
@@ -92,7 +96,7 @@ jobs:
     needs: publish-npm
     runs-on: ubuntu-slim
     permissions:
-      contents: write # chachalog creates the GitHub Release and its tag
+      contents: write # the tag, and the GitHub Release that chachalog creates
     outputs:
       released_moonstone: ${{ steps.chachalog.outputs['released_@jahia/moonstone'] }}
     steps:
@@ -103,6 +107,18 @@ jobs:
       - uses: jdx/mise-action@7e36c90d9ab29c415a2384db3006f3ec8a8cc654 # v4.2.4
         with:
           cache: false
+      # chachalog names no commit, so GitHub would create the tag on the default branch. GitHub uses
+      # a tag that exists as it is. On a 404, gh exits non-zero.
+      - name: Tag the published commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="@jahia/moonstone@$(jq -r .version package.json)"
+          if ! gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --silent 2>/dev/null; then
+            # Right after a publish, npm can miss the version: this run then published it from GITHUB_SHA.
+            COMMIT=$(npm view "$TAG" gitHead 2>/dev/null || true)
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="${COMMIT:-$GITHUB_SHA}" --silent
+          fi
       - name: Create the GitHub Release
         id: chachalog
         run: npx chachalog@0.5.7 publish-release
