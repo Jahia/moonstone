@@ -1,11 +1,9 @@
 import { Pill } from './index';
 import markdownNotes from './Pill.md?raw';
-import { Language } from '~/icons';
 
-import type { PillProps } from './Pill.types';
-import type { StoryObj } from '@storybook/react-vite';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 
-export default {
+const meta = {
     title: 'Components/Pill',
     component: Pill,
     tags: ['test-dark-theme'],
@@ -15,16 +13,20 @@ export default {
         componentSubtitle: 'A dropdown item\'s extra detail.',
         docs: { description: { component: markdownNotes } },
     },
-};
+} satisfies Meta<typeof Pill>;
+export default meta;
 
-export const Default: StoryObj<PillProps> = {
-    args: {
-        children: 'ListItem label',
-    },
-};
+type Story = StoryObj<typeof meta>;
 
-export const IconContent: StoryObj<PillProps> = {
+export const Default = {
     args: {
-        children: <Language size="small"/>,
+        children: 'FR',
     },
-};
+} satisfies Story;
+
+export const Reversed = {
+    args: {
+        children: 'FR',
+        isReversed: true,
+    },
+} satisfies Story;

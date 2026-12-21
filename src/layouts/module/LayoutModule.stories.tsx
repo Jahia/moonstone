@@ -5,10 +5,11 @@ import {
     FakeSecondaryNavigation,
 } from '~/__storybook__/FakeComponents';
 
-import type { LayoutModuleProps } from './LayoutModule.types';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-export default {
+import '~/__storybook__/storybook.scss';
+
+const meta = {
     title: 'Layouts/LayoutModule',
     component: LayoutModule,
     parameters: {
@@ -23,34 +24,33 @@ export default {
             control: false,
         },
     },
-} as Meta<typeof LayoutModule>;
+} satisfies Meta<typeof LayoutModule>;
+export default meta;
 
-type Story = StoryObj<typeof LayoutModule>;
+type Story = StoryObj<typeof meta>;
 
-const Template = (args: LayoutModuleProps) => (
-    <div
-        style={{
-            width: '100vw',
-            height: '100vh',
-            display: 'flex',
-        }}
-    >
-        <LayoutModule
-            content={<FakeContent/>}
-            navigation={<FakeSecondaryNavigation/>}
-            {...args}
-        />
-    </div>
-);
-
-export const Default: Story = {
-    render: Template,
-};
-
-export const Loading: Story = {
-    render: Template,
-
+export const Default = {
     args: {
+        content: <FakeContent/>,
+    },
+} satisfies Story;
+
+export const Overview = {
+    args: {
+        content: <FakeContent/>,
+        navigation: <FakeSecondaryNavigation/>,
+    },
+    render: args => (
+        <section className="storyGrid">
+            <LayoutModule {...args}/>
+        </section>
+    ),
+} satisfies Story;
+
+export const Loading = {
+    args: {
+        content: <FakeContent/>,
+        navigation: <FakeSecondaryNavigation/>,
         isLoading: true,
     },
-};
+} satisfies Story;

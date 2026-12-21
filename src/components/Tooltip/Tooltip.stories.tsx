@@ -1,12 +1,14 @@
+import { screen, userEvent, within } from 'storybook/test';
+
 import { Tooltip } from './index';
 import markdownNotes from './Tooltip.md?raw';
 import placeholder from '~/__storybook__/assets/img-placeholder.jpg';
-import { Badge, Button, Chip, PrimaryNav, PrimaryNavItem, PrimaryNavItemsGroup } from '~/components';
+import { Button, PrimaryNav, PrimaryNavItem, PrimaryNavItemsGroup } from '~/components';
 import { Apps, Feather, Home, Person, Profile, Setting } from '~/icons';
 
-import type { Meta, StoryFn } from '@storybook/react-vite';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 
-export default {
+const meta = {
     title: 'Components/Tooltip',
     component: Tooltip,
     tags: ['new', 'overlay'],
@@ -18,78 +20,40 @@ export default {
         storysource: { disable: true },
         actions: { argTypesRegex: '^on.*' },
     },
-} as Meta<typeof Tooltip>;
+} satisfies Meta<typeof Tooltip>;
+export default meta;
 
-const Template: StoryFn<typeof Tooltip> = args => (
-    <Tooltip label="Tooltip" {...args}/>
-);
+type Story = StoryObj<typeof meta>;
 
-export const IconButtonTooltip = {
-    render: Template,
+export const Default = {
     args: {
         label: 'Home',
-        children: <Button aria-label="Home" icon={<Home/>} variant="outlined"/>,
+        children: <Button aria-label="Home" icon={<Home/>}/>,
     },
-};
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await userEvent.hover(canvas.getByRole('button', { name: 'Home' }));
+        await screen.findByRole('tooltip');
+    },
+} satisfies Story;
 
-export const ButtonTooltip = {
-    render: Template,
+export const PrimaryNavTooltip = {
     args: {
-        label: 'Home',
-        children: <Button icon={<Home/>} label="Home button" variant="outlined"/>,
+        label: 'Tooltip',
+        children: <Button aria-label="Home" icon={<Home/>}/>,
     },
-};
-
-export const DisabledButtonTooltip = {
-    render: Template,
-    args: {
-        children: <Button isDisabled icon={<Home/>} label="Disabled button" variant="outlined"/>,
-    },
-};
-
-export const LongTooltip = {
-    render: Template,
-    args: {
-        label: 'Very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very very long tooltip',
-        children: <Button aria-label="Home" icon={<Home/>} variant="outlined"/>,
-    },
-};
-
-export const ChipTooltip = {
-    render: Template,
-    args: {
-        children: <Chip icon={<Home/>} label="Chip"/>,
-    },
-};
-
-export const TextTooltip = {
-    render: Template,
-    args: {
-        label: 'That is a long text',
-        children: <p style={{ width: '400px', margin: 0 }}>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nunc dictum velit orci, a condimentum erat eleifend vel. Nam eu urna in libero gravida consequat nec non elit. Nulla maximus vestibulum mauris, quis volutpat metus rutrum ac. In eu libero a justo vulputate viverra at quis lacus. Duis volutpat sapien ac rhoncus elementum. Quisque id mollis tellus. Nunc sit amet magna hendrerit, convallis risus vitae, condimentum ante.</p>,
-    },
-};
-
-export const BadgeTooltip = {
-    render: Template,
-    args: {
-        children: <Badge label="Badge"/>,
-    },
-};
-
-export const PrimaryNavTooltip = () => {
-    return (
+    render: args => (
         <div style={{ transform: 'scale(1)', height: '100vh' }}>
             <PrimaryNav
                 bottom={(
                     <>
                         <PrimaryNavItemsGroup>
-                            <Tooltip label="Tooltip">
+                            <Tooltip {...args}>
                                 <PrimaryNavItem icon={<Profile/>} label="Another bottom item"/>
                             </Tooltip>
                         </PrimaryNavItemsGroup>
                         <PrimaryNavItemsGroup>
-                            <Tooltip label="Tooltip">
+                            <Tooltip {...args}>
                                 <PrimaryNavItem icon={<Setting/>} label="Bottom item"/>
                             </Tooltip>
                         </PrimaryNavItemsGroup>
@@ -100,7 +64,7 @@ export const PrimaryNavTooltip = () => {
                 top={(
                     <>
                         <PrimaryNavItemsGroup>
-                            <Tooltip label="Tooltip">
+                            <Tooltip {...args}>
                                 <PrimaryNavItem
                                     isSelected
                                     icon={<Apps/>}
@@ -109,13 +73,13 @@ export const PrimaryNavTooltip = () => {
                             </Tooltip>
                         </PrimaryNavItemsGroup>
                         <PrimaryNavItemsGroup>
-                            <Tooltip label="Tooltip">
+                            <Tooltip {...args}>
                                 <PrimaryNavItem
                                     icon={<Feather/>}
                                     label="Very very long long name with many characters"
                                 />
                             </Tooltip>
-                            <Tooltip label="Tooltip">
+                            <Tooltip {...args}>
                                 <PrimaryNavItem
                                     icon={<Person/>}
                                     label="My profile"
@@ -127,5 +91,10 @@ export const PrimaryNavTooltip = () => {
                 )}
             />
         </div>
-    );
-};
+    ),
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await userEvent.hover(canvas.getByRole('button', { name: 'NavItem selected' }));
+        await screen.findByRole('tooltip');
+    },
+} satisfies Story;
