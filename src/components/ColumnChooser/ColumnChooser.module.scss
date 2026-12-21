@@ -1,0 +1,69 @@
+@use '../../utils/index' as utils;
+
+$handle-width: 16px;
+
+.columnChooser_popover {
+    width: 280px;
+}
+
+.columnChooser_section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--moon-spacing-nano);
+}
+
+.columnChooser_list {
+    margin: 0;
+    padding: 0;
+
+    list-style: none;
+}
+
+// A row is as tall as a MenuItem, so that two checkboxes are far enough apart to be easy targets
+.columnChooser_row {
+    display: flex;
+    gap: var(--moon-spacing-nano);
+    align-items: center;
+    min-height: 32px;
+}
+
+.columnChooser_row_dragged {
+    opacity: 0.5;
+}
+
+// A line shows where the dragged column goes
+.columnChooser_row_dropBefore {
+    box-shadow: inset 0 2px 0 var(--moon-color-accent);
+}
+
+.columnChooser_row_dropAfter {
+    box-shadow: inset 0 -2px 0 var(--moon-color-accent);
+}
+
+.columnChooser_handle {
+    display: flex;
+    width: $handle-width;
+
+    cursor: grab;
+}
+
+// A hidden column has no handle: its checkbox stays under the checkboxes of the visible columns
+.columnChooser_row_indented {
+    padding-left: calc(#{$handle-width} + var(--moon-spacing-nano));
+}
+
+.columnChooser_checkbox {
+    flex: 1;
+    min-width: 0;
+}
+
+.columnChooser_announcement {
+    @include utils.visually-hidden;
+}
+
+.columnChooser_actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--moon-spacing-small);
+    justify-content: flex-end;
+}

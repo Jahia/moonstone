@@ -15,3 +15,5 @@ export * from './tableDataFlat';
 export * from './tableDataNested';
 export * from './tablePaginationDataFlat';
 export * from './searchContextInputData';
+export * from './columnChooserData';
+export * from './filtersData';
