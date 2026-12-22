@@ -11,17 +11,20 @@ export type FiltersSelectorContext<Value> = {
 
     /**
      * Changes the draft. The applied value stays the same until Apply
+     * @param draft - The new draft, or undefined to empty it.
      */
     setDraft: (draft: Value | undefined) => void;
 
     /**
-     * Applies the draft and closes the popup, as the Apply button does. Give it a value to apply that one instead:
-     * it also works after `close`, such as with the value picked in a dialog
+     * Applies the draft and closes the popup, as the Apply button does.
+     * It also applies the value it is given after `close`, such as the one picked in a dialog
+     * @param value - The value to apply in place of the draft. Without it, the draft is applied, and nothing changes after `close`.
      */
     apply: (value?: Value) => void;
 
     /**
-     * Drops the draft and closes the popup, as the Cancel button does. Call it before the selector opens its own dialog
+     * Drops the draft and closes the popup, as the Cancel button does. Call it before you open a dialog,
+     * and render that dialog outside `selector`, which is removed with the popup
      */
     close: () => void;
 };
@@ -38,12 +41,15 @@ type FiltersItemOf<Key extends string, Value> = {
     label: string;
 
     /**
-     * Texts of the value on the chip, such as `['published', 'modified']`. An empty list means that the filter has no value
+     * Texts of the value on the chip, such as `['published', 'modified']`. An empty list means that the filter has no value:
+     * while a text loads, return the raw value
+     * @param value - The applied value of the filter.
      */
-    getValueLabels: (value: Value) => string[];
+    getValueLabels: (value: Value) => ReadonlyArray<string>;
 
     /**
      * Controls that edit the draft, such as an Input or a CheckboxGroup, shown in the popup above Cancel and Apply
+     * @param context - The draft of the filter, and the functions that change it, apply it or drop it.
      */
     selector: (context: FiltersSelectorContext<Value>) => React.ReactNode;
 
@@ -54,7 +60,7 @@ type FiltersItemOf<Key extends string, Value> = {
     isDisplayedByDefault?: boolean;
 
     /**
-     * Key of the group that lists the filter in the Add filter menu
+     * Key of the group that lists the filter in the Add filter menu. A filter with no group comes last, with no title
      */
     group?: string;
 
@@ -68,7 +74,7 @@ type FiltersItemOf<Key extends string, Value> = {
  * One filter. `Values` gives the type of the value of each filter, by its key, such as `{status: string[]; path: string}`
  */
 export type FiltersItem<Values extends object> = {
-    [Key in keyof Values & string]: FiltersItemOf<Key, Values[Key]>
+    [Key in keyof Values & string]: FiltersItemOf<Key, Exclude<Values[Key], undefined>>
 }[keyof Values & string];
 
 /**
@@ -90,13 +96,19 @@ type FiltersValuesProps<Values extends object>
     = | {
         /** Applied value of each filter, by its key. A filter with no value has no key (controlled) */
         values: Partial<Values>;
-        /** Called with the values of every filter when the user applies or clears a filter, or clears all of them */
+        /**
+         * Called with the values of every filter when the user applies or clears a filter, or clears all of them
+         * @param values - The applied value of each filter, by its key. A filter with no value has no key.
+         */
         onValuesChange: (values: Partial<Values>) => void;
         defaultValues?: never;
     }
     | {
         values?: never;
-        /** Called with the values of every filter when the user applies or clears a filter, or clears all of them */
+        /**
+         * Called with the values of every filter when the user applies or clears a filter, or clears all of them
+         * @param values - The applied value of each filter, by its key. A filter with no value has no key.
+         */
         onValuesChange?: (values: Partial<Values>) => void;
         /**
          * Values applied at first, by the key of their filter (uncontrolled)
@@ -105,7 +117,7 @@ type FiltersValuesProps<Values extends object>
         defaultValues?: Partial<Values>;
     };
 
-export type FiltersProps<Values extends object> = Omit<React.ComponentPropsWithoutRef<'div'>, 'children' | 'className'> & {
+export type FiltersProps<Values extends object> = Omit<React.ComponentPropsWithoutRef<'div'>, 'children' | 'className' | 'defaultValue' | 'onChange'> & {
     /**
      * Filters, in the order of their chips
      */

@@ -43,20 +43,26 @@ export type ColumnChooserGroup = {
 
 type VisibleColumnsProps
     = | {
-        /** Keys of the visible columns, in display order (controlled) */
+        /** Keys of the visible columns, locked ones included, in display order (controlled) */
         visibleColumns: ReadonlyArray<string>;
-        /** Called with the keys of the visible columns, in display order, when the user shows, hides, moves or resets the columns */
+        /**
+         * Called when the user shows, hides, moves or resets the columns
+         * @param visibleColumns - The keys of the visible columns, locked ones included, in display order.
+         */
         onVisibleColumnsChange: (visibleColumns: string[]) => void;
     }
     | {
         visibleColumns?: never;
-        /** Called with the keys of the visible columns, in display order, when the user shows, hides, moves or resets the columns */
+        /**
+         * Called when the user shows, hides, moves or resets the columns
+         * @param visibleColumns - The keys of the visible columns, locked ones included, in display order.
+         */
         onVisibleColumnsChange?: (visibleColumns: string[]) => void;
     };
 
 export type ColumnChooserProps = Omit<React.ComponentPropsWithoutRef<'button'>, 'children' | 'className' | 'disabled'> & {
     /**
-     * Every column that the user can show or hide, in their default order
+     * Every column, locked ones included, in their default order
      */
     columns: ReadonlyArray<ColumnChooserColumn>;
 
