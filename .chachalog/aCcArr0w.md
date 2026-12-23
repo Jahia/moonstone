@@ -1,6 +1,8 @@
 ---
 # Allowed version bumps: patch, minor, major
-"@jahia/moonstone": patch
+"@jahia/moonstone": minor
 ---
 
-Move the focus between the `Accordion` headers with ArrowDown and ArrowUp (#1601)
+## Added
+
+Added ArrowDown and ArrowUp to `Accordion`. These keys move the focus between its headers. (#1601)

@@ -3,4 +3,6 @@
 "@jahia/moonstone": patch
 ---
 
-Set `aria-orientation="vertical"` on a vertical `Separator` (#1532)
+## Fixed
+
+Fixed `Separator` with `variant="vertical"`, which screen readers announced as horizontal. (#1532)

@@ -3,4 +3,6 @@
 "@jahia/moonstone": patch
 ---
 
-Fix the missing padding of the `CustomDropdown` menu in the products (#1755)
+## Fixed
+
+Fixed `CustomDropdown`, whose menu had no padding when the global stylesheet `legacy-global-bundle.css` was loaded. (#1755)

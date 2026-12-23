@@ -3,4 +3,6 @@
 "@jahia/moonstone": patch
 ---
 
-Fix the TypeScript errors on the `ButtonToggle`, `TreeView` and `Accordion` usages that the docs show (#1781)
+## Fixed
+
+Fixed `Accordion`, `ButtonToggle` and `TreeView`, whose types rejected three usages that the documentation shows. These usages are `openedItem={null}` on `Accordion`, an `onChange(event, isPressed)` handler on `ButtonToggle`, and `ul` attributes such as `aria-label` on `TreeView`. (#1781)

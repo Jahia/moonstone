@@ -1,6 +1,8 @@
 ---
 # Allowed version bumps: patch, minor, major
-"@jahia/moonstone": patch
+"@jahia/moonstone": minor
 ---
 
-Add a visible focus indicator on the `PrimaryNav` and `SecondaryNav` toggle buttons (#1422)
+## Changed
+
+Changed `PrimaryNav` and `SecondaryNav` so that their toggle buttons show a focus indicator. (#1422)

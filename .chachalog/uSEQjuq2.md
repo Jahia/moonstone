@@ -3,4 +3,6 @@
 "@jahia/moonstone": patch
 ---
 
-Fixed the 12-hour `TimeInput` and `DateTimeInput` so the time field no longer cuts the AM/PM selector (#1724).
+## Fixed
+
+Fixed `TimeInput` and `DateTimeInput`, whose 12-hour field cut the AM/PM selector with the global stylesheet. The field took the whole row. (#1724)

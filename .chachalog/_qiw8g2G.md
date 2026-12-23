@@ -3,4 +3,6 @@
 "@jahia/moonstone": patch
 ---
 
-Fixed warnings that filled the console on every render: each one now shows only once (#1636)
+## Fixed
+
+Fixed the console warnings of the components, which showed again on every render or key press. Each warning now shows once. (#1655)

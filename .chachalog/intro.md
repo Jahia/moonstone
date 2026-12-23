@@ -1,0 +1,1 @@
+This release makes the components usable with a keyboard and a screen reader. It also raises their color contrast to level AA of the Web Content Accessibility Guidelines (WCAG). Many components change their DOM, roles or keyboard behavior, so read "Changes that may break your tests or styles" before you upgrade. Your DOM snapshot tests will change too.
