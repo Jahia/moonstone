@@ -1,3 +1,5 @@
+@use "../../utils/mixins" as *;
+
 .moonstone-buttonGroup {
     &[data-variant="default"]:not([data-color="default"]) {
         gap: 1px;
@@ -31,5 +33,14 @@
         &:not(:first-child) {
             margin-left: -1px;
         }
+    }
+
+    // A neighbour touches it, so it needs its own 24 × 24 px target (WCAG 2.5.8)
+    &[data-size="small"] .moonstone-icon-button {
+        @include min-target-size;
+
+        position: relative;
+
+        width: 24px;
     }
 }
