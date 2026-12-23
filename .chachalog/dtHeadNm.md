@@ -3,4 +3,6 @@
 "@jahia/moonstone": minor
 ---
 
-Set `scope="col"` on the `DataTable` header cells, name the selection column "Selection", and name the custom columns of `renderRow` with `customColumnLabels` (#1577)
+## Added
+
+Added `scope="col"` to the header cells of `DataTable`. The selection column has the name "Selection", which `i18n.selectionColumnLabel` translates. The new `customColumnLabels` prop names the custom columns of `renderRow`. (#1577)

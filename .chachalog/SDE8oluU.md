@@ -3,4 +3,6 @@
 "@jahia/moonstone": minor
 ---
 
-Add a `data-icon` attribute with the icon name to every icon (#1464)
+## Added
+
+Added the `data-icon` attribute to each icon of the library. Its value is the name of the icon. The icons that you make with `toIconComponent` do not have it. (#1464)

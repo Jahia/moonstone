@@ -3,6 +3,10 @@
 "@jahia/moonstone": minor
 ---
 
-Fixed Tab and screen readers reaching the items of a closed `Menu` or a collapsed `SecondaryNav` (#1596).
-Fixed a `Menu` crash when its first child is `false`, `null` or text.
-Tests that look for these items now need to open the `Menu` or expand the `SecondaryNav` first.
+## Changes that may break your tests or styles
+
+Changed a closed `Menu` and a collapsed `SecondaryNav` so that Tab and screen readers no longer reach their content. Tests that look for this content must open the `Menu` or expand the `SecondaryNav` first. (#1596)
+
+## Fixed
+
+Fixed `Menu`, which crashed when `hasSearch` was not set and its first child was `false`, `null` or text. (#1596)

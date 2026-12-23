@@ -3,4 +3,6 @@
 "@jahia/moonstone": patch
 ---
 
-Fixed `Drawer` sliding in when it mounts open. To animate an opening, keep the Drawer rendered and toggle `isOpen` (#1696)
+## Fixed
+
+Fixed `Drawer` so that it no longer slides in when it is rendered already open. It now slides only when `isOpen` changes. To animate an opening, keep the `Drawer` rendered and toggle `isOpen`. (#1696)

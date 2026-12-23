@@ -3,4 +3,6 @@
 "@jahia/moonstone": minor
 ---
 
-The keyboard focus ring is now a double ring, with colors that follow the light and the reversed themes, so it shows clearly on every background (#1647)
+## Changed
+
+Changed the keyboard focus ring to a double ring. Its colors follow the light and the reversed themes, so the ring stays visible on more backgrounds. (#1647)

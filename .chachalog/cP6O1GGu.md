@@ -3,4 +3,6 @@
 "@jahia/moonstone": patch
 ---
 
-Fix `ref` not being forwarded on several components (#1466)
+## Fixed
+
+Fixed `Button`, `ButtonGroup`, `ButtonToggle`, `Checkbox`, `Switch`, `Tab`, `Textarea` and `TreeView`, whose `ref` stayed `null`. The `ref` of `Checkbox` and `Switch` points to the `<input>`. (#1466)

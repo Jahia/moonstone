@@ -1,6 +1,8 @@
 ---
 # Allowed version bumps: patch, minor, major
-"@jahia/moonstone": patch
+"@jahia/moonstone": minor
 ---
 
-The `EmptyData` title is now an `h3` heading (#1514)
+## Changes that may break your tests or styles
+
+Changed the title of `EmptyData` from a `<p>` to an `<h3>`. Its look does not change. If your tests or styles target the title as a `p`, target the `h3`. (#1514)

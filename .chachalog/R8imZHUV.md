@@ -3,4 +3,6 @@
 "@jahia/moonstone": minor
 ---
 
-Added Delete and Backspace to remove a `Tag` (#1545)
+## Added
+
+Added Delete and Backspace to the tags of a `Dropdown` with `values`. These keys remove the focused tag, as a click does. (#1545)
