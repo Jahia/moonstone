@@ -1,35 +1,22 @@
 import type React from 'react';
 
 /**
- * What the `selector` of a filter receives. The draft is the value that the user edits, before Apply
+ * What the `selector` of a filter receives. `Filters` holds the value that the user edits, and reports it only on Apply
  */
 export type FiltersSelectorContext<Value> = {
     /**
-     * Value being edited: the applied value when the popup opens, or undefined when the filter has none
+     * Value to show in the control: the applied value when the popup opens, or undefined when the filter has none
      */
-    draft: Value | undefined;
+    value: Value | undefined;
 
     /**
-     * Changes the draft. The applied value stays the same until Apply
-     * @param draft - The new draft, or undefined to empty it.
+     * Call it when the user changes the value in the control. The filter applies it only on Apply
+     * @param value - The new value, or undefined to empty it.
      */
-    setDraft: (draft: Value | undefined) => void;
-
-    /**
-     * Applies the draft and closes the popup, as the Apply button does.
-     * It also applies the value it is given after `close`, such as the one picked in a dialog
-     * @param value - The value to apply in place of the draft. Without it, the draft is applied, and nothing changes after `close`.
-     */
-    apply: (value?: Value) => void;
-
-    /**
-     * Drops the draft and closes the popup, as the Cancel button does. Call it before you open a dialog,
-     * and render that dialog outside `selector`, which is removed with the popup
-     */
-    close: () => void;
+    onChange: (value: Value | undefined) => void;
 };
 
-type FiltersItemOf<Key extends string, Value> = {
+type FiltersItemOf<Key extends string, Value, GroupKey extends string> = {
     /**
      * Unique key of the filter, which is also the key of its value in `values`
      */
@@ -48,10 +35,23 @@ type FiltersItemOf<Key extends string, Value> = {
     getValueLabels: (value: Value) => ReadonlyArray<string>;
 
     /**
-     * Controls that edit the draft, such as an Input or a CheckboxGroup, shown in the popup above Cancel and Apply
-     * @param context - The draft of the filter, and the functions that change it, apply it or drop it.
+     * Control of the filter, such as an Input or a CheckboxGroup, shown in the popup above Cancel and Apply
+     * @param context - The value to show in the control, and the function to call when it changes.
      */
     selector: (context: FiltersSelectorContext<Value>) => React.ReactNode;
+
+    /**
+     * Whether the value in the control can be applied, such as a start date before its end date. When it returns false,
+     * Apply is disabled. Not called with an empty value, which clears the filter
+     * @param value - The value in the control.
+     */
+    isValid?: (value: Value) => boolean;
+
+    /**
+     * Whether the filter is disabled: the user cannot change it or clear it, and it keeps its value
+     * @default false
+     */
+    isDisabled?: boolean;
 
     /**
      * Whether the chip always shows. When false, the user adds it with Add filter
@@ -60,9 +60,10 @@ type FiltersItemOf<Key extends string, Value> = {
     isDisplayedByDefault?: boolean;
 
     /**
-     * Key of the group that lists the filter in the Add filter menu. A filter with no group comes last, with no title
+     * Key of the group that lists the filter in the Add filter menu, one of the keys of `groups`.
+     * A filter with no group comes last, with no title
      */
-    group?: string;
+    group?: GroupKey;
 
     /**
      * Icon of the filter in the Add filter menu
@@ -71,20 +72,21 @@ type FiltersItemOf<Key extends string, Value> = {
 };
 
 /**
- * One filter. `Values` gives the type of the value of each filter, by its key, such as `{status: string[]; path: string}`
+ * One filter. `Values` gives the type of the value of each filter, by its key, such as `{status: string[]; path: string}`,
+ * and `GroupKey` the keys of the groups, such as `'article' | 'news'`
  */
-export type FiltersItem<Values extends object> = {
-    [Key in keyof Values & string]: FiltersItemOf<Key, Exclude<Values[Key], undefined>>
+export type FiltersItem<Values extends object, GroupKey extends string = never> = {
+    [Key in keyof Values & string]: FiltersItemOf<Key, Exclude<Values[Key], undefined>, GroupKey>
 }[keyof Values & string];
 
 /**
  * A group of filters in the Add filter menu, such as the fields of one content type
  */
-export type FiltersGroup = {
+export type FiltersGroup<GroupKey extends string = string> = {
     /**
      * Unique key of the group, which a filter gives in its `group`
      */
-    key: string;
+    key: GroupKey;
 
     /**
      * Title of the group
@@ -117,16 +119,16 @@ type FiltersValuesProps<Values extends object>
         defaultValues?: Partial<Values>;
     };
 
-export type FiltersProps<Values extends object> = Omit<React.ComponentPropsWithoutRef<'div'>, 'children' | 'className' | 'defaultValue' | 'onChange'> & {
+export type FiltersProps<Values extends object, GroupKey extends string = never> = Omit<React.ComponentPropsWithoutRef<'div'>, 'children' | 'className' | 'defaultValue' | 'onChange'> & {
     /**
      * Filters, in the order of their chips
      */
-    filters: ReadonlyArray<FiltersItem<Values>>;
+    filters: ReadonlyArray<FiltersItem<Values, NoInfer<GroupKey>>>;
 
     /**
      * Groups of the Add filter menu, in display order
      */
-    groups?: ReadonlyArray<FiltersGroup>;
+    groups?: ReadonlyArray<FiltersGroup<GroupKey>>;
 
     /**
      * Whether every chip, Add filter and Clear all are disabled
@@ -152,37 +154,27 @@ export type FiltersProps<Values extends object> = Omit<React.ComponentPropsWitho
          * aria-label of the clear button of a chip. `{{name}}` is replaced by the label of the filter
          * @default 'Clear the {{name}} filter'
          */
-        clearFilterLabel?: string;
+        clearFilterButton?: string;
         /**
-         * Label of the button that applies the draft of a filter
+         * Label of the button that applies the value of a filter
          * @default 'Apply'
          */
-        apply?: string;
+        applyButton?: string;
         /**
-         * Label of the button that drops the draft of a filter
+         * Label of the button that closes the popup of a filter without applying its value
          * @default 'Cancel'
          */
-        cancel?: string;
+        cancelButton?: string;
         /**
          * Label of the button that adds a filter
          * @default 'Add filter'
          */
-        addFilter?: string;
-        /**
-         * aria-label of the search field of the Add filter menu
-         * @default 'Search'
-         */
-        searchLabel?: string;
-        /**
-         * Text shown when the search of the Add filter menu matches no filter
-         * @default 'No results found.'
-         */
-        searchEmptyText?: string;
+        addFilterButton?: string;
         /**
          * Label of the button that clears every filter
          * @default 'Clear all'
          */
-        clearAll?: string;
+        clearAllButton?: string;
         /**
          * Text read by screen readers once Clear all has cleared the filters
          * @default 'Filters cleared'

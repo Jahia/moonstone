@@ -1,9 +1,9 @@
 import type React from 'react';
 
 /**
- * A column that the user shows, hides or moves
+ * A column that the user shows, hides or moves. `GroupKey` gives the keys of the groups, such as `'article' | 'news'`
  */
-export type ColumnChooserColumn = {
+export type ColumnChooserColumn<GroupKey extends string = never> = {
     /**
      * Unique key of the column, such as the key of a DataTable column
      */
@@ -21,19 +21,20 @@ export type ColumnChooserColumn = {
     isLocked?: boolean;
 
     /**
-     * Key of the group that lists the column while it is hidden. A column with no group goes to the available columns
+     * Key of the group that lists the column while it is hidden, one of the keys of `groups`.
+     * A column with no group goes to the available columns
      */
-    group?: string;
+    group?: GroupKey;
 };
 
 /**
  * A group of hidden columns, such as the fields of one content type
  */
-export type ColumnChooserGroup = {
+export type ColumnChooserGroup<GroupKey extends string = string> = {
     /**
      * Unique key of the group, which a column gives in its `group`
      */
-    key: string;
+    key: GroupKey;
 
     /**
      * Title of the group
@@ -50,6 +51,7 @@ type VisibleColumnsProps
          * @param visibleColumns - The keys of the visible columns, locked ones included, in display order.
          */
         onVisibleColumnsChange: (visibleColumns: string[]) => void;
+        defaultVisibleColumns?: never;
     }
     | {
         visibleColumns?: never;
@@ -58,24 +60,28 @@ type VisibleColumnsProps
          * @param visibleColumns - The keys of the visible columns, locked ones included, in display order.
          */
         onVisibleColumnsChange?: (visibleColumns: string[]) => void;
+        /**
+         * Keys of the columns visible at first, in display order (uncontrolled)
+         * @default the keys of every column
+         */
+        defaultVisibleColumns?: ReadonlyArray<string>;
     };
 
-export type ColumnChooserProps = Omit<React.ComponentPropsWithoutRef<'button'>, 'children' | 'className' | 'disabled'> & {
+export type ColumnChooserProps<GroupKey extends string = never> = Omit<React.ComponentPropsWithoutRef<'button'>, 'children' | 'className' | 'disabled'> & {
     /**
      * Every column, locked ones included, in their default order
      */
-    columns: ReadonlyArray<ColumnChooserColumn>;
+    columns: ReadonlyArray<ColumnChooserColumn<NoInfer<GroupKey>>>;
 
     /**
-     * Keys of the columns that Reset shows again, in display order. They are also the columns visible at first when uncontrolled
-     * @default the keys of every column
+     * Keys of the columns that the Reset button shows again, in display order. Without it, there is no Reset button
      */
-    defaultVisibleColumns?: ReadonlyArray<string>;
+    resetColumns?: ReadonlyArray<string>;
 
     /**
      * Groups of the hidden columns, in display order
      */
-    groups?: ReadonlyArray<ColumnChooserGroup>;
+    groups?: ReadonlyArray<ColumnChooserGroup<GroupKey>>;
 
     /**
      * Whether the button that opens the popup is disabled
@@ -91,7 +97,7 @@ export type ColumnChooserProps = Omit<React.ComponentPropsWithoutRef<'button'>, 
          * aria-label and tooltip of the button, and title of its popup
          * @default 'Choose the columns'
          */
-        buttonLabel?: string;
+        openButton?: string;
         /**
          * aria-label of the search field
          * @default 'Search columns'
@@ -106,22 +112,22 @@ export type ColumnChooserProps = Omit<React.ComponentPropsWithoutRef<'button'>, 
          * Title of the visible columns
          * @default 'Visible columns'
          */
-        visibleColumns?: string;
+        visibleGroupLabel?: string;
         /**
          * Title of the hidden columns that have no group
          * @default 'Available columns'
          */
-        availableColumns?: string;
+        availableGroupLabel?: string;
         /**
          * aria-label of the button that moves a column up. `{{name}}` is replaced by the label of the column
          * @default 'Move {{name}} up'
          */
-        moveUpLabel?: string;
+        moveUpButton?: string;
         /**
          * aria-label of the button that moves a column down. `{{name}}` is replaced by the label of the column
          * @default 'Move {{name}} down'
          */
-        moveDownLabel?: string;
+        moveDownButton?: string;
         /**
          * Text read by screen readers after a column moves. `{{name}}` is replaced by the label of the column, `{{position}}` by its new position
          * @default '{{name}} moved to position {{position}}'
@@ -131,7 +137,7 @@ export type ColumnChooserProps = Omit<React.ComponentPropsWithoutRef<'button'>, 
          * Label of the button that shows the default columns again
          * @default 'Reset'
          */
-        reset?: string;
+        resetButton?: string;
     };
 
     /**
