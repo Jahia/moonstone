@@ -54,8 +54,8 @@ type FiltersItemOf<Key extends string, Value, GroupKey extends string> = {
     isDisabled?: boolean;
 
     /**
-     * Whether the chip always shows. When false, the user adds it with Add filter
-     * @default false
+     * Whether the chip always shows. When false, the filter is in the Add filter menu until the user adds it or it has a value
+     * @default true
      */
     isDisplayedByDefault?: boolean;
 
