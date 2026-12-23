@@ -22,7 +22,7 @@ export type ColumnChooserColumn<GroupKey extends string = never> = {
 
     /**
      * Key of the group that lists the column while it is hidden, one of the keys of `groups`.
-     * A column with no group goes to the available columns
+     * A column with no group goes to the hidden columns
      */
     group?: GroupKey;
 };
@@ -115,9 +115,9 @@ export type ColumnChooserProps<GroupKey extends string = never> = Omit<React.Com
         visibleGroupLabel?: string;
         /**
          * Title of the hidden columns that have no group
-         * @default 'Available columns'
+         * @default 'Hidden columns'
          */
-        availableGroupLabel?: string;
+        hiddenGroupLabel?: string;
         /**
          * aria-label of the button that moves a column up. `{{name}}` is replaced by the label of the column
          * @default 'Move {{name}} up'
