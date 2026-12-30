@@ -90,4 +90,30 @@ describe('ColumnChooser', () => {
         await toggle('Author');
         expect(onVisibleColumnsChange).toHaveBeenLastCalledWith(['date', 'name', 'author']);
     });
+
+    it('should show the columns that match the search, whatever the case and the accents', async () => {
+        render(<ColumnChooser columns={[...columns, { key: 'owner', label: 'Propriété' }]} defaultVisibleColumns={['name']}/>);
+        await open();
+        await userEvent.type(screen.getByRole('searchbox', { name: 'Search columns' }), 'PROPRIETE');
+        expect(screen.getAllByRole('listitem')).toHaveLength(1);
+        expect(getNames('Hidden columns')).toEqual(['Propriété']);
+        await userEvent.clear(screen.getByRole('searchbox'));
+        expect(screen.getAllByRole('listitem')).toHaveLength(4);
+    });
+
+    it('should say when no column matches the search', async () => {
+        render(<ColumnChooser columns={columns}/>);
+        await open();
+        await userEvent.type(screen.getByRole('searchbox'), 'size');
+        expect(screen.getByRole('status')).toHaveTextContent('No column matches the search');
+    });
+
+    it('should let the user check the columns during a search, and not move them', async () => {
+        render(<ColumnChooser columns={columns}/>);
+        await open();
+        await userEvent.type(screen.getByRole('searchbox'), 'auth');
+        expect(screen.getByRole('button', { name: 'Move Author up' })).toBeDisabled();
+        await toggle('Author');
+        expect(getNames('Hidden columns')).toEqual(['Author']);
+    });
 });

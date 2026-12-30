@@ -3,6 +3,8 @@ import React, { useId, useRef, useState } from 'react';
 
 import { ColumnChooserRow } from './ColumnChooserRow';
 import { Button } from '~/components/Button';
+import { WithoutField } from '~/components/Field/Field.context';
+import { SearchInput } from '~/components/Input';
 import { Typography } from '~/components/Typography';
 import { ArrowDown, ArrowUp, HandleDrag } from '~/icons';
 
@@ -15,11 +17,15 @@ type ColumnChooserPopupProps = Pick<ColumnChooserProps, 'columns' | 'i18n'> & {
     readonly onChange: (visibleKeys: string[]) => void;
 };
 
+// Without case or accents
+const simplify = (text: string) => text.normalize('NFD').replaceAll(/\p{Diacritic}/gu, '').toLowerCase();
+
 export const ColumnChooserPopup = ({
     columns, visibleKeys, i18n, onChange,
 }: ColumnChooserPopupProps) => {
     const baseId = useId();
     const focusIds = useRef<string[]>([]);
+    const [search, setSearch] = useState('');
     const [announcement, setAnnouncement] = useState('');
     const [draggedKey, setDraggedKey] = useState<string | null>(null);
     // The visible column whose place the dragged one takes
@@ -31,6 +37,13 @@ export const ColumnChooserPopup = ({
     const visibleColumns = [...new Set([...lockedColumns.map(column => column.key), ...visibleKeys])]
         .map(key => columns.find(column => column.key === key))
         .filter(Boolean);
+
+    const query = simplify(search.trim());
+
+    const changeSearch = (text: string) => {
+        setSearch(text);
+        setAnnouncement('');
+    };
 
     const getId = (column: ColumnChooserColumn) => `${baseId}-column-${column.key}`;
 
@@ -67,7 +80,10 @@ export const ColumnChooserPopup = ({
         }
     };
 
-    const getMoveProps = (column: ColumnChooserColumn, index: number) => {
+    const getMoveProps = (column: ColumnChooserColumn) => {
+        const index = visibleColumns.indexOf(column);
+        // A search hides the neighbours of the column
+        const isFixed = column.isLocked || query !== '';
         const getLabel = (text: string) => text.replaceAll('{{name}}', () => column.label);
         return {
             className: clsx({
@@ -80,7 +96,7 @@ export const ColumnChooserPopup = ({
                 <span
                     aria-hidden="true"
                     className={styles.columnChooser_handle_icon}
-                    draggable={!column.isLocked}
+                    draggable={!isFixed}
                     onDragEnd={endDrag}
                     onDragStart={(e) => {
                         e.dataTransfer.effectAllowed = 'move';
@@ -96,7 +112,7 @@ export const ColumnChooserPopup = ({
             arrows: (
                 <>
                     <Button
-                        isDisabled={index <= lockedColumns.length}
+                        isDisabled={isFixed || index === lockedColumns.length}
                         aria-label={getLabel(i18n?.moveUpButton || 'Move {{name}} up')}
                         icon={<ArrowUp/>}
                         id={`${getId(column)}-up`}
@@ -104,7 +120,7 @@ export const ColumnChooserPopup = ({
                         onClick={() => move(column, index - 1)}
                     />
                     <Button
-                        isDisabled={column.isLocked || index === visibleColumns.length - 1}
+                        isDisabled={isFixed || index === visibleColumns.length - 1}
                         aria-label={getLabel(i18n?.moveDownButton || 'Move {{name}} down')}
                         icon={<ArrowDown/>}
                         id={`${getId(column)}-down`}
@@ -139,10 +155,23 @@ export const ColumnChooserPopup = ({
             label: i18n?.hiddenGroupLabel || 'Hidden columns',
             columns: columns.filter(column => !visibleColumns.includes(column)),
         },
-    ].filter(group => group.columns.length > 0);
+    ].map(group => ({
+        ...group,
+        columns: group.columns.filter(column => simplify(column.label).includes(query)),
+    })).filter(group => group.columns.length > 0);
+    const isEmpty = query !== '' && groups.length === 0;
 
     return (
         <>
+            {/* The search is not the control of a Field around the button */}
+            <WithoutField>
+                <SearchInput
+                    aria-label={i18n?.searchLabel || 'Search columns'}
+                    value={search}
+                    onChange={e => changeSearch(e.target.value)}
+                    onClear={() => changeSearch('')}
+                />
+            </WithoutField>
             <div
                 className={styles.columnChooser_groups}
                 onFocus={(e) => {
@@ -164,7 +193,7 @@ export const ColumnChooserPopup = ({
                                 }
                             }}
                         >
-                            {group.columns.map((column, index) => (
+                            {group.columns.map(column => (
                                 <ColumnChooserRow
                                     isVisible={visibleColumns.includes(column)}
                                     column={column}
@@ -172,7 +201,7 @@ export const ColumnChooserPopup = ({
                                     key={column.key}
                                     restoreFocus={restoreFocus}
                                     onToggle={() => toggle(column)}
-                                    {...(visibleColumns.includes(column) && getMoveProps(column, index))}
+                                    {...(visibleColumns.includes(column) && getMoveProps(column))}
                                 />
                             ))}
                         </ul>
@@ -180,7 +209,9 @@ export const ColumnChooserPopup = ({
                 ))}
             </div>
             {/* It stays mounted, so that a screen reader reads its new text */}
-            <div className={styles.columnChooser_announcement} role="status">{announcement}</div>
+            <div className={clsx(!isEmpty && styles.columnChooser_announcement)} role="status">
+                {isEmpty ? <Typography className={styles.columnChooser_empty} variant="caption">{i18n?.searchEmptyText || 'No column matches the search'}</Typography> : announcement}
+            </div>
         </>
     );
 };

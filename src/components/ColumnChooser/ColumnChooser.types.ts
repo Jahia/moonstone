@@ -68,6 +68,16 @@ export type ColumnChooserProps = Omit<React.ComponentPropsWithoutRef<'button'>, 
          */
         openButton?: string;
         /**
+         * aria-label of the search field
+         * @default 'Search columns'
+         */
+        searchLabel?: string;
+        /**
+         * Text shown when the search matches no column
+         * @default 'No column matches the search'
+         */
+        searchEmptyText?: string;
+        /**
          * Title of the visible columns
          * @default 'Visible columns'
          */
