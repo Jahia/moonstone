@@ -14,6 +14,11 @@
     min-width: 0;
 }
 
+// Keeps a long control inside the bar. No specificity: a control can set its own max-width
+:where(.collectionBar_start, .collectionBar_end) > :where(*) {
+    max-width: 100%;
+}
+
 .collectionBar_start {
     flex-grow: 1;
 }

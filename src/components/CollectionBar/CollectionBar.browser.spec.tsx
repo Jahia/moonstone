@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { userEvent } from 'vitest/browser';
 
 import { CollectionBar } from './index';
-import { Button, SearchInput } from '~/components';
+import { Button, Dropdown, SearchInput } from '~/components';
 
 import type { ReactNode } from 'react';
 
@@ -52,6 +52,14 @@ describe('CollectionBar', () => {
         for (const { left, right } of [box('Publication status'), box('Last modified by'), searchBox(), box('Columns')]) {
             expect(left).toBeGreaterThanOrEqual(barBox().left);
             expect(right).toBeLessThanOrEqual(barBox().right);
+        }
+    });
+
+    it('keeps a control longer than the bar inside it, on each side', () => {
+        renderBar(180, <Button label="A status with a name much longer than the bar"/>, <Dropdown data={[]} label="A column with a name much longer than the bar" value=""/>);
+        for (const { left, right } of [box('A status with a name much longer than the bar'), screen.getByRole('listbox').getBoundingClientRect()]) {
+            expect(left).toBeGreaterThanOrEqual(barBox().left + inset);
+            expect(right).toBeLessThanOrEqual(barBox().right - inset);
         }
     });
 
