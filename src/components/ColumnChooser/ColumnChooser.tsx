@@ -23,8 +23,8 @@ export const ColumnChooser: React.FC<ColumnChooserProps> = ({
     const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
     const [chosenColumns, setChosenColumns] = useState(defaultVisibleColumns);
     const openLabel = i18n?.openButton || 'Choose the columns';
-    const isButtonDisabled = isDisabled || columns.length === 0;
-    const isOpen = anchorEl !== null && !isButtonDisabled;
+    // Also while the button is disabled, so that a screen can disable it during a save
+    const isOpen = anchorEl !== null;
 
     const uniqueColumns = columns.filter(({ key }, index) => columns.findIndex(column => column.key === key) === index);
     if (uniqueColumns.length < columns.length) {
@@ -40,7 +40,7 @@ export const ColumnChooser: React.FC<ColumnChooserProps> = ({
                     {...mergeHandlers(props, {
                         onClick: (e: React.MouseEvent<HTMLElement>) => setAnchorEl(isOpen ? null : e.currentTarget),
                     })}
-                    isDisabled={isButtonDisabled}
+                    isDisabled={isDisabled || columns.length === 0}
                     aria-expanded={isOpen}
                     className={className}
                     data-moonstone="ColumnChooser"

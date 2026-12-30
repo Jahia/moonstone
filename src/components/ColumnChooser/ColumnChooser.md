@@ -34,3 +34,5 @@ import {ColumnChooser} from '@jahia/moonstone';
 
 ## Accessibility
 - Escape closes the popup and returns the focus to the button.
+- Tab past the last control of the popup closes it and moves the focus to the control after the button.
+- Shift+Tab before the first control of the popup closes it and returns the focus to the button.

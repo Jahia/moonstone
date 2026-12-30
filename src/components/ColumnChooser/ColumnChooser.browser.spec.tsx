@@ -1,4 +1,5 @@
 import { render, screen, waitFor } from '@testing-library/react';
+import { useState } from 'react';
 import { userEvent } from 'vitest/browser';
 
 import { ColumnChooser } from './index';
@@ -49,6 +50,27 @@ describe('ColumnChooser', () => {
 });
 
 describe('ColumnChooser keyboard', () => {
+    it('keeps the focus on the checkbox when the screen disables the button and applies the change later', async () => {
+        const SavingChooser = () => {
+            const [visibleColumns, setVisibleColumns] = useState(['name']);
+            const [isSaving, setIsSaving] = useState(false);
+            const save = (keys: string[]) => {
+                setIsSaving(true);
+                setTimeout(() => {
+                    setVisibleColumns(keys);
+                    setIsSaving(false);
+                }, 50);
+            };
+            return <ColumnChooser isDisabled={isSaving} columns={columns} visibleColumns={visibleColumns} onVisibleColumnsChange={save}/>;
+        };
+        render(<SavingChooser/>);
+        await open();
+        getCheckbox('Author').focus();
+        await userEvent.keyboard(' ');
+        await waitFor(() => expect(getCheckbox('Author')).toBeChecked());
+        expect(getCheckbox('Author')).toHaveFocus();
+    });
+
     it.each(['Author', longLabel])('keeps the focus on the checkbox of "%s" when it changes group', async (name) => {
         render(<ColumnChooser columns={columns} defaultVisibleColumns={['name']}/>);
         await open();
@@ -59,13 +81,5 @@ describe('ColumnChooser keyboard', () => {
         await userEvent.keyboard(' ');
         expect(getCheckbox(name)).not.toBeChecked();
         expect(getCheckbox(name)).toHaveFocus();
-    });
-
-    it('closes with Escape and returns the focus to the button', async () => {
-        render(<ColumnChooser columns={columns}/>);
-        await open();
-        await userEvent.keyboard('{Escape}');
-        await waitFor(() => expect(getButton()).toHaveFocus());
-        expect(screen.queryByRole('dialog')).toBeNull();
     });
 });

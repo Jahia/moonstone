@@ -30,7 +30,8 @@ export const ColumnChooserPopup = ({
         onChange(next.map(column => column.key));
     };
 
-    // A column that changes group gets a new checkbox: the focus of the old one falls on the body
+    // A column that changes group gets a new checkbox, and the focus falls on the body.
+    // Not in the handler of the change: the screen can apply it later, such as after a save
     const restoreFocus = () => {
         if (document.activeElement === document.body) {
             document.getElementById(focusedId.current)?.focus();
@@ -59,7 +60,7 @@ export const ColumnChooserPopup = ({
         >
             {groups.map(group => (
                 <div key={group.id}>
-                    <Typography id={group.id} variant="caption" weight="bold">{group.label}</Typography>
+                    <Typography component="h5" id={group.id} variant="caption" weight="bold">{group.label}</Typography>
                     <ul aria-labelledby={group.id} className={styles.columnChooser_list}>
                         {group.columns.map(column => (
                             <ColumnChooserRow

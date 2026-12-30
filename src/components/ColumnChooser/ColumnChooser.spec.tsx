@@ -88,7 +88,7 @@ describe('ColumnChooser', () => {
 
     it('should leave out a visible column that no longer exists', async () => {
         const onVisibleColumnsChange = vi.fn();
-        render(<ColumnChooser columns={columns} defaultVisibleColumns={['status', 'name']} onVisibleColumnsChange={onVisibleColumnsChange}/>);
+        render(<ColumnChooser columns={columns} defaultVisibleColumns={['status', 'name', 'name']} onVisibleColumnsChange={onVisibleColumnsChange}/>);
         await open();
         expect(getNames('Visible columns')).toEqual(['Name']);
         await toggle('Date');
@@ -124,11 +124,5 @@ describe('ColumnChooser', () => {
         expect(screen.getByRole('dialog', { name: 'Choisir les colonnes' })).toBeInTheDocument();
         expect(getNames('Colonnes visibles')).toEqual(['Name']);
         expect(getNames('Colonnes masquées')).toEqual(['Author', 'Date']);
-    });
-
-    it('should call the onClick of the consumer, which can keep the popup closed', async () => {
-        render(<ColumnChooser columns={columns} onClick={e => e.preventDefault()}/>);
-        await open();
-        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
 });

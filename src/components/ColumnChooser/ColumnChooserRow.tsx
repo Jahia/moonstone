@@ -3,6 +3,7 @@ import React, { useLayoutEffect, useRef, useState } from 'react';
 import { Checkbox } from '~/components/Checkbox';
 import { Tooltip } from '~/components/Tooltip';
 import { Typography } from '~/components/Typography';
+import { isTruncated } from '~/utils/helpers';
 
 import type { ColumnChooserColumn } from './ColumnChooser.types';
 
@@ -24,7 +25,7 @@ export const ColumnChooserRow = ({
 
     // Only the layout tells whether the name is cut
     useLayoutEffect(() => {
-        setIsCut(nameRef.current.scrollWidth > nameRef.current.clientWidth);
+        setIsCut(isTruncated(nameRef.current));
     }, [column.label]);
 
     // In the row, because adding the Tooltip of a cut name also replaces the checkbox
