@@ -222,7 +222,7 @@ const addPage = (folder: Folder): Folder => {
     return { ...folder, subRows: [...loaded, ...Array.from({ length: count }, (_, i) => toFolder(`${folder.id}.${loaded.length + i + 1}`))] };
 };
 
-export const LazySubRows: StoryObj<typeof DataTable<Folder>> = {
+export const ControlledLazySubRows: StoryObj<typeof DataTable<Folder>> = {
     render: () => {
         const [folders, setFolders] = useState<Folder[]>(() => ['1', '2'].map(toFolder));
         const [opened, setOpened] = useState<string[]>([]);
