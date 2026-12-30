@@ -8,6 +8,7 @@ describe('Collapsible', () => {
         render(
             <Collapsible
                 className="extra"
+                data-moonstone="Foo"
                 data-testid="moonstone-collapsible"
                 label="test"
             >
@@ -17,6 +18,7 @@ describe('Collapsible', () => {
         expect(screen.getByTestId('moonstone-collapsible')).toHaveClass(
             'extra',
         );
+        expect(screen.getByTestId('moonstone-collapsible')).toHaveAttribute('data-moonstone', 'Collapsible');
     });
 });
 
@@ -71,6 +73,18 @@ describe('UncontrolledCollapsible', () => {
         await user.click(screen.getByRole('button'));
 
         expect(onClick).toHaveBeenCalled();
+    });
+
+    it('should not throw when clicked without onClick', async () => {
+        const user = userEvent.setup();
+        const onError = vi.fn();
+        window.addEventListener('error', onError);
+
+        render(<Collapsible label="test">content here</Collapsible>);
+        await user.click(screen.getByRole('button'));
+
+        window.removeEventListener('error', onError);
+        expect(onError).not.toHaveBeenCalled();
     });
 });
 

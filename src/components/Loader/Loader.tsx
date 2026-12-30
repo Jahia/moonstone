@@ -8,7 +8,7 @@ import styles from './Loader.module.scss';
 export const Loader: React.FC<LoaderProps> = ({
     size,
     className,
-    isReversed = false,
+    isReversed,
     i18n,
     ...props
 }) => {
@@ -22,6 +22,7 @@ export const Loader: React.FC<LoaderProps> = ({
             )}
             role="status"
             {...props}
+            data-moonstone="Loader"
         >
             <circle
                 className={clsx(

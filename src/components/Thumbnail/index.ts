@@ -1,2 +1,2 @@
 export * from './Thumbnail';
-export * from './Thumbnail.types';
+export type { ThumbnailProps, ThumbnailSize, ThumbnailSrc, ThumbnailVariant } from './Thumbnail.types';

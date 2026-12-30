@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 
+export const bannerVariants = ['neutral', 'info', 'warning', 'danger'] as const;
+
 export type BannerProps = Omit<React.ComponentPropsWithRef<'div'>, 'className' | 'children'> & {
     /**
      * Title of the Banner
@@ -10,8 +12,9 @@ export type BannerProps = Omit<React.ComponentPropsWithRef<'div'>, 'className' |
      * Variant of the Banner. `warning` and `danger` banners are announced right away (`role="alert"`),
      * `neutral` and `info` politely (`role="status"`), which screen readers may skip when the banner
      * appears with its text: pass `role="alert"` when it must be read.
+     * @default 'neutral'
      */
-    variant?: 'neutral' | 'info' | 'warning' | 'danger';
+    variant?: typeof bannerVariants[number];
 
     /**
      * Children of the Banner

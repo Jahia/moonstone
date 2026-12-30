@@ -2,6 +2,9 @@ import React from 'react';
 
 import type { DataAttributes } from '~/types/DataAttributes.types';
 
+export const baseInputSizes = ['default', 'big'] as const;
+export const baseInputVariants = ['text', 'search', 'outlined', 'ghost'] as const;
+
 type BasicBaseInputProps = Omit<React.ComponentPropsWithRef<'input'>, 'size' | 'value' | 'role' | 'placeholder' | 'className'> & DataAttributes & {
     /**
      * ID of the input
@@ -20,16 +23,19 @@ type BasicBaseInputProps = Omit<React.ComponentPropsWithRef<'input'>, 'size' | '
 
     /**
      * Whether the component should be disabled
+     * @default false
      */
     isDisabled?: boolean;
 
     /**
      * Whether the input should be read-only. It's still submittable.
+     * @default false
      */
     isReadOnly?: boolean;
 
     /**
      * Whether the input should be focused when displayed.
+     * @default false
      */
     focusOnField?: boolean;
 
@@ -40,8 +46,9 @@ type BasicBaseInputProps = Omit<React.ComponentPropsWithRef<'input'>, 'size' | '
 
     /**
      * Whether the size of the input should be default or big
+     * @default 'default'
      */
-    size?: 'default' | 'big';
+    size?: typeof baseInputSizes[number];
 
     /**
      * Which icon to use at the beginning of the input
@@ -49,10 +56,11 @@ type BasicBaseInputProps = Omit<React.ComponentPropsWithRef<'input'>, 'size' | '
     icon?: React.ReactElement;
 
     /**
-     * Which icon to use at the beginning of the input
-     * @deprecated Values 'text' and 'search' use specific component instead
+     * Visual style of the field.
+     * @deprecated Use SearchInput instead of `search`, and Input instead of `text`. `ghost` will be removed: a field is always outlined.
+     * @default 'outlined'
      */
-    variant?: 'text' | 'search' | 'outlined' | 'ghost';
+    variant?: typeof baseInputVariants[number];
 
     /**
      * Whether the input should have a clear button. If onClear is not specified, clear button will set the value to empty value
@@ -60,7 +68,7 @@ type BasicBaseInputProps = Omit<React.ComponentPropsWithRef<'input'>, 'size' | '
     isShowClearButton?: boolean;
 
     /**
-     * Input labels
+     * Texts of the component, shown on screen or read by screen readers. Translate them with the rest of the UI.
      */
     i18n?: {
         /**
@@ -86,7 +94,7 @@ type BasicBaseInputProps = Omit<React.ComponentPropsWithRef<'input'>, 'size' | '
     onClick?: React.MouseEventHandler;
 
     /**
-     * @deprecated onKeyPress is deprecated and will be removed in a future release. You should use onKeyUp instead.
+     * @deprecated Use `onKeyUp` instead.
      */
     onKeyPress?: React.KeyboardEventHandler;
 
@@ -106,7 +114,7 @@ type BasicBaseInputProps = Omit<React.ComponentPropsWithRef<'input'>, 'size' | '
     onChange?: (event: React.ChangeEvent<HTMLInputElement>) => void;
 
     /**
-     * Function triggered on blur of the input (i.e., focussing away from the input)
+     * Function triggered on blur of the input, when the focus leaves it
      */
     onBlur?: (event: React.FocusEvent<HTMLInputElement>) => void;
 
@@ -146,6 +154,7 @@ type UncontrolledProps = {
 
     /**
      * Character to use as a separator
+     * @default '.'
      */
     separator?: '.' | ',';
 };

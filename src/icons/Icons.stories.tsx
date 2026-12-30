@@ -1,6 +1,6 @@
 import React from 'react';
 
-import markdownNotes from './Icons.md';
+import markdownNotes from './Icons.md?raw';
 import { Love } from '~/icons';
 import * as Icons from '~/icons/components';
 
@@ -49,15 +49,17 @@ export default {
 
     parameters: {
     // ComponentSubtitle: 'Icons',
-        notes: { markdown: markdownNotes },
+        docs: { description: { component: markdownNotes } },
     },
 
     excludeStories: ['IconWrapper'],
 };
 
 export const _Default = () => (
-    <section className="storyGrid">{displayIcons()}</section>
+    <section className="storyGrid storyGrid_dense">{displayIcons()}</section>
 );
+// The visual test screenshots the icons as a square: 11 columns of 22 rows
+_Default.parameters = { visual: { width: 1710 } };
 
 export const Colored = () => <Love color="red"/>;
 

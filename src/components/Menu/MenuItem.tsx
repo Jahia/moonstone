@@ -14,9 +14,9 @@ import styles from './MenuItem.module.scss';
 export const MenuItem: React.FC<MenuItemProps> = ({
     variant = 'default',
     isHover,
-    isSelected = false,
+    isSelected,
     isDisabled = false,
-    isHighlighted = false,
+    isHighlighted,
     iconStart,
     iconSize,
     iconEnd,
@@ -69,6 +69,7 @@ export const MenuItem: React.FC<MenuItemProps> = ({
                 onKeyDown: keys.onKeyDown,
                 onKeyUp: keys.onKeyUp,
             }) as ListItemProps}
+            data-moonstone="MenuItem"
         />
     );
 

@@ -2,11 +2,13 @@ import React from 'react';
 
 import type { TableCellProps } from '../TableCell';
 
+export const tableCellStatusColors = ['success', 'warning', 'danger', 'dark', 'default', 'info'] as const;
+
 export type TableCellStatusProps = Omit<TableCellProps, 'color' | 'children'> & {
     /**
      * Main status color.
      */
-    color: 'success' | 'warning' | 'danger' | 'dark' | 'default' | 'info';
+    color: typeof tableCellStatusColors[number];
 
     /**
      * Content of the status cell.

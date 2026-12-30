@@ -10,14 +10,14 @@ import styles from './PrimaryNavItem.module.scss';
 
 export const PrimaryNavItem: React.FC<PrimaryNavItemProps> = ({
     label = '',
-    icon = null,
-    className = null,
-    subtitle = null,
-    url = null,
-    button = null,
+    icon,
+    className,
+    subtitle,
+    url,
+    button,
     isSelected = false,
     onClick,
-    badge = null,
+    badge,
     'aria-describedby': ariaDescribedBy,
     ...props
 }) => {
@@ -52,6 +52,7 @@ export const PrimaryNavItem: React.FC<PrimaryNavItemProps> = ({
             )}
             title={label}
             {...props}
+            data-moonstone="PrimaryNavItem"
         >
             {/* The one interactive element of the item, a link or a button: it takes the description of a Tooltip */}
             <Typography

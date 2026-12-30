@@ -9,11 +9,11 @@ import type { ChipProps } from './Chip.types';
 import styles from './Chip.module.scss';
 
 export const Chip: React.FC<ChipProps> = ({
-    label = '',
+    label,
     color = 'default',
     variant = 'default',
-    icon = null,
-    isDisabled = false,
+    icon,
+    isDisabled,
     className,
     ...props
 }) => (
@@ -26,6 +26,7 @@ export const Chip: React.FC<ChipProps> = ({
             className,
         )}
         {...props}
+        data-moonstone="Chip"
     >
         {icon && <icon.type {...icon.props} className={clsx('moonstone-icon_small', icons['moonstone-icon_small'], icon.props.className)} size="small"/>}
         {label && <Typography isNowrap component="span" variant="caption" weight="semiBold">{label}</Typography>}

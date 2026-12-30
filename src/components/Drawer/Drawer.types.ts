@@ -14,12 +14,13 @@ export type BasicDrawerProps = PaperCustomProps & {
     children?: ReactNode;
 
     /**
-     * Whether the Drawer is open
+     * Whether the Drawer is open. A Drawer rendered open shows at once, with no slide-in: to animate the opening, keep the Drawer rendered and set `isOpen`.
+     * @default false
      */
     isOpen?: boolean;
 
     /**
-     * Called with `false` when Escape is pressed inside the Drawer. Escape closes it only when this callback is set
+     * Called with `false` when Escape is pressed inside the Drawer. Escape closes the Drawer only when this callback is set.
      */
     onOpenChange?: (open: boolean) => void;
 

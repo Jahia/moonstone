@@ -13,12 +13,13 @@ describe('NavItem', () => {
 
     it('should add extra attribute', () => {
         render(
-            <PrimaryNavItem data-custom="extra" data-testid="primaryNav-item"/>,
+            <PrimaryNavItem data-custom="extra" data-moonstone="Foo" data-testid="primaryNav-item"/>,
         );
         expect(screen.getByTestId('primaryNav-item')).toHaveAttribute(
             'data-custom',
             'extra',
         );
+        expect(screen.getByTestId('primaryNav-item')).toHaveAttribute('data-moonstone', 'PrimaryNavItem');
     });
 
     it('should add extra className', () => {
@@ -100,6 +101,18 @@ describe('NavItem', () => {
         await user.click(screen.getByText('test me'));
 
         expect(onClick).toHaveBeenCalled();
+    });
+
+    it('should not throw when clicked without onClick', async () => {
+        const user = userEvent.setup();
+        const onError = vi.fn();
+        window.addEventListener('error', onError);
+
+        render(<PrimaryNav top={<PrimaryNavItem label="test me"/>}/>);
+        await user.click(screen.getByText('test me'));
+
+        window.removeEventListener('error', onError);
+        expect(onError).not.toHaveBeenCalled();
     });
 
     it('should give the description of a Tooltip to the control', async () => {

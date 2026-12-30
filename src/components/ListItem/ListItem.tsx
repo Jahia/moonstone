@@ -15,7 +15,7 @@ const ListItemForwardRef: React.ForwardRefRenderFunction<HTMLLIElement, ListItem
     iconEnd,
     image,
     imageSize = 'small',
-    className = '',
+    className,
     typographyVariant = 'caption',
     iconSize = 'default',
     ...props
@@ -31,6 +31,7 @@ const ListItemForwardRef: React.ForwardRefRenderFunction<HTMLLIElement, ListItem
     return (
         <li
             className={clsx(cssListItem)}
+            data-moonstone="ListItem"
             ref={ref}
             {...props}
         >

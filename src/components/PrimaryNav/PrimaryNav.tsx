@@ -63,10 +63,10 @@ const NavHeader: React.FC<PrimaryNavHeaderProps> = ({ headerCaption, modeIcon, h
 };
 
 export const PrimaryNav: React.FC<PrimaryNavProps> = ({
-    headerLogo = '',
-    top = null,
-    bottom = null,
-    headerCaption = '',
+    headerLogo,
+    top,
+    bottom,
+    headerCaption,
     modeIcon,
     i18n,
     ...props
@@ -108,6 +108,7 @@ export const PrimaryNav: React.FC<PrimaryNavProps> = ({
                     isExpanded && ['moonstone-expanded', styles['moonstone-expanded']],
                     ['flexCol_nowrap', layout.flexCol_nowrap],
                 )}
+                data-moonstone="PrimaryNav"
                 id={navId}
             >
                 <div className={clsx(
