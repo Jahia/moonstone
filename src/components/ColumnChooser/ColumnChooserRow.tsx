@@ -1,0 +1,43 @@
+import React, { useLayoutEffect, useRef, useState } from 'react';
+
+import { Checkbox } from '~/components/Checkbox';
+import { Tooltip } from '~/components/Tooltip';
+import { Typography } from '~/components/Typography';
+
+import type { ColumnChooserColumn } from './ColumnChooser.types';
+
+import styles from './ColumnChooser.module.scss';
+
+type ColumnChooserRowProps = {
+    readonly id: string;
+    readonly column: ColumnChooserColumn;
+    readonly isVisible: boolean;
+    readonly onToggle: () => void;
+    readonly restoreFocus: () => void;
+};
+
+export const ColumnChooserRow = ({
+    id, column, isVisible, onToggle, restoreFocus,
+}: ColumnChooserRowProps) => {
+    const nameRef = useRef<HTMLElement>(null);
+    const [isCut, setIsCut] = useState(false);
+
+    // Only the layout tells whether the name is cut
+    useLayoutEffect(() => {
+        setIsCut(nameRef.current.scrollWidth > nameRef.current.clientWidth);
+    }, [column.label]);
+
+    // In the row, because adding the Tooltip of a cut name also replaces the checkbox
+    useLayoutEffect(restoreFocus);
+
+    const checkbox = (
+        <Typography className={styles.columnChooser_label} component="label">
+            <Checkbox checked={isVisible} id={id} onChange={onToggle}/>
+            <Typography isNowrap component="span" ref={nameRef}>{column.label}</Typography>
+        </Typography>
+    );
+
+    return <li>{isCut ? <Tooltip label={column.label}>{checkbox}</Tooltip> : checkbox}</li>;
+};
+
+ColumnChooserRow.displayName = 'ColumnChooserRow';

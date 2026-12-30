@@ -1,0 +1,36 @@
+## Example
+```jsx
+import {ColumnChooser} from '@jahia/moonstone';
+
+<ColumnChooser columns={[{key: 'name', label: 'Name'}, {key: 'date', label: 'Date'}]}/>
+```
+
+## Controlled
+- Pass `visibleColumns` and `onVisibleColumnsChange`. You own the state, and `onVisibleColumnsChange(visibleColumns)` gives you the keys of the visible columns, in display order.
+- Use it when the choice drives the table, or when you save it.
+- Don't mix the two modes. Passing both `visibleColumns` and `defaultVisibleColumns` is not supported.
+- The user can hide every column. The list of keys is then empty: show an [EmptyData](?path=/docs/components-emptydata--docs) in place of the table.
+
+```jsx
+<ColumnChooser columns={columns} visibleColumns={visibleColumns} onVisibleColumnsChange={setVisibleColumns}/>
+```
+
+## Uncontrolled
+- Pass `defaultVisibleColumns` (optional) and let the component manage its own state.
+- Use it when you only need the choice in `onVisibleColumnsChange`.
+
+```jsx
+<ColumnChooser columns={columns} defaultVisibleColumns={['name']}/>
+```
+
+## Do
+- Use it to let the user show and hide the columns of a table, such as a [DataTable](?path=/docs/components-datatable--docs).
+
+## Don't
+- Don't use it to choose values that are not columns. Use a [Dropdown](?path=/docs/components-dropdown--docs) or a [ListSelector](?path=/docs/components-listselector--docs) instead.
+
+## Voice and tone
+- Write column labels in sentence case, using a few words (3 maximum), such as "Last modified". Never write a full sentence.
+
+## Accessibility
+- Escape closes the popup and returns the focus to the button.
