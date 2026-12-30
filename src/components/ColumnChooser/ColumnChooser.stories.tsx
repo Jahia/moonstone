@@ -3,7 +3,7 @@ import { screen, userEvent, within } from 'storybook/test';
 
 import markdownNotes from './ColumnChooser.md?raw';
 import { ColumnChooser } from './index';
-import { columnChooserData } from '~/data';
+import { columnChooserData, columnChooserDataGrouped, columnChooserGroups } from '~/data';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
@@ -73,6 +73,15 @@ export const Controlled = {
 
 export const ResetColumns = {
     args: { columns: columnChooserData, defaultVisibleColumns: ['firstName', 'date'], resetColumns: ['firstName', 'status', 'progress'] },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click(canvas.getByRole('button', { name: 'Choose the columns' }));
+        await screen.findByRole('dialog');
+    },
+} satisfies Story;
+
+export const Groups = {
+    args: { columns: columnChooserDataGrouped, groups: columnChooserGroups, defaultVisibleColumns: ['name', 'headline'] },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await userEvent.click(canvas.getByRole('button', { name: 'Choose the columns' }));

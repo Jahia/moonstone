@@ -1,4 +1,5 @@
 export * from './columnChooserData';
+export * from './columnChooserDataGrouped';
 export * from './dropdownData';
 export * from './dropdownDataGrouped';
 export * from './dropdownDataImages';

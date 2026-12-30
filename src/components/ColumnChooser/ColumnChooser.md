@@ -25,6 +25,7 @@ import {ColumnChooser} from '@jahia/moonstone';
 
 ## Do
 - Use it to let the user show, hide and order the columns of a table, such as a [DataTable](?path=/docs/components-datatable--docs).
+- Use it to tell apart the hidden columns that come from different places, such as the fields of one content type and the fields of every content.
 - Use it when a table has dozens of columns: the user can search them by name, whatever the case and the accents.
 - Use it with at least one locked column, such as the name of the item, so that the user always knows which item each row shows.
 

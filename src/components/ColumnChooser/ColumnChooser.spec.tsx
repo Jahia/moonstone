@@ -16,6 +16,18 @@ const lockedColumns = [
     { key: 'status', label: 'Status', isLocked: true },
 ];
 
+const groups = [
+    { key: 'news', label: 'News fields' },
+    { key: 'article', label: 'Article fields' },
+];
+
+const groupedColumns = [
+    { key: 'name', label: 'Name' },
+    { key: 'author', label: 'Author', group: 'article' },
+    { key: 'date', label: 'Date' },
+    { key: 'teaser', label: 'Teaser', group: 'news' },
+];
+
 const open = () => userEvent.setup().click(screen.getByRole('button', { name: 'Choose the columns' }));
 const toggle = (name: string) => userEvent.setup().click(screen.getByRole('checkbox', { name }));
 const press = (name: string) => userEvent.setup().click(screen.getByRole('button', { name }));
@@ -287,6 +299,47 @@ describe('ColumnChooser', () => {
         expect(onVisibleColumnsChange).toHaveBeenLastCalledWith(['name', 'author']);
         expect(screen.getByRole('searchbox')).toHaveValue('auth');
         expect(getNames('Visible columns')).toEqual(['Author']);
+    });
+
+    it('should list the hidden columns by group, in the order of groups, then the ones with no group', async () => {
+        render(<ColumnChooser columns={groupedColumns} defaultVisibleColumns={['name']} groups={groups}/>);
+        await open();
+        expect(screen.getAllByRole('list').map(list => list.textContent)).toEqual(['Name', 'Teaser', 'Author', 'Date']);
+        expect(getNames('News fields')).toEqual(['Teaser']);
+        expect(getNames('Article fields')).toEqual(['Author']);
+        expect(getNames('Hidden columns')).toEqual(['Date']);
+    });
+
+    it('should move a column out of its group when it is checked, and back when it is unchecked', async () => {
+        render(<ColumnChooser columns={groupedColumns} defaultVisibleColumns={['name']} groups={groups}/>);
+        await open();
+        await toggle('Author');
+        expect(getNames('Visible columns')).toEqual(['Name', 'Author']);
+        expect(screen.queryByText('Article fields')).not.toBeInTheDocument();
+        await toggle('Author');
+        expect(getNames('Visible columns')).toEqual(['Name']);
+        expect(getNames('Article fields')).toEqual(['Author']);
+    });
+
+    it('should list a column with an unknown group in the hidden columns, and warn', async () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+        // Keys that come from a server are plain strings
+        const { rerender } = render(<ColumnChooser columns={groupedColumns} groups={groups}/>);
+        expect(warn).not.toHaveBeenCalled();
+        rerender(<ColumnChooser columns={groupedColumns} defaultVisibleColumns={['name']} groups={groups.slice(0, 1)}/>);
+        expect(warn).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('ColumnChooser: give each column the key of one of the groups'));
+        await open();
+        await toggle('Author');
+        expect(getNames('Hidden columns')).toEqual(['Author']);
+        warn.mockRestore();
+    });
+
+    it('should show a match of the search under the title of its group', async () => {
+        render(<ColumnChooser columns={groupedColumns} defaultVisibleColumns={['name']} groups={groups}/>);
+        await open();
+        await userEvent.setup().type(screen.getByRole('searchbox'), 'auth');
+        expect(screen.getAllByRole('list')).toHaveLength(1);
+        expect(getNames('Article fields')).toEqual(['Author']);
     });
 
     it('should use the texts of i18n to search', async () => {

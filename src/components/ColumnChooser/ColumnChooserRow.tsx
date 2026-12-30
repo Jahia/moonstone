@@ -12,7 +12,7 @@ import styles from './ColumnChooser.module.scss';
 
 type ColumnChooserRowProps = Pick<React.ComponentPropsWithoutRef<'li'>, 'className' | 'onDragOver' | 'onDrop'> & {
     readonly id: string;
-    readonly column: ColumnChooserColumn;
+    readonly column: ColumnChooserColumn<string>;
     readonly isVisible: boolean;
     readonly onToggle: () => void;
     readonly restoreFocus: () => void;
