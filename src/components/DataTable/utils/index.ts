@@ -4,3 +4,4 @@ export type {
     RenderCellProps,
     RenderHeadCellProps,
 } from './renderCells.types';
+export * from './warnOnSearchPaginationMismatch';
