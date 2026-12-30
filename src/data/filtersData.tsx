@@ -1,7 +1,7 @@
 import { CheckboxGroup, CheckboxItem, DateTimeInput, Input } from '~/components';
 import { Calendar } from '~/icons';
 
-import type { FiltersGroup, FiltersItem } from '~/components';
+import type { FiltersItem, FiltersProps } from '~/components';
 
 export type FiltersDataValues = {
     status: string[];
@@ -37,12 +37,7 @@ export const filtersData: FiltersItem<FiltersDataValues>[] = [
 
 export type FiltersDataGroupedValues = FiltersDataValues & { date: string };
 
-type GroupedFilters = {
-    filters: FiltersItem<FiltersDataGroupedValues, 'dates'>[];
-    groups: FiltersGroup<'dates'>[];
-};
-
-export const filtersDataGrouped: GroupedFilters = {
+export const filtersDataGrouped: Pick<FiltersProps<FiltersDataGroupedValues, 'dates'>, 'filters' | 'groups'> = {
     filters: [
         filtersData[0],
         {
@@ -65,7 +60,7 @@ export const filtersDataGrouped: GroupedFilters = {
                 />
             ),
         },
-    ] as GroupedFilters['filters'],
+    ],
     groups: [{
         key: 'dates',
         label: 'Dates',

@@ -16,7 +16,6 @@ type AddFilterMenuProps = {
     anchorEl: React.MutableRefObject<HTMLButtonElement>;
     filters: ReadonlyArray<FiltersItem<Record<string, unknown>, string>>;
     groups: ReadonlyArray<FiltersGroup>;
-    isDisplayed: boolean;
     onAdd: (key: string) => void;
     onClose: () => void;
 };
@@ -27,7 +26,6 @@ export const AddFilterMenu = ({
     anchorEl,
     filters,
     groups,
-    isDisplayed,
     onAdd,
     onClose,
 }: AddFilterMenuProps) => {
@@ -48,7 +46,7 @@ export const AddFilterMenu = ({
 
     return (
         <Menu
-            isDisplayed={isDisplayed}
+            isDisplayed
             anchorEl={anchorEl}
             anchorPosition={menuPosition}
             aria-label={label}
