@@ -203,8 +203,10 @@ export const InsertCells: Story = {
 };
 
 export const StickyColumns: StoryObj<typeof DataTable<DataUserWithContact>> = {
-    // The table scrolls both ways inside a parent with a height, so its header sticks
-    decorators: [StoryCmp => <div style={{ display: 'flex', flexDirection: 'column', height: '400px' }}><StoryCmp/></div>],
+    // The visual tests refuse an element outside the window, even one that the table scrolls to
+    parameters: { visual: { width: 1800 } },
+    // The table scrolls both ways inside a parent with a limited size, so its header sticks
+    decorators: [StoryCmp => <div style={{ display: 'flex', flexDirection: 'column', maxWidth: '1024px', height: '400px' }}><StoryCmp/></div>],
     render: args => (
         <DataTable
             {...args}
