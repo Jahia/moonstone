@@ -2,6 +2,9 @@ import React from 'react';
 
 import type { DataAttributes } from '~/types/DataAttributes.types';
 
+export const baseInputSizes = ['default', 'big'] as const;
+export const baseInputVariants = ['text', 'search', 'outlined', 'ghost'] as const;
+
 type BasicBaseInputProps = Omit<React.ComponentPropsWithRef<'input'>, 'size' | 'value' | 'role' | 'placeholder' | 'className'> & DataAttributes & {
     /**
      * ID of the input
@@ -45,7 +48,7 @@ type BasicBaseInputProps = Omit<React.ComponentPropsWithRef<'input'>, 'size' | '
      * Whether the size of the input should be default or big
      * @default 'default'
      */
-    size?: 'default' | 'big';
+    size?: typeof baseInputSizes[number];
 
     /**
      * Which icon to use at the beginning of the input
@@ -57,7 +60,7 @@ type BasicBaseInputProps = Omit<React.ComponentPropsWithRef<'input'>, 'size' | '
      * @deprecated Use SearchInput instead of `search`, and Input instead of `text`. `ghost` will be removed: a field is always outlined.
      * @default 'outlined'
      */
-    variant?: 'text' | 'search' | 'outlined' | 'ghost';
+    variant?: typeof baseInputVariants[number];
 
     /**
      * Whether the input should have a clear button. If onClear is not specified, clear button will set the value to empty value

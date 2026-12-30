@@ -1,5 +1,7 @@
 import React from 'react';
 
+export const treeViewSizes = ['small', 'default'] as const;
+
 export type TreeViewData = {
     id: string;
     label: string;
@@ -22,7 +24,7 @@ type TreeItemProps = {
     className?: string;
 };
 
-type BasicTreeViewProps = {
+type BasicTreeViewProps = Omit<React.ComponentPropsWithoutRef<'ul'>, 'className' | 'children' | 'role'> & {
     /**
      * Data to generate the tree
      */
@@ -74,7 +76,7 @@ type BasicTreeViewProps = {
      * TreeView row sizes
      * @default 'default'
      */
-    size?: 'small' | 'default';
+    size?: typeof treeViewSizes[number];
     /**
      * When using virtualization row may require padding if they become detached from its parent
      * @default false

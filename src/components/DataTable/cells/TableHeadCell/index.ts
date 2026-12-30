@@ -1,2 +1,4 @@
 export * from './TableHeadCell';
-export * from './TableHeadCell.types';
+export type {
+    TableHeadCellProps,
+} from './TableHeadCell.types';

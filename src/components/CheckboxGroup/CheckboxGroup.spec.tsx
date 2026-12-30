@@ -18,6 +18,7 @@ describe('CheckboxGroup', () => {
     it('should display additional attributes', () => {
         render(
             <CheckboxGroup
+                data-moonstone="Foo"
                 data-testid="moonstone-checkboxGroup"
                 name="test-grouped-checkboxes"
             >
@@ -28,6 +29,7 @@ describe('CheckboxGroup', () => {
         expect(
             screen.getByTestId('moonstone-checkboxGroup'),
         ).toBeInTheDocument();
+        expect(screen.getByTestId('moonstone-checkboxGroup')).toHaveAttribute('data-moonstone', 'CheckboxGroup');
     });
 
     it('should display additional className', () => {

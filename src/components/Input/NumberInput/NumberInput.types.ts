@@ -1,5 +1,7 @@
 import type { BaseInputProps } from '../BaseInput/BaseInput.types';
 
+export const numberInputVariants = ['ghost', 'outlined'] as const;
+
 export type BasicNumberInputProps = Omit<BaseInputProps, 'isShowClearButton' | 'value' | 'defaultValue' | 'onChange' | 'role' | 'variant'> & {
     /**
      * Allows input value to be negative
@@ -38,7 +40,7 @@ export type BasicNumberInputProps = Omit<BaseInputProps, 'isShowClearButton' | '
      */
     onChange?: (event: React.ChangeEvent<HTMLInputElement>) => void;
 
-    variant?: 'ghost' | 'outlined';
+    variant?: typeof numberInputVariants[number];
 };
 
 type ControlledProps = {

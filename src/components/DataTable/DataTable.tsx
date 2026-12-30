@@ -274,7 +274,7 @@ export const DataTable = <T extends NonNullable<unknown>>({
 
     return (
         <>
-            <Table className={clsx(className, isScrollable && styles.scrollable)} {...props}>
+            <Table className={clsx(className, isScrollable && styles.scrollable)} {...props} data-moonstone="DataTable">
                 <TableHead>
                     {table.getHeaderGroups().map(headerGroup => (
                         <TableRow key={headerGroup.id} ref={headRowRef} type="head">

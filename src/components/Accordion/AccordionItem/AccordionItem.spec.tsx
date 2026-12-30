@@ -30,11 +30,12 @@ describe('AccordionItem', () => {
     });
 
     it('should add extra attribute on AccordionItem', () => {
-        render(<AccordionItem {...requiredProps} data-custom="extra" data-testid="id"><div/></AccordionItem>);
+        render(<AccordionItem data-moonstone="Foo" {...requiredProps} data-custom="extra" data-testid="id"><div/></AccordionItem>);
         expect(screen.getByTestId('id')).toHaveAttribute(
             'data-custom',
             'extra',
         );
+        expect(screen.getByTestId('id')).toHaveAttribute('data-moonstone', 'AccordionItem');
     });
 
     it('should accept reversed accordion', () => {

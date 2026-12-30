@@ -1,5 +1,7 @@
 import type { ReactElement } from 'react';
 
+export const modalSizes = ['small', 'medium', 'large', 'full'] as const;
+
 export type ModalProps = Omit<React.ComponentPropsWithRef<'div'>, 'className' | 'children'> & {
 
     /**
@@ -21,7 +23,7 @@ export type ModalProps = Omit<React.ComponentPropsWithRef<'div'>, 'className' | 
      * Size of the Modal
      * @default 'medium'
      */
-    size?: 'small' | 'medium' | 'large' | 'full';
+    size?: typeof modalSizes[number];
 
     /**
      * Additional classname
