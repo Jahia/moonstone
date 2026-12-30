@@ -1,14 +1,18 @@
 import { ListItem } from './index';
 import markdownNotes from './ListItem.md?raw';
+import imgHorizontalSmall from '~/__storybook__/assets/img-horizontal-small.webp';
 import imgHorizontal from '~/__storybook__/assets/img-horizontal.webp';
+import imgSquareSmall from '~/__storybook__/assets/img-square-small.webp';
 import imgSquare from '~/__storybook__/assets/img-square.webp';
+import imgVerticalSmall from '~/__storybook__/assets/img-vertical-small.webp';
 import imgVertical from '~/__storybook__/assets/img-vertical.webp';
-import { Cloud, Love } from '~/icons';
+import { Love } from '~/icons';
 
-import type { ListItemProps } from './ListItem.types';
-import type { StoryObj } from '@storybook/react-vite';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 
-export default {
+import '~/__storybook__/storybook.scss';
+
+const meta = {
     title: 'Components/ListItem',
     component: ListItem,
     tags: ['internal', '!manifest'],
@@ -18,54 +22,39 @@ export default {
         componentSubtitle: 'A single row to build lists and menus from.',
         docs: { description: { component: markdownNotes } },
     },
-};
+} satisfies Meta<typeof ListItem>;
+export default meta;
 
-export const Default: StoryObj<ListItemProps> = {
+type Story = StoryObj<typeof meta>;
+
+export const Default = {
+    args: { label: 'Settings' },
     render: args => (
-        <ul style={{ padding: 0, margin: 0 }}>
+        <ul>
             <ListItem {...args}/>
         </ul>
     ),
+} satisfies Story;
 
+export const Overview = {
     args: {
-        label: 'ListItem label',
-    },
-};
-
-export const IconText: StoryObj<ListItemProps> = {
-    render: args => (
-        <ul style={{ padding: 0, margin: 0 }}>
-            <ListItem {...args}/>
-        </ul>
-    ),
-
-    name: 'Icon + Text',
-
-    args: {
-        label: 'ListItem',
+        label: 'Settings',
         iconStart: <Love/>,
+        iconEnd: <Love/>,
+        image: <img alt="vertical big placeholder" src={imgVertical}/>,
     },
-};
-
-export const IconTextIcon: StoryObj<ListItemProps> = {
     render: args => (
-        <ul style={{ padding: 0 }}>
-            <ListItem {...args}/>
-        </ul>
+        <section className="storyGrid">
+            <ul>
+                <ListItem {...args}/>
+            </ul>
+        </section>
     ),
+} satisfies Story;
 
-    name: 'Icon + Text + Icon',
-
-    args: {
-        label: 'ListItem',
-        iconStart: <Love/>,
-        iconEnd: <Cloud/>,
-    },
-};
-
-export const WithBigImage: StoryObj<ListItemProps> = {
+export const WithBigImage = {
     render: args => (
-        <ul style={{ padding: 0 }}>
+        <ul>
             <ListItem
                 image={<img alt="vertical big placeholder" src={imgVertical}/>}
                 {...args}
@@ -85,21 +74,21 @@ export const WithBigImage: StoryObj<ListItemProps> = {
         label: 'ListItem label',
         imageSize: 'big',
     },
-};
+} satisfies Story;
 
-export const WithSmallImage: StoryObj<ListItemProps> = {
+export const WithSmallImage = {
     render: args => (
-        <ul style={{ padding: 0 }}>
+        <ul>
             <ListItem
-                image={<img alt="vertical small placeholder" src={imgVertical}/>}
+                image={<img alt="vertical small placeholder" src={imgVerticalSmall}/>}
                 {...args}
             />
             <ListItem
-                image={<img alt="horizontal small placeholder" src={imgHorizontal}/>}
+                image={<img alt="horizontal small placeholder" src={imgHorizontalSmall}/>}
                 {...args}
             />
             <ListItem
-                image={<img alt="square small placeholder" src={imgSquare}/>}
+                image={<img alt="square small placeholder" src={imgSquareSmall}/>}
                 {...args}
             />
         </ul>
@@ -107,6 +96,5 @@ export const WithSmallImage: StoryObj<ListItemProps> = {
 
     args: {
         label: 'ListItem label',
-        imageSize: 'small',
     },
-};
+} satisfies Story;

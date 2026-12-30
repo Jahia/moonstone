@@ -1,2 +1,6 @@
 export * from './TimezoneSelector';
-export * from './TimezoneSelector.types';
+export type {
+    ControlledTimezoneSelectorProps,
+    TimezoneSelectorProps,
+    UncontrolledTimezoneSelectorProps,
+} from './TimezoneSelector.types';

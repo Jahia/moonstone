@@ -1,5 +1,7 @@
 import React from 'react';
 
+export const tagSizes = ['small', 'medium'] as const;
+
 export type TagProps = Omit<React.ComponentPropsWithoutRef<'button'>, 'className'> & {
     /**
      * Label display in the tag
@@ -25,7 +27,7 @@ export type TagProps = Omit<React.ComponentPropsWithoutRef<'button'>, 'className
      * Tag size
      * @default 'medium'
      */
-    size?: 'small' | 'medium';
+    size?: typeof tagSizes[number];
 
     /**
      * Whether the component should be disabled

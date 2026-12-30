@@ -1,9 +1,12 @@
+export const separatorVariants = ['horizontal', 'vertical'] as const;
+export const separatorSizes = ['medium', 'large', 'full'] as const;
+
 export type SeparatorProps = Omit<React.ComponentPropsWithoutRef<'hr'>, 'className'> & {
     /**
      * The orientation of the separator
      * @default 'horizontal'
      */
-    variant?: 'horizontal' | 'vertical';
+    variant?: typeof separatorVariants[number];
 
     /**
      * The margin applied around the separator
@@ -15,7 +18,7 @@ export type SeparatorProps = Omit<React.ComponentPropsWithoutRef<'hr'>, 'classNa
      * How much of the container's width (or height, when vertical) the separator spans
      * @default 'full'
      */
-    size?: 'medium' | 'large' | 'full';
+    size?: typeof separatorSizes[number];
 
     /**
      * Hide the separator if it is the firstChild, lastChild, onlyChild or firstOrLastChild

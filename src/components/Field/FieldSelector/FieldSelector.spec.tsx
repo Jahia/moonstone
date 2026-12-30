@@ -18,11 +18,13 @@ describe('FieldSelector', () => {
         render(
             <FieldSelector
                 className="extra"
+                data-moonstone="Foo"
                 data-testid="field-selector"
                 selector={<textarea placeholder="Input value"/>}
             />,
         );
         expect(screen.getByTestId('field-selector')).toHaveClass('extra');
+        expect(screen.getByTestId('field-selector')).toHaveAttribute('data-moonstone', 'FieldSelector');
     });
 
     it('should display the selector', () => {

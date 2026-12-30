@@ -135,6 +135,8 @@ function displayColors(palette: Palettes) {
 
 const meta: Meta = {
     title: 'Tokens/Colors',
+    // .storyWrapper has a min-width of 600 px
+    parameters: { visual: { width: 700 } },
     excludeStories: ['Color'],
 };
 

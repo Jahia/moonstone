@@ -2,7 +2,11 @@ import markdownNotes from './EmptyData.md?raw';
 import { EmptyData } from './index';
 import { Love } from '~/icons';
 
-export default {
+import type { Meta, StoryObj } from '@storybook/react-vite';
+
+import '~/__storybook__/storybook.scss';
+
+const meta = {
     title: 'Components/EmptyData',
     component: EmptyData,
     tags: ['beta'],
@@ -11,34 +15,26 @@ export default {
         componentSubtitle: 'A placeholder explaining why an area has no content.',
         docs: { description: { component: markdownNotes } },
     },
-};
+} satisfies Meta<typeof EmptyData>;
+export default meta;
+
+type Story = StoryObj<typeof meta>;
 
 export const Default = {
     args: {
+        message: 'Try a different search term.',
+    },
+} satisfies Story;
+
+export const Overview = {
+    args: {
+        message: 'Try a different search term.',
+        icon: <Love aria-hidden="true"/>,
         title: 'No data available',
-        message: 'There is no data to display at the moment.',
     },
-};
-
-export const WithMessage = {
-    args: {
-        title: 'No data available',
-        message: 'There is no data to display at the moment.',
-    },
-};
-
-export const WithIcon = {
-    args: {
-        icon: <Love size="big"/>,
-        title: 'No favorites found',
-        message: 'You have not added any items to your favorites yet.',
-    },
-};
-
-export const Full = {
-    args: {
-        icon: <Love size="big"/>,
-        title: 'No favorites found',
-        message: 'You have not added any items to your favorites yet.',
-    },
-};
+    render: args => (
+        <section className="storyGrid">
+            <EmptyData {...args}/>
+        </section>
+    ),
+} satisfies Story;

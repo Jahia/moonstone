@@ -268,7 +268,7 @@ export const DataTable = <T extends NonNullable<unknown>>({
                     {showNoResults && noResults}
                 </div>
             )}
-            <Table className={className} {...props}>
+            <Table className={className} {...props} data-moonstone="DataTable">
                 <TableHead>
                     {table.getHeaderGroups().map(headerGroup => (
                         <TableRow key={headerGroup.id} type="head">
