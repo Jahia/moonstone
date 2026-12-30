@@ -19,7 +19,7 @@ export const ColumnChooserPopup = ({
     columns, visibleKeys, i18n, onChange,
 }: ColumnChooserPopupProps) => {
     const baseId = useId();
-    const focusedId = useRef('');
+    const focusIds = useRef<string[]>([]);
     const [announcement, setAnnouncement] = useState('');
     const [draggedKey, setDraggedKey] = useState<string | null>(null);
     // The visible column that the dragged one lands before. The number of visible columns stands for the end of the list
@@ -63,8 +63,7 @@ export const ColumnChooserPopup = ({
     // Not in the handler of the change: the screen can apply it later, such as after a save
     const restoreFocus = () => {
         if (document.activeElement === document.body || document.activeElement.matches(':disabled')) {
-            const focused = document.getElementById(focusedId.current);
-            (focused?.matches(':disabled') ? focused.closest('li').querySelector<HTMLElement>('button:enabled') : focused)?.focus();
+            focusIds.current.map(id => document.getElementById(id)).find(control => control?.matches(':enabled'))?.focus();
         }
     };
 
@@ -151,7 +150,9 @@ export const ColumnChooserPopup = ({
             <div
                 className={styles.columnChooser_groups}
                 onFocus={(e) => {
-                    focusedId.current = e.target.id;
+                    // The focused control, then the ones that can replace it: the arrows of its row, and its checkbox
+                    const controls = Array.from(e.target.closest('li').querySelectorAll('button, input'));
+                    focusIds.current = [e.target, ...controls.reverse()].map(control => control.id);
                 }}
             >
                 {groups.map(group => (
