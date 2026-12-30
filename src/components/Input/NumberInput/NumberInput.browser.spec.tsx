@@ -68,6 +68,41 @@ describe('NumberInput keyboard', () => {
         expect(screen.getByRole('textbox')).toHaveValue('2');
     });
 
+    it('does not step a decimal value beyond max with ArrowUp', async () => {
+        render(<NumberInput allowDecimal defaultValue="4.5" max={5}/>);
+        screen.getByRole('textbox').focus();
+        await userEvent.keyboard('{ArrowUp}');
+        expect(screen.getByRole('textbox')).toHaveValue('5.0');
+    });
+
+    it('stops at a decimal max with a comma separator', async () => {
+        render(<NumberInput allowDecimal defaultValue="10,2" max={10.5} separator=","/>);
+        screen.getByRole('textbox').focus();
+        await userEvent.keyboard('{ArrowUp}');
+        expect(screen.getByRole('textbox')).toHaveValue('10,5');
+    });
+
+    it('stops at a max that has more decimals than the value', async () => {
+        render(<NumberInput allowDecimal defaultValue="0.0" max={0.001}/>);
+        screen.getByRole('textbox').focus();
+        await userEvent.keyboard('{ArrowUp}');
+        expect(screen.getByRole('textbox')).toHaveValue('0.001');
+    });
+
+    it('steps a negative decimal value by one with ArrowUp', async () => {
+        render(<NumberInput allowDecimal allowNegative defaultValue="-1.5"/>);
+        screen.getByRole('textbox').focus();
+        await userEvent.keyboard('{ArrowUp}');
+        expect(screen.getByRole('textbox')).toHaveValue('-0.5');
+    });
+
+    it('stops at a decimal min with ArrowDown', async () => {
+        render(<NumberInput allowDecimal defaultValue="2.7" min={2.5}/>);
+        screen.getByRole('textbox').focus();
+        await userEvent.keyboard('{ArrowDown}');
+        expect(screen.getByRole('textbox')).toHaveValue('2.5');
+    });
+
     it('should increment a controlled value and call onChange with ArrowUp', async () => {
         const onChange = vi.fn();
         render(<ControlledNumberInput onChange={onChange}/>);

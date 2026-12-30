@@ -47,7 +47,7 @@ describe('onArrowIncrementation', () => {
 
         await user.keyboard('[Tab]');
         await user.keyboard('[ArrowDown]');
-        expect(screen.getByRole('textbox')).toHaveValue('-1.05');
+        expect(screen.getByRole('textbox')).toHaveValue('-0.95');
     });
 
     it('should substract decimal value by step', async () => {
