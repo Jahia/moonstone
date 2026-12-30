@@ -20,11 +20,11 @@ const getRow = (name: string) => getCheckbox(name).closest('li');
 const getHandle = (name: string) => getRow(name).querySelector('[draggable="true"]');
 const getOrder = () => screen.getAllByRole('checkbox', { checked: true }).map(checkbox => checkbox.closest('li').textContent);
 
-// The popup gives the focus to its first enabled checkbox
+// The popup gives the focus to its search field
 const open = async () => {
     getButton().focus();
     await userEvent.keyboard('{Enter}');
-    await waitFor(() => expect(screen.getAllByRole('checkbox').find(checkbox => !(checkbox as HTMLInputElement).disabled)).toHaveFocus());
+    await waitFor(() => expect(screen.getByRole('searchbox')).toHaveFocus());
 };
 
 describe('ColumnChooser', () => {
@@ -52,6 +52,7 @@ describe('ColumnChooser', () => {
         expect(last.getBoundingClientRect().bottom).toBeLessThanOrEqual(window.innerHeight);
         expect(screen.getByText('Choose the columns')).toBeVisible();
         expect(screen.getByText('Choose the columns').getBoundingClientRect().top).toBeGreaterThanOrEqual(0);
+        expect(screen.getByRole('searchbox').getBoundingClientRect().top).toBeGreaterThanOrEqual(0);
     });
 });
 
