@@ -112,6 +112,16 @@ describe('ColumnChooser drag', () => {
 });
 
 describe('ColumnChooser keyboard', () => {
+    it('reaches a long list of locked columns with Tab, to scroll it', async () => {
+        render(<ColumnChooser columns={Array.from({ length: 60 }, (_, index) => ({ key: `${index}`, label: `Column ${index}`, isLocked: true }))}/>);
+        getButton().focus();
+        await userEvent.keyboard('{Enter}');
+        await waitFor(() => expect(screen.getByRole('dialog')).toContainElement(document.activeElement as HTMLElement));
+        await userEvent.keyboard('{Tab}');
+        expect(document.activeElement).toContainElement(screen.getByRole('list'));
+        expect(screen.getByRole('dialog')).not.toHaveFocus();
+    });
+
     it('keeps the focus on the checkbox when the screen disables the button and applies the change later', async () => {
         const SavingChooser = () => {
             const [visibleColumns, setVisibleColumns] = useState(['name']);

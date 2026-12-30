@@ -151,8 +151,8 @@ export const ColumnChooserPopup = ({
                 className={styles.columnChooser_groups}
                 onFocus={(e) => {
                     // The focused control, then the ones that can replace it: the arrows of its row, and its checkbox
-                    const controls = Array.from(e.target.closest('li').querySelectorAll('button, input'));
-                    focusIds.current = [e.target, ...controls.reverse()].map(control => control.id);
+                    const controls = e.target.closest('li')?.querySelectorAll('button, input');
+                    focusIds.current = [e.target, ...Array.from(controls ?? []).reverse()].map(control => control.id);
                 }}
             >
                 {groups.map(group => (
