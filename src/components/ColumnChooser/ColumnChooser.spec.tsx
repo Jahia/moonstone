@@ -135,4 +135,31 @@ describe('ColumnChooser', () => {
         expect(onVisibleColumnsChange).toHaveBeenLastCalledWith(['date', 'name']);
         expect(screen.getByRole('button', { name: 'Reset' })).toBeDisabled();
     });
+
+    it('should list the hidden columns by group, then the ones with no group', async () => {
+        render(
+            <ColumnChooser
+                columns={[{ key: 'date', label: 'Date' }, { key: 'author', label: 'Author', group: 'article' }]}
+                defaultVisibleColumns={[]}
+                groups={[{ key: 'article', label: 'Article fields' }]}
+            />,
+        );
+        await open();
+        expect(screen.getAllByRole('listitem').map(item => item.textContent)).toEqual(['Author', 'Date']);
+        expect(getNames('Article fields')).toEqual(['Author']);
+        expect(getNames('Hidden columns')).toEqual(['Date']);
+        await toggle('Author');
+        expect(screen.queryByText('Article fields')).not.toBeInTheDocument();
+        await toggle('Author');
+        expect(getNames('Article fields')).toEqual(['Author']);
+    });
+
+    it('should list a column with an unknown group in the hidden columns, and warn', async () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+        render(<ColumnChooser columns={[{ key: 'author', label: 'Author', group: 'news' as never }]} defaultVisibleColumns={[]}/>);
+        await open();
+        expect(getNames('Hidden columns')).toEqual(['Author']);
+        expect(warn).toHaveBeenCalledTimes(1);
+        warn.mockRestore();
+    });
 });

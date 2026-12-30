@@ -12,7 +12,7 @@ import type { ColumnChooserColumn, ColumnChooserProps } from './ColumnChooser.ty
 
 import styles from './ColumnChooser.module.scss';
 
-type ColumnChooserPopupProps = Pick<ColumnChooserProps, 'columns' | 'resetColumns' | 'i18n'> & {
+type ColumnChooserPopupProps = Pick<ColumnChooserProps<string>, 'columns' | 'resetColumns' | 'groups' | 'i18n'> & {
     readonly visibleKeys: ReadonlyArray<string>;
     readonly onChange: (visibleKeys: string[]) => void;
 };
@@ -21,7 +21,7 @@ type ColumnChooserPopupProps = Pick<ColumnChooserProps, 'columns' | 'resetColumn
 const simplify = (text: string) => text.normalize('NFD').replaceAll(/\p{Diacritic}/gu, '').toLowerCase();
 
 export const ColumnChooserPopup = ({
-    columns, visibleKeys, resetColumns, i18n, onChange,
+    columns, visibleKeys, resetColumns, groups, i18n, onChange,
 }: ColumnChooserPopupProps) => {
     const baseId = useId();
     const focusIds = useRef<string[]>([]);
@@ -47,18 +47,18 @@ export const ColumnChooserPopup = ({
         setAnnouncement('');
     };
 
-    const getId = (column: ColumnChooserColumn) => `${baseId}-column-${column.key}`;
+    const getId = (column: ColumnChooserColumn<string>) => `${baseId}-column-${column.key}`;
 
-    const change = (next: ColumnChooserColumn[]) => onChange(next.map(column => column.key));
+    const change = (next: ColumnChooserColumn<string>[]) => onChange(next.map(column => column.key));
 
-    const toggle = (toggled: ColumnChooserColumn) => {
+    const toggle = (toggled: ColumnChooserColumn<string>) => {
         setAnnouncement('');
         change(visibleColumns.includes(toggled)
             ? visibleColumns.filter(column => column !== toggled)
             : [...visibleColumns, toggled]);
     };
 
-    const move = (moved: ColumnChooserColumn, to: number) => {
+    const move = (moved: ColumnChooserColumn<string>, to: number) => {
         const next = visibleColumns.filter(column => column !== moved);
         next.splice(to, 0, moved);
         change(next);
@@ -82,7 +82,7 @@ export const ColumnChooserPopup = ({
         }
     };
 
-    const getMoveProps = (column: ColumnChooserColumn) => {
+    const getMoveProps = (column: ColumnChooserColumn<string>) => {
         const index = visibleColumns.indexOf(column);
         // A search hides the neighbours of the column
         const isFixed = column.isLocked || query !== '';
@@ -146,22 +146,29 @@ export const ColumnChooserPopup = ({
         };
     };
 
-    const groups = [
+    const hiddenColumns = columns.filter(column => !visibleColumns.includes(column));
+    const sections = [
         {
             id: `${baseId}-visible`,
             label: i18n?.visibleGroupLabel || 'Visible columns',
             columns: visibleColumns,
         },
+        ...groups.map((group, index) => ({
+            // Not the key: a space in it would break aria-labelledby
+            id: `${baseId}-group-${index}`,
+            label: group.label,
+            columns: hiddenColumns.filter(column => column.group === group.key),
+        })),
         {
             id: `${baseId}-hidden`,
             label: i18n?.hiddenGroupLabel || 'Hidden columns',
-            columns: columns.filter(column => !visibleColumns.includes(column)),
+            columns: hiddenColumns.filter(column => !groups.some(group => group.key === column.group)),
         },
-    ].map(group => ({
-        ...group,
-        columns: group.columns.filter(column => simplify(column.label).includes(query)),
-    })).filter(group => group.columns.length > 0);
-    const isEmpty = query !== '' && groups.length === 0;
+    ].map(section => ({
+        ...section,
+        columns: section.columns.filter(column => simplify(column.label).includes(query)),
+    })).filter(section => section.columns.length > 0);
+    const isEmpty = query !== '' && sections.length === 0;
 
     return (
         <>
@@ -183,12 +190,12 @@ export const ColumnChooserPopup = ({
                     focusIds.current = [e.target, ...Array.from(controls ?? []).reverse()].map(control => control.id);
                 }}
             >
-                {groups.map(group => (
-                    <div key={group.id}>
-                        <Typography component="h5" id={group.id} variant="caption" weight="bold">{group.label}</Typography>
+                {sections.map(section => (
+                    <div key={section.id}>
+                        <Typography component="h5" id={section.id} variant="caption" weight="bold">{section.label}</Typography>
                         {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- only the end of a mouse drag, the arrows are its keyboard alternative */}
                         <ul
-                            aria-labelledby={group.id}
+                            aria-labelledby={section.id}
                             className={styles.columnChooser_list}
                             onDragLeave={(e) => {
                                 if (!e.currentTarget.contains(e.relatedTarget as Node)) {
@@ -196,7 +203,7 @@ export const ColumnChooserPopup = ({
                                 }
                             }}
                         >
-                            {group.columns.map(column => (
+                            {section.columns.map(column => (
                                 <ColumnChooserRow
                                     isVisible={visibleColumns.includes(column)}
                                     column={column}

@@ -1,9 +1,9 @@
 import type React from 'react';
 
 /**
- * A column that the user shows, hides or moves
+ * A column that the user shows, hides or moves. `GroupKey` gives the keys of the groups, such as `'article' | 'news'`
  */
-export type ColumnChooserColumn = {
+export type ColumnChooserColumn<GroupKey extends string = never> = {
     /**
      * Unique key of the column, such as the key of a DataTable column
      */
@@ -19,6 +19,27 @@ export type ColumnChooserColumn = {
      * @default false
      */
     isLocked?: boolean;
+
+    /**
+     * Key of the group that lists the column while it is hidden, one of the keys of `groups`.
+     * A column with no group goes to the hidden columns
+     */
+    group?: GroupKey;
+};
+
+/**
+ * A group of hidden columns, such as the fields of one content type
+ */
+export type ColumnChooserGroup<GroupKey extends string = string> = {
+    /**
+     * Unique key of the group, which a column gives in its `group`
+     */
+    key: GroupKey;
+
+    /**
+     * Title of the group
+     */
+    label: string;
 };
 
 type VisibleColumnsProps
@@ -46,16 +67,21 @@ type VisibleColumnsProps
         defaultVisibleColumns?: ReadonlyArray<string>;
     };
 
-export type ColumnChooserProps = Omit<React.ComponentPropsWithoutRef<'button'>, 'children' | 'className' | 'disabled'> & {
+export type ColumnChooserProps<GroupKey extends string = never> = Omit<React.ComponentPropsWithoutRef<'button'>, 'children' | 'className' | 'disabled'> & {
     /**
      * Every column, locked ones included, in their default order
      */
-    columns: ReadonlyArray<ColumnChooserColumn>;
+    columns: ReadonlyArray<ColumnChooserColumn<NoInfer<GroupKey>>>;
 
     /**
      * Keys of the columns that the Reset button shows again, in display order. Without it, there is no Reset button
      */
     resetColumns?: ReadonlyArray<string>;
+
+    /**
+     * Groups of the hidden columns, in display order
+     */
+    groups?: ReadonlyArray<ColumnChooserGroup<GroupKey>>;
 
     /**
      * Whether the button that opens the popup is disabled
@@ -88,7 +114,7 @@ export type ColumnChooserProps = Omit<React.ComponentPropsWithoutRef<'button'>, 
          */
         visibleGroupLabel?: string;
         /**
-         * Title of the hidden columns
+         * Title of the hidden columns that have no group
          * @default 'Hidden columns'
          */
         hiddenGroupLabel?: string;
