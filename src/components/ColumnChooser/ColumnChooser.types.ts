@@ -26,7 +26,7 @@ type VisibleColumnsProps
         /** Keys of the visible columns, locked ones included, in display order (controlled) */
         visibleColumns: ReadonlyArray<string>;
         /**
-         * Called when the user shows, hides or moves a column
+         * Called when the user shows, hides, moves or resets the columns
          * @param visibleColumns - The keys of the visible columns, locked ones included, in display order.
          */
         onVisibleColumnsChange: (visibleColumns: string[]) => void;
@@ -35,7 +35,7 @@ type VisibleColumnsProps
     | {
         visibleColumns?: never;
         /**
-         * Called when the user shows, hides or moves a column
+         * Called when the user shows, hides, moves or resets the columns
          * @param visibleColumns - The keys of the visible columns, locked ones included, in display order.
          */
         onVisibleColumnsChange?: (visibleColumns: string[]) => void;
@@ -51,6 +51,11 @@ export type ColumnChooserProps = Omit<React.ComponentPropsWithoutRef<'button'>, 
      * Every column, locked ones included, in their default order
      */
     columns: ReadonlyArray<ColumnChooserColumn>;
+
+    /**
+     * Keys of the columns that the Reset button shows again, in display order. Without it, there is no Reset button
+     */
+    resetColumns?: ReadonlyArray<string>;
 
     /**
      * Whether the button that opens the popup is disabled
@@ -102,6 +107,11 @@ export type ColumnChooserProps = Omit<React.ComponentPropsWithoutRef<'button'>, 
          * @default '{{name}} moved to position {{position}}'
          */
         columnMoved?: string;
+        /**
+         * Label of the button that shows the default columns again
+         * @default 'Reset'
+         */
+        resetButton?: string;
     };
 
     /**

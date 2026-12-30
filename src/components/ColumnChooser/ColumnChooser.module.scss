@@ -79,3 +79,8 @@
 .columnChooser_announcement {
     @include visually-hidden;
 }
+
+.columnChooser_reset {
+    flex: none;
+    align-self: flex-end;
+}

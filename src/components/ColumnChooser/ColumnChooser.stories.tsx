@@ -70,3 +70,12 @@ export const Controlled = {
         );
     },
 } satisfies Story;
+
+export const ResetColumns = {
+    args: { columns: columnChooserData, defaultVisibleColumns: ['firstName', 'date'], resetColumns: ['firstName', 'status', 'progress'] },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click(canvas.getByRole('button', { name: 'Choose the columns' }));
+        await screen.findByRole('dialog');
+    },
+} satisfies Story;

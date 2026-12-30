@@ -44,7 +44,7 @@ describe('ColumnChooser', () => {
     });
 
     it('scrolls a long list inside the popup', async () => {
-        render(<ColumnChooser columns={Array.from({ length: 60 }, (_, index) => ({ key: `${index}`, label: `Column ${index}` }))}/>);
+        render(<ColumnChooser columns={Array.from({ length: 60 }, (_, index) => ({ key: `${index}`, label: `Column ${index}` }))} resetColumns={[]}/>);
         await open();
         const last = getCheckbox('Column 59');
         expect(last.getBoundingClientRect().top).toBeGreaterThan(window.innerHeight);
@@ -53,6 +53,7 @@ describe('ColumnChooser', () => {
         expect(screen.getByText('Choose the columns')).toBeVisible();
         expect(screen.getByText('Choose the columns').getBoundingClientRect().top).toBeGreaterThanOrEqual(0);
         expect(screen.getByRole('searchbox').getBoundingClientRect().top).toBeGreaterThanOrEqual(0);
+        expect(screen.getByRole('button', { name: 'Reset' }).getBoundingClientRect().bottom).toBeLessThanOrEqual(window.innerHeight);
     });
 });
 
@@ -159,6 +160,16 @@ describe('ColumnChooser keyboard', () => {
         await userEvent.keyboard(' ');
         expect(getCheckbox(name)).not.toBeChecked();
         expect(getCheckbox(name)).toHaveFocus();
+    });
+
+    it.each(['', 'size'])('gives the focus to the search field when Reset becomes disabled, with the search "%s"', async (search) => {
+        render(<ColumnChooser columns={columns} defaultVisibleColumns={['date']} i18n={{ resetButton: 'Default columns' }} resetColumns={['name']}/>);
+        await open();
+        await userEvent.fill(screen.getByRole('searchbox'), search);
+        screen.getByRole('button', { name: 'Default columns' }).focus();
+        await userEvent.keyboard('{Enter}');
+        expect(screen.getByRole('button', { name: 'Default columns' })).toBeDisabled();
+        expect(screen.getByRole('searchbox')).toHaveFocus();
     });
 
     it('keeps the focus on the arrow, or gives it to the other one when it becomes disabled', async () => {

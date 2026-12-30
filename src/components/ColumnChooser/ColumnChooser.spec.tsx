@@ -235,6 +235,60 @@ describe('ColumnChooser', () => {
         expect(getNames('Visible columns')).toEqual(['Name', 'Author', 'Date']);
     });
 
+    it('should reset the columns, stay open, and disable the button once they are the default ones', async () => {
+        const onVisibleColumnsChange = vi.fn();
+        render(<ColumnChooser columns={columns} defaultVisibleColumns={['date']} resetColumns={['name', 'author']} onVisibleColumnsChange={onVisibleColumnsChange}/>);
+        await open();
+        await press('Reset');
+        expect(onVisibleColumnsChange).toHaveBeenLastCalledWith(['name', 'author']);
+        expect(getNames('Visible columns')).toEqual(['Name', 'Author']);
+        expect(screen.getByRole('button', { name: 'Reset' })).toBeDisabled();
+        // The same columns in another order are not the default ones
+        await press('Move Name down');
+        expect(screen.getByRole('button', { name: 'Reset' })).toBeEnabled();
+    });
+
+    it('should have no Reset button without resetColumns', async () => {
+        render(<ColumnChooser columns={columns} defaultVisibleColumns={['date']}/>);
+        await open();
+        expect(screen.queryByRole('button', { name: 'Reset' })).not.toBeInTheDocument();
+    });
+
+    it('should reset the columns to the locked ones first', async () => {
+        const onVisibleColumnsChange = vi.fn();
+        render(
+            <ColumnChooser
+                columns={lockedColumns.slice(0, 3)}
+                defaultVisibleColumns={['date']}
+                resetColumns={['name', 'author']}
+                onVisibleColumnsChange={onVisibleColumnsChange}
+            />,
+        );
+        await open();
+        await press('Reset');
+        expect(onVisibleColumnsChange).toHaveBeenLastCalledWith(['date', 'name', 'author']);
+        expect(screen.getByRole('button', { name: 'Reset' })).toBeDisabled();
+    });
+
+    it('should keep the search when the columns are reset', async () => {
+        const onVisibleColumnsChange = vi.fn();
+        render(
+            <ColumnChooser
+                columns={columns}
+                defaultVisibleColumns={['date']}
+                i18n={{ resetButton: 'Colonnes par défaut' }}
+                resetColumns={['name', 'author']}
+                onVisibleColumnsChange={onVisibleColumnsChange}
+            />,
+        );
+        await open();
+        await userEvent.setup().type(screen.getByRole('searchbox'), 'auth');
+        await press('Colonnes par défaut');
+        expect(onVisibleColumnsChange).toHaveBeenLastCalledWith(['name', 'author']);
+        expect(screen.getByRole('searchbox')).toHaveValue('auth');
+        expect(getNames('Visible columns')).toEqual(['Author']);
+    });
+
     it('should use the texts of i18n to search', async () => {
         render(<ColumnChooser columns={columns} i18n={{ searchLabel: 'Chercher une colonne', searchEmptyText: 'Aucune colonne' }}/>);
         await open();

@@ -12,6 +12,7 @@ import type { ColumnChooserProps } from './ColumnChooser.types';
 
 export const ColumnChooser: React.FC<ColumnChooserProps> = ({
     columns,
+    resetColumns,
     visibleColumns,
     onVisibleColumnsChange,
     defaultVisibleColumns,
@@ -53,6 +54,7 @@ export const ColumnChooser: React.FC<ColumnChooserProps> = ({
                     <ColumnChooserPopup
                         columns={uniqueColumns}
                         i18n={i18n}
+                        resetColumns={resetColumns}
                         visibleKeys={visibleColumns ?? chosenColumns ?? uniqueColumns.map(column => column.key)}
                         onChange={(keys) => {
                             setChosenColumns(keys);
