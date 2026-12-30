@@ -1,3 +1,5 @@
+@use '../../utils/mixins' as *;
+
 .columnChooser_groups {
     display: flex;
     flex-direction: column;
@@ -26,4 +28,45 @@
     min-height: 32px;
 
     cursor: pointer;
+}
+
+.columnChooser_row {
+    display: flex;
+    gap: var(--moon-spacing-nano);
+    align-items: center;
+}
+
+.columnChooser_row_dragged {
+    opacity: 0.4;
+}
+
+// A line shows where the dragged column lands
+.columnChooser_row_dropBefore {
+    box-shadow: inset 0 2px 0 var(--moon-color-accent);
+}
+
+.columnChooser_row_dropAfter {
+    box-shadow: inset 0 -2px 0 var(--moon-color-accent);
+}
+
+// Empty for a hidden column, so that every checkbox is in line
+.columnChooser_handle {
+    display: flex;
+    flex: none;
+    width: 16px;
+}
+
+.columnChooser_handle_icon {
+    display: flex;
+
+    cursor: move;
+}
+
+.columnChooser_name {
+    flex: 1;
+    min-width: 0;
+}
+
+.columnChooser_announcement {
+    @include visually-hidden;
 }

@@ -12,6 +12,7 @@ const columns = [
 
 const open = () => userEvent.setup().click(screen.getByRole('button', { name: 'Choose the columns' }));
 const toggle = (name: string) => userEvent.setup().click(screen.getByRole('checkbox', { name }));
+const press = (name: string) => userEvent.setup().click(screen.getByRole('button', { name }));
 const getNames = (list: string) => within(screen.getByRole('list', { name: list })).getAllByRole('listitem').map(item => item.textContent);
 
 describe('ColumnChooser', () => {
@@ -110,6 +111,48 @@ describe('ColumnChooser', () => {
         expect(screen.getByRole('button')).toBeDisabled();
         rerender(<ColumnChooser columns={[]}/>);
         expect(screen.getByRole('button')).toBeDisabled();
+    });
+
+    it('should move a column with its arrows and say its new position', async () => {
+        const onVisibleColumnsChange = vi.fn();
+        render(<ColumnChooser columns={columns} onVisibleColumnsChange={onVisibleColumnsChange}/>);
+        await open();
+        await press('Move Name down');
+        expect(onVisibleColumnsChange).toHaveBeenLastCalledWith(['author', 'name', 'date']);
+        expect(getNames('Visible columns')).toEqual(['Author', 'Name', 'Date']);
+        expect(screen.getByRole('status')).toHaveTextContent('Name moved to position 2');
+        await press('Move Date up');
+        expect(onVisibleColumnsChange).toHaveBeenLastCalledWith(['author', 'date', 'name']);
+        expect(screen.getByRole('status')).toHaveTextContent('Date moved to position 2');
+    });
+
+    it('should disable the up arrow of the first column and the down arrow of the last one', async () => {
+        render(<ColumnChooser columns={columns}/>);
+        await open();
+        expect(screen.getAllByRole('button', { name: /^Move/ }).filter(arrow => (arrow as HTMLButtonElement).disabled).map(arrow => arrow.getAttribute('aria-label')))
+            .toEqual(['Move Name up', 'Move Date down']);
+    });
+
+    it('should give a hidden column no arrow and no handle', async () => {
+        render(<ColumnChooser columns={columns} defaultVisibleColumns={['name']}/>);
+        await open();
+        const hidden = screen.getByRole('list', { name: 'Hidden columns' });
+        expect(within(hidden).queryByRole('button')).not.toBeInTheDocument();
+        expect(hidden.querySelector('[draggable]')).toBeNull();
+        expect(screen.getByRole('list', { name: 'Visible columns' }).querySelectorAll('[draggable]')).toHaveLength(1);
+    });
+
+    it('should use the texts of i18n to move a column', async () => {
+        render(
+            <ColumnChooser
+                columns={columns}
+                i18n={{ moveUpButton: 'Monter {{name}}', moveDownButton: 'Descendre {{name}}', columnMoved: '{{name}} en position {{position}}' }}
+            />,
+        );
+        await open();
+        await press('Monter Date');
+        await press('Descendre Name');
+        expect(screen.getByRole('status')).toHaveTextContent('Name en position 2');
     });
 
     it('should use the texts of i18n', async () => {

@@ -1,8 +1,10 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { useState } from 'react';
 import { userEvent } from 'vitest/browser';
 
 import { ColumnChooser } from './index';
+
+import '~/tokens/colors/colors.scss';
 
 const longLabel = 'Date and time of the last login of the user on this site';
 const columns = [
@@ -13,6 +15,10 @@ const columns = [
 
 const getButton = () => screen.getByRole('button', { name: 'Choose the columns' });
 const getCheckbox = (name: string) => screen.getByRole('checkbox', { name });
+
+const getRow = (name: string) => getCheckbox(name).closest('li');
+const getHandle = (name: string) => getRow(name).querySelector('[draggable="true"]');
+const getOrder = () => screen.getAllByRole('checkbox', { checked: true }).map(checkbox => checkbox.closest('li').textContent);
 
 // The popup gives the focus to its first checkbox
 const open = async () => {
@@ -49,6 +55,53 @@ describe('ColumnChooser', () => {
     });
 });
 
+describe('ColumnChooser drag', () => {
+    const shortColumns = [...columns.slice(0, 2), { key: 'date', label: 'Date' }, { key: 'status', label: 'Status' }];
+
+    it('moves a column dropped above another one', async () => {
+        const onVisibleColumnsChange = vi.fn();
+        render(<ColumnChooser columns={shortColumns} defaultVisibleColumns={['name', 'author', 'date']} onVisibleColumnsChange={onVisibleColumnsChange}/>);
+        await open();
+        await userEvent.dragAndDrop(getHandle('Date'), getRow('Name'), { targetPosition: { x: 60, y: 4 } });
+        expect(onVisibleColumnsChange).toHaveBeenCalledExactlyOnceWith(['date', 'name', 'author']);
+        expect(getOrder()).toEqual(['Date', 'Name', 'Author']);
+    });
+
+    it('moves a column dropped below another one', async () => {
+        render(<ColumnChooser columns={shortColumns}/>);
+        await open();
+        await userEvent.dragAndDrop(getHandle('Name'), getRow('Date'), { targetPosition: { x: 60, y: 28 } });
+        expect(getOrder()).toEqual(['Author', 'Date', 'Name', 'Status']);
+    });
+
+    it('stays open and changes nothing when a column is dropped outside the visible columns', async () => {
+        const onVisibleColumnsChange = vi.fn();
+        render(<ColumnChooser columns={shortColumns} defaultVisibleColumns={['name', 'author', 'date']} onVisibleColumnsChange={onVisibleColumnsChange}/>);
+        await open();
+        await userEvent.dragAndDrop(getHandle('Name'), getRow('Status'));
+        expect(onVisibleColumnsChange).not.toHaveBeenCalled();
+        expect(screen.getByRole('dialog')).toBeVisible();
+    });
+
+    it('shows a line where the column lands, until the drag is cancelled', async () => {
+        const onVisibleColumnsChange = vi.fn();
+        render(<ColumnChooser columns={shortColumns} onVisibleColumnsChange={onVisibleColumnsChange}/>);
+        await open();
+        const row = getRow('Name');
+        const handle = getHandle('Date');
+        const dataTransfer = new DataTransfer();
+        expect(getComputedStyle(row).boxShadow).toBe('none');
+        fireEvent.dragStart(handle, { dataTransfer });
+        fireEvent.dragOver(row, { dataTransfer, clientY: row.getBoundingClientRect().top + 4 });
+        expect(getComputedStyle(row).boxShadow).not.toBe('none');
+        // What the browser sends when Escape cancels a drag
+        fireEvent.dragEnd(handle, { dataTransfer });
+        expect(getComputedStyle(row).boxShadow).toBe('none');
+        expect(onVisibleColumnsChange).not.toHaveBeenCalled();
+        expect(screen.getByRole('dialog')).toBeVisible();
+    });
+});
+
 describe('ColumnChooser keyboard', () => {
     it('keeps the focus on the checkbox when the screen disables the button and applies the change later', async () => {
         const SavingChooser = () => {
@@ -81,5 +134,20 @@ describe('ColumnChooser keyboard', () => {
         await userEvent.keyboard(' ');
         expect(getCheckbox(name)).not.toBeChecked();
         expect(getCheckbox(name)).toHaveFocus();
+    });
+
+    it('keeps the focus on the arrow, or gives it to the other one when it becomes disabled', async () => {
+        render(<ColumnChooser columns={[...columns.slice(0, 2), { key: 'date', label: 'Date' }]}/>);
+        await open();
+        screen.getByRole('button', { name: 'Move Name down' }).focus();
+        await userEvent.keyboard('{Enter}');
+        expect(screen.getByRole('button', { name: 'Move Name down' })).toHaveFocus();
+        await userEvent.keyboard('{Enter}');
+        expect(getOrder()).toEqual(['Author', 'Date', 'Name']);
+        expect(screen.getByRole('button', { name: 'Move Name up' })).toHaveFocus();
+        await userEvent.keyboard('{Enter}');
+        await userEvent.keyboard('{Enter}');
+        expect(getOrder()).toEqual(['Name', 'Author', 'Date']);
+        expect(screen.getByRole('button', { name: 'Move Name down' })).toHaveFocus();
     });
 });

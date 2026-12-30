@@ -1,7 +1,7 @@
 import type React from 'react';
 
 /**
- * A column that the user shows or hides
+ * A column that the user shows, hides or moves
  */
 export type ColumnChooserColumn = {
     /**
@@ -20,7 +20,7 @@ type VisibleColumnsProps
         /** Keys of the visible columns, in display order (controlled) */
         visibleColumns: ReadonlyArray<string>;
         /**
-         * Called when the user shows or hides a column
+         * Called when the user shows, hides or moves a column
          * @param visibleColumns - The keys of the visible columns, in display order.
          */
         onVisibleColumnsChange: (visibleColumns: string[]) => void;
@@ -29,7 +29,7 @@ type VisibleColumnsProps
     | {
         visibleColumns?: never;
         /**
-         * Called when the user shows or hides a column
+         * Called when the user shows, hides or moves a column
          * @param visibleColumns - The keys of the visible columns, in display order.
          */
         onVisibleColumnsChange?: (visibleColumns: string[]) => void;
@@ -71,6 +71,21 @@ export type ColumnChooserProps = Omit<React.ComponentPropsWithoutRef<'button'>, 
          * @default 'Hidden columns'
          */
         hiddenGroupLabel?: string;
+        /**
+         * aria-label of the button that moves a column up. `{{name}}` is replaced by the label of the column
+         * @default 'Move {{name}} up'
+         */
+        moveUpButton?: string;
+        /**
+         * aria-label of the button that moves a column down. `{{name}}` is replaced by the label of the column
+         * @default 'Move {{name}} down'
+         */
+        moveDownButton?: string;
+        /**
+         * Text read by screen readers after a column moves. `{{name}}` is replaced by the label of the column, `{{position}}` by its new position
+         * @default '{{name}} moved to position {{position}}'
+         */
+        columnMoved?: string;
     };
 
     /**

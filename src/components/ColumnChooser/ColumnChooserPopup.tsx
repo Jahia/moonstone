@@ -1,7 +1,10 @@
-import React, { useId, useRef } from 'react';
+import clsx from 'clsx';
+import React, { useId, useRef, useState } from 'react';
 
 import { ColumnChooserRow } from './ColumnChooserRow';
+import { Button } from '~/components/Button';
 import { Typography } from '~/components/Typography';
+import { ArrowDown, ArrowUp, HandleDrag } from '~/icons';
 
 import type { ColumnChooserColumn, ColumnChooserProps } from './ColumnChooser.types';
 
@@ -17,25 +20,114 @@ export const ColumnChooserPopup = ({
 }: ColumnChooserPopupProps) => {
     const baseId = useId();
     const focusedId = useRef('');
+    const [announcement, setAnnouncement] = useState('');
+    const [draggedKey, setDraggedKey] = useState<string | null>(null);
+    // The visible column that the dragged one lands before. The number of visible columns stands for the end of the list
+    const [dropIndex, setDropIndex] = useState<number | null>(null);
 
     // A saved choice can name a column that no longer exists
     const visibleColumns = [...new Set(visibleKeys)]
         .map(key => columns.find(column => column.key === key))
         .filter(Boolean);
 
+    const getId = (column: ColumnChooserColumn) => `${baseId}-column-${column.key}`;
+
+    const change = (next: ColumnChooserColumn[]) => onChange(next.map(column => column.key));
+
     const toggle = (toggled: ColumnChooserColumn) => {
-        const next = visibleColumns.includes(toggled)
+        setAnnouncement('');
+        change(visibleColumns.includes(toggled)
             ? visibleColumns.filter(column => column !== toggled)
-            : [...visibleColumns, toggled];
-        onChange(next.map(column => column.key));
+            : [...visibleColumns, toggled]);
     };
 
-    // A column that changes group gets a new checkbox, and the focus falls on the body.
+    const move = (moved: ColumnChooserColumn, to: number) => {
+        const next = visibleColumns.filter(column => column !== moved);
+        next.splice(to, 0, moved);
+        change(next);
+        setAnnouncement((i18n?.columnMoved || '{{name}} moved to position {{position}}')
+            .replaceAll('{{name}}', () => moved.label)
+            .replaceAll('{{position}}', String(to + 1)));
+    };
+
+    const draggedIndex = visibleColumns.findIndex(column => column.key === draggedKey);
+
+    const endDrag = () => {
+        setDraggedKey(null);
+        setDropIndex(null);
+    };
+
+    // A column that changes group gets a new checkbox, a moved row loses the focus, and an arrow can become disabled.
     // Not in the handler of the change: the screen can apply it later, such as after a save
     const restoreFocus = () => {
-        if (document.activeElement === document.body) {
-            document.getElementById(focusedId.current)?.focus();
+        if (document.activeElement === document.body || document.activeElement.matches(':disabled')) {
+            const focused = document.getElementById(focusedId.current);
+            (focused?.matches(':disabled') ? focused.closest('li').querySelector<HTMLElement>('button:enabled') : focused)?.focus();
         }
+    };
+
+    const getMoveProps = (column: ColumnChooserColumn, index: number) => {
+        const getLabel = (text: string) => text.replaceAll('{{name}}', () => column.label);
+        return {
+            className: clsx({
+                [styles.columnChooser_row_dragged]: index === draggedIndex,
+                [styles.columnChooser_row_dropBefore]: dropIndex === index,
+                [styles.columnChooser_row_dropAfter]: dropIndex === visibleColumns.length && index === dropIndex - 1,
+            }),
+            // The mouse drags the handle, the keyboard and the screen readers use the arrows
+            handle: (
+                <span
+                    draggable
+                    aria-hidden="true"
+                    className={styles.columnChooser_handle_icon}
+                    onDragEnd={endDrag}
+                    onDragStart={(e) => {
+                        e.dataTransfer.effectAllowed = 'move';
+                        // Firefox starts no drag without data, and a type of its own keeps it out of the text fields
+                        e.dataTransfer.setData('moonstone_column', column.key);
+                        e.dataTransfer.setDragImage(e.currentTarget.closest('li'), 0, 0);
+                        setDraggedKey(column.key);
+                    }}
+                >
+                    <HandleDrag color="gray"/>
+                </span>
+            ),
+            arrows: (
+                <>
+                    <Button
+                        isDisabled={index === 0}
+                        aria-label={getLabel(i18n?.moveUpButton || 'Move {{name}} up')}
+                        icon={<ArrowUp/>}
+                        id={`${getId(column)}-up`}
+                        variant="ghost"
+                        onClick={() => move(column, index - 1)}
+                    />
+                    <Button
+                        isDisabled={index === visibleColumns.length - 1}
+                        aria-label={getLabel(i18n?.moveDownButton || 'Move {{name}} down')}
+                        icon={<ArrowDown/>}
+                        id={`${getId(column)}-down`}
+                        variant="ghost"
+                        onClick={() => move(column, index + 1)}
+                    />
+                </>
+            ),
+            onDragOver: (e: React.DragEvent) => {
+                if (draggedIndex >= 0) {
+                    e.preventDefault();
+                    const { top, height } = e.currentTarget.getBoundingClientRect();
+                    const target = e.clientY < top + (height / 2) ? index : index + 1;
+                    // Before or after itself, the column stays where it is
+                    setDropIndex(target === draggedIndex || target === draggedIndex + 1 ? null : target);
+                }
+            },
+            onDrop: (e: React.DragEvent) => {
+                e.preventDefault();
+                if (draggedIndex >= 0 && dropIndex !== null) {
+                    move(visibleColumns[draggedIndex], dropIndex > draggedIndex ? dropIndex - 1 : dropIndex);
+                }
+            },
+        };
     };
 
     const groups = [
@@ -52,30 +144,44 @@ export const ColumnChooserPopup = ({
     ].filter(group => group.columns.length > 0);
 
     return (
-        <div
-            className={styles.columnChooser_groups}
-            onFocus={(e) => {
-                focusedId.current = e.target.id;
-            }}
-        >
-            {groups.map(group => (
-                <div key={group.id}>
-                    <Typography component="h5" id={group.id} variant="caption" weight="bold">{group.label}</Typography>
-                    <ul aria-labelledby={group.id} className={styles.columnChooser_list}>
-                        {group.columns.map(column => (
-                            <ColumnChooserRow
-                                isVisible={visibleColumns.includes(column)}
-                                column={column}
-                                id={`${baseId}-column-${column.key}`}
-                                key={column.key}
-                                restoreFocus={restoreFocus}
-                                onToggle={() => toggle(column)}
-                            />
-                        ))}
-                    </ul>
-                </div>
-            ))}
-        </div>
+        <>
+            <div
+                className={styles.columnChooser_groups}
+                onFocus={(e) => {
+                    focusedId.current = e.target.id;
+                }}
+            >
+                {groups.map(group => (
+                    <div key={group.id}>
+                        <Typography component="h5" id={group.id} variant="caption" weight="bold">{group.label}</Typography>
+                        {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- only the end of a mouse drag, the arrows are its keyboard alternative */}
+                        <ul
+                            aria-labelledby={group.id}
+                            className={styles.columnChooser_list}
+                            onDragLeave={(e) => {
+                                if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+                                    setDropIndex(null);
+                                }
+                            }}
+                        >
+                            {group.columns.map((column, index) => (
+                                <ColumnChooserRow
+                                    isVisible={visibleColumns.includes(column)}
+                                    column={column}
+                                    id={getId(column)}
+                                    key={column.key}
+                                    restoreFocus={restoreFocus}
+                                    onToggle={() => toggle(column)}
+                                    {...(visibleColumns.includes(column) && getMoveProps(column, index))}
+                                />
+                            ))}
+                        </ul>
+                    </div>
+                ))}
+            </div>
+            {/* It stays mounted, so that a screen reader reads its new text */}
+            <div className={styles.columnChooser_announcement} role="status">{announcement}</div>
+        </>
     );
 };
 

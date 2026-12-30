@@ -24,7 +24,7 @@ import {ColumnChooser} from '@jahia/moonstone';
 ```
 
 ## Do
-- Use it to let the user show and hide the columns of a table, such as a [DataTable](?path=/docs/components-datatable--docs).
+- Use it to let the user show, hide and order the columns of a table, such as a [DataTable](?path=/docs/components-datatable--docs).
 
 ## Don't
 - Don't use it to choose values that are not columns. Use a [Dropdown](?path=/docs/components-dropdown--docs) or a [ListSelector](?path=/docs/components-listselector--docs) instead.
@@ -33,6 +33,7 @@ import {ColumnChooser} from '@jahia/moonstone';
 - Write column labels in sentence case, using a few words (3 maximum), such as "Last modified". Never write a full sentence.
 
 ## Accessibility
+- Each visible column has two buttons that move it up and down. They do what the mouse does with a drag.
 - Escape closes the popup and returns the focus to the button.
 - Tab past the last control of the popup closes it and moves the focus to the control after the button.
 - Shift+Tab before the first control of the popup closes it and returns the focus to the button.
