@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import React, { useId, useLayoutEffect, useRef, useState } from 'react';
+import React, { useId, useRef, useState } from 'react';
 
 import { ColumnChooserRow } from './ColumnChooserRow';
 import { Button } from '~/components/Button';
@@ -78,13 +78,9 @@ export const ColumnChooserPopup = ({
     // Not in the handler of the change: the screen can apply it later, such as after a save
     const restoreFocus = () => {
         if (document.activeElement === document.body || document.activeElement.matches(':disabled')) {
-            const control = focusIds.current.map(id => document.getElementById(id)).find(element => element?.matches(':enabled'));
-            (control ?? searchRef.current)?.focus();
+            focusIds.current.map(id => document.getElementById(id)).find(control => control?.matches(':enabled'))?.focus();
         }
     };
-
-    // For the Reset button, when the search leaves no row
-    useLayoutEffect(restoreFocus);
 
     const getMoveProps = (column: ColumnChooserColumn) => {
         const index = visibleColumns.indexOf(column);
@@ -232,9 +228,8 @@ export const ColumnChooserPopup = ({
                     onClick={() => {
                         setAnnouncement('');
                         change(defaultColumns);
-                    }}
-                    onFocus={() => {
-                        focusIds.current = [];
+                        // The button becomes disabled, and would lose the focus
+                        searchRef.current.focus();
                     }}
                 />
             )}
