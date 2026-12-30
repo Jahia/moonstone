@@ -35,7 +35,7 @@ export const ColumnChooserRow = ({
     useLayoutEffect(restoreFocus);
 
     const checkbox = (
-        <Typography className={clsx(styles.columnChooser_label, column.isLocked && styles.columnChooser_label_disabled)} component="label">
+        <Typography className={styles.columnChooser_label} component="label">
             <Checkbox isDisabled={column.isLocked} checked={isVisible} id={id} onChange={onToggle}/>
             <Typography isNowrap component="span" ref={nameRef}>{column.label}</Typography>
         </Typography>

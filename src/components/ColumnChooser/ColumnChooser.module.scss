@@ -28,10 +28,10 @@
     min-height: 32px;
 
     cursor: pointer;
-}
 
-.columnChooser_label_disabled {
-    cursor: default;
+    &:has(:disabled) {
+        cursor: default;
+    }
 }
 
 .columnChooser_row {
@@ -64,11 +64,11 @@
     display: flex;
 
     cursor: move;
-}
 
-.columnChooser_handle_disabled {
-    cursor: default;
-    opacity: 0.4;
+    &[draggable="false"] {
+        cursor: default;
+        opacity: 0.4;
+    }
 }
 
 .columnChooser_name {
