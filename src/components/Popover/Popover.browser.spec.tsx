@@ -87,8 +87,11 @@ describe('Popover', () => {
         expect(popover.left).toBeCloseTo(Math.max(trigger.left, 8), 0);
     });
 
-    it('stays inside the window with a content larger than it', async () => {
-        render(<Harness style={{ position: 'fixed', top: 150, right: 0 }}>{() => <div style={{ width: 2000, height: 2000, flex: 'none' }}/>}</Harness>);
+    it.each([
+        ['opened from its bottom edge', { bottom: 0, left: 180 }, 300],
+        ['larger than it', { top: 150, right: 0 }, 2000],
+    ])('stays inside the window when %s', async (_name, place, size) => {
+        render(<Harness style={{ position: 'fixed', ...place }}>{() => <div style={{ width: size, height: size, flex: 'none' }}/>}</Harness>);
         await openPopover();
         const popover = getPopover().getBoundingClientRect();
         expect(popover.top).toBeGreaterThanOrEqual(0);
