@@ -23,6 +23,7 @@ export * from './Field';
 export * from './Field/FieldBoolean';
 export * from './Field/FieldSelector';
 export * from './Fieldset';
+export * from './Filters';
 export * from './GlobalStyle';
 export * from './Header';
 export * from './IconTextIcon';
