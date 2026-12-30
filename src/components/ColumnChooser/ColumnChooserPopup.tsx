@@ -3,6 +3,7 @@ import React, { useId, useRef, useState } from 'react';
 
 import { ColumnChooserRow } from './ColumnChooserRow';
 import { Button } from '~/components/Button';
+import { WithoutField } from '~/components/Field/Field.context';
 import { SearchInput } from '~/components/Input';
 import { Typography } from '~/components/Typography';
 import { ArrowDown, ArrowUp, HandleDrag } from '~/icons';
@@ -166,12 +167,15 @@ export const ColumnChooserPopup = ({
 
     return (
         <>
-            <SearchInput
-                aria-label={i18n?.searchLabel || 'Search columns'}
-                value={search}
-                onChange={e => changeSearch(e.target.value)}
-                onClear={() => changeSearch('')}
-            />
+            {/* The search is not the control of a Field around the button */}
+            <WithoutField>
+                <SearchInput
+                    aria-label={i18n?.searchLabel || 'Search columns'}
+                    value={search}
+                    onChange={e => changeSearch(e.target.value)}
+                    onClear={() => changeSearch('')}
+                />
+            </WithoutField>
             <div
                 className={styles.columnChooser_groups}
                 onFocus={(e) => {
@@ -210,7 +214,7 @@ export const ColumnChooserPopup = ({
             </div>
             {/* It stays mounted, so that a screen reader reads its new text */}
             <div className={clsx(!isEmpty && styles.columnChooser_announcement)} role="status">
-                {isEmpty ? <Typography>{i18n?.searchEmptyText || 'No column matches the search'}</Typography> : announcement}
+                {isEmpty ? <Typography className={styles.columnChooser_empty} variant="caption">{i18n?.searchEmptyText || 'No column matches the search'}</Typography> : announcement}
             </div>
         </>
     );
