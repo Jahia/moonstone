@@ -81,7 +81,7 @@ export const Filters = <Values extends object, GroupKey extends string = never>(
         setOpen(null);
     }
 
-    // The controls of the row, in DOM order: the chip of each filter and its clear button, then Add filter.
+    // The controls of the row, in DOM order: the chip of each filter and its clear button, Add filter, then Clear all.
     // The Tab stop stays on the control that anchors the open popup
     const controls = [
         ...chipItems.flatMap(item => [
@@ -145,9 +145,8 @@ export const Filters = <Values extends object, GroupKey extends string = never>(
     const clearAll = () => {
         report(Object.fromEntries(knownFilters.filter(filter => filter.isDisabled).map(({ key }) => [key, applied[key]])));
         setIsCleared(true);
-        // The button leaves with the values
-        const chip = chipItems.find(item => item.filter.isDisplayedByDefault && !item.isDisabled);
-        queueMicrotask(() => (chips.current[chip?.filter.key] ?? addFilterRef.current)?.focus());
+        // The button leaves with the values. The chips shown by default come first
+        focusChip(chipItems.find(item => !item.isDisabled).filter, undefined);
     };
 
     return (
@@ -218,7 +217,7 @@ export const Filters = <Values extends object, GroupKey extends string = never>(
                 )}
                 {/* Always mounted, so that screen readers read its new text */}
                 <div className={styles.filters_status} role="status">
-                    {isCleared && (i18n?.filtersCleared || 'Filters cleared')}
+                    {isCleared && !hasClearAll && (i18n?.filtersCleared || 'Filters cleared')}
                 </div>
             </Composite>
             {/* Outside the toolbar, whose keys would act on the controls of the menu and of the popup */}

@@ -102,6 +102,7 @@ describe('Filters', () => {
         expect(button('Author')).toBeEnabled();
         rerender(<Filters isDisabled defaultValues={defaultValues} filters={filters}/>);
         expect(button('Author')).toBeDisabled();
+        expect(button('Clear all')).toBeDisabled();
     });
 
     it('should add a filter from the menu, whose filters are in their groups', async () => {
@@ -133,10 +134,5 @@ describe('Filters', () => {
         expect(screen.getByRole('status')).toHaveTextContent('Filters cleared');
         expect(button('Author')).toHaveFocus();
         expect(screen.queryByRole('button', { name: 'Clear all' })).not.toBeInTheDocument();
-    });
-
-    it('should disable Clear all with every filter', () => {
-        render(<Filters isDisabled defaultValues={defaultValues} filters={filters}/>);
-        expect(button('Clear all')).toBeDisabled();
     });
 });
