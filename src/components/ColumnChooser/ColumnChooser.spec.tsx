@@ -10,6 +10,12 @@ const columns = [
     { key: 'date', label: 'Date' },
 ];
 
+const lockedColumns = [
+    ...columns.slice(0, 2),
+    { key: 'date', label: 'Date', isLocked: true },
+    { key: 'status', label: 'Status', isLocked: true },
+];
+
 const open = () => userEvent.setup().click(screen.getByRole('button', { name: 'Choose the columns' }));
 const toggle = (name: string) => userEvent.setup().click(screen.getByRole('checkbox', { name }));
 const press = (name: string) => userEvent.setup().click(screen.getByRole('button', { name }));
@@ -140,6 +146,40 @@ describe('ColumnChooser', () => {
         expect(within(hidden).queryByRole('button')).not.toBeInTheDocument();
         expect(hidden.querySelector('[draggable]')).toBeNull();
         expect(screen.getByRole('list', { name: 'Visible columns' }).querySelectorAll('[draggable]')).toHaveLength(1);
+    });
+
+    it('should show the locked columns first, in the order of columns', async () => {
+        render(<ColumnChooser columns={lockedColumns} defaultVisibleColumns={['name', 'status', 'author', 'date']}/>);
+        await open();
+        expect(getNames('Visible columns')).toEqual(['Date', 'Status', 'Name', 'Author']);
+    });
+
+    it('should disable the checkbox, the arrows and the handle of a locked column', async () => {
+        render(<ColumnChooser columns={lockedColumns}/>);
+        await open();
+        expect(screen.getByRole('checkbox', { name: 'Date' })).toBeDisabled();
+        expect(screen.getByRole('checkbox', { name: 'Name' })).toBeEnabled();
+        expect(screen.getByRole('button', { name: 'Move Date up' })).toBeDisabled();
+        expect(screen.getByRole('button', { name: 'Move Date down' })).toBeDisabled();
+        const handles = screen.getByRole('list', { name: 'Visible columns' }).querySelectorAll('[draggable]');
+        expect(Array.from(handles, handle => handle.getAttribute('draggable'))).toEqual(['false', 'false', 'true', 'true']);
+    });
+
+    it('should disable the up arrow of the first column that is not locked', async () => {
+        render(<ColumnChooser columns={lockedColumns}/>);
+        await open();
+        expect(screen.getByRole('button', { name: 'Move Name up' })).toBeDisabled();
+        expect(screen.getByRole('button', { name: 'Move Name down' })).toBeEnabled();
+        expect(screen.getByRole('button', { name: 'Move Author up' })).toBeEnabled();
+    });
+
+    it('should show a locked column that the visible columns leave out, and give it with the next change', async () => {
+        const onVisibleColumnsChange = vi.fn();
+        render(<ColumnChooser columns={lockedColumns} visibleColumns={['name']} onVisibleColumnsChange={onVisibleColumnsChange}/>);
+        await open();
+        expect(getNames('Visible columns')).toEqual(['Date', 'Status', 'Name']);
+        await toggle('Author');
+        expect(onVisibleColumnsChange).toHaveBeenLastCalledWith(['date', 'status', 'name', 'author']);
     });
 
     it('should use the texts of i18n to move a column', async () => {

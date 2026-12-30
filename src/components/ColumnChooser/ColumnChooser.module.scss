@@ -30,6 +30,10 @@
     cursor: pointer;
 }
 
+.columnChooser_label_disabled {
+    cursor: default;
+}
+
 .columnChooser_row {
     display: flex;
     gap: var(--moon-spacing-nano);
@@ -60,6 +64,11 @@
     display: flex;
 
     cursor: move;
+}
+
+.columnChooser_handle_disabled {
+    cursor: default;
+    opacity: 0.4;
 }
 
 .columnChooser_name {

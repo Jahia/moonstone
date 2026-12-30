@@ -9,7 +9,7 @@ import {ColumnChooser} from '@jahia/moonstone';
 - Pass `visibleColumns` and `onVisibleColumnsChange`. You own the state, and `onVisibleColumnsChange(visibleColumns)` gives you the keys of the visible columns, in display order.
 - Use it when the choice drives the table, or when you save it.
 - Don't mix the two modes. Passing both `visibleColumns` and `defaultVisibleColumns` is not supported.
-- The user can hide every column. The list of keys is then empty: show an [EmptyData](?path=/docs/components-emptydata--docs) in place of the table.
+- The user can hide every column when none is locked. The list of keys is then empty: show an [EmptyData](?path=/docs/components-emptydata--docs) in place of the table.
 
 ```jsx
 <ColumnChooser columns={columns} visibleColumns={visibleColumns} onVisibleColumnsChange={setVisibleColumns}/>
@@ -25,6 +25,7 @@ import {ColumnChooser} from '@jahia/moonstone';
 
 ## Do
 - Use it to let the user show, hide and order the columns of a table, such as a [DataTable](?path=/docs/components-datatable--docs).
+- Lock at least one column, such as the name of the item, so that the user always knows which item each row shows.
 
 ## Don't
 - Don't use it to choose values that are not columns. Use a [Dropdown](?path=/docs/components-dropdown--docs) or a [ListSelector](?path=/docs/components-listselector--docs) instead.

@@ -25,8 +25,10 @@ export const ColumnChooserPopup = ({
     // The visible column that the dragged one lands before. The number of visible columns stands for the end of the list
     const [dropIndex, setDropIndex] = useState<number | null>(null);
 
+    // The locked columns are visible and first, even when the keys leave them out
+    const lockedColumns = columns.filter(column => column.isLocked);
     // A saved choice can name a column that no longer exists
-    const visibleColumns = [...new Set(visibleKeys)]
+    const visibleColumns = [...new Set([...lockedColumns.map(column => column.key), ...visibleKeys])]
         .map(key => columns.find(column => column.key === key))
         .filter(Boolean);
 
@@ -77,9 +79,9 @@ export const ColumnChooserPopup = ({
             // The mouse drags the handle, the keyboard and the screen readers use the arrows
             handle: (
                 <span
-                    draggable
                     aria-hidden="true"
-                    className={styles.columnChooser_handle_icon}
+                    className={clsx(styles.columnChooser_handle_icon, column.isLocked && styles.columnChooser_handle_disabled)}
+                    draggable={!column.isLocked}
                     onDragEnd={endDrag}
                     onDragStart={(e) => {
                         e.dataTransfer.effectAllowed = 'move';
@@ -95,7 +97,7 @@ export const ColumnChooserPopup = ({
             arrows: (
                 <>
                     <Button
-                        isDisabled={index === 0}
+                        isDisabled={index <= lockedColumns.length}
                         aria-label={getLabel(i18n?.moveUpButton || 'Move {{name}} up')}
                         icon={<ArrowUp/>}
                         id={`${getId(column)}-up`}
@@ -103,7 +105,7 @@ export const ColumnChooserPopup = ({
                         onClick={() => move(column, index - 1)}
                     />
                     <Button
-                        isDisabled={index === visibleColumns.length - 1}
+                        isDisabled={column.isLocked || index === visibleColumns.length - 1}
                         aria-label={getLabel(i18n?.moveDownButton || 'Move {{name}} down')}
                         icon={<ArrowDown/>}
                         id={`${getId(column)}-down`}
@@ -117,8 +119,9 @@ export const ColumnChooserPopup = ({
                     e.preventDefault();
                     const { top, height } = e.currentTarget.getBoundingClientRect();
                     const target = e.clientY < top + (height / 2) ? index : index + 1;
-                    // Before or after itself, the column stays where it is
-                    setDropIndex(target === draggedIndex || target === draggedIndex + 1 ? null : target);
+                    // Before or after itself, the column stays where it is, and the locked columns stay first
+                    const canDrop = target !== draggedIndex && target !== draggedIndex + 1 && target >= lockedColumns.length;
+                    setDropIndex(canDrop ? target : null);
                 }
             },
             onDrop: (e: React.DragEvent) => {

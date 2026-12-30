@@ -20,11 +20,11 @@ const getRow = (name: string) => getCheckbox(name).closest('li');
 const getHandle = (name: string) => getRow(name).querySelector('[draggable="true"]');
 const getOrder = () => screen.getAllByRole('checkbox', { checked: true }).map(checkbox => checkbox.closest('li').textContent);
 
-// The popup gives the focus to its first checkbox
+// The popup gives the focus to its first enabled checkbox
 const open = async () => {
     getButton().focus();
     await userEvent.keyboard('{Enter}');
-    await waitFor(() => expect(screen.getAllByRole('checkbox')[0]).toHaveFocus());
+    await waitFor(() => expect(screen.getAllByRole('checkbox').find(checkbox => !(checkbox as HTMLInputElement).disabled)).toHaveFocus());
 };
 
 describe('ColumnChooser', () => {
@@ -72,6 +72,15 @@ describe('ColumnChooser drag', () => {
         await open();
         await userEvent.dragAndDrop(getHandle('Name'), getRow('Date'), { targetPosition: { x: 60, y: 28 } });
         expect(getOrder()).toEqual(['Author', 'Date', 'Name', 'Status']);
+    });
+
+    it('does not move a column above a locked one', async () => {
+        render(<ColumnChooser columns={shortColumns.map(column => ({ ...column, isLocked: column.key === 'date' }))}/>);
+        await open();
+        await userEvent.dragAndDrop(getHandle('Author'), getRow('Date'), { targetPosition: { x: 60, y: 4 } });
+        expect(getOrder()).toEqual(['Date', 'Name', 'Author', 'Status']);
+        await userEvent.dragAndDrop(getHandle('Author'), getRow('Date'), { targetPosition: { x: 60, y: 28 } });
+        expect(getOrder()).toEqual(['Date', 'Author', 'Name', 'Status']);
     });
 
     it('stays open and changes nothing when a column is dropped outside the visible columns', async () => {
