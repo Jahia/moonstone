@@ -93,7 +93,7 @@ describe('ColumnChooser drag', () => {
         expect(getComputedStyle(row).boxShadow).toBe('none');
         fireEvent.dragStart(handle, { dataTransfer });
         fireEvent.dragOver(row, { dataTransfer, clientY: row.getBoundingClientRect().top + 4 });
-        expect(getComputedStyle(row).boxShadow).not.toBe('none');
+        expect(getComputedStyle(row).boxShadow).toContain('0px 2px 0px 0px inset');
         // What the browser sends when Escape cancels a drag
         fireEvent.dragEnd(handle, { dataTransfer });
         expect(getComputedStyle(row).boxShadow).toBe('none');
@@ -121,6 +121,11 @@ describe('ColumnChooser keyboard', () => {
         getCheckbox('Author').focus();
         await userEvent.keyboard(' ');
         await waitFor(() => expect(getCheckbox('Author')).toBeChecked());
+        expect(getCheckbox('Author')).toHaveFocus();
+        // The arrow that takes the focus before the end of the save goes away with it
+        await userEvent.keyboard(' ');
+        screen.getByRole('button', { name: 'Move Author up' }).focus();
+        await waitFor(() => expect(getCheckbox('Author')).not.toBeChecked());
         expect(getCheckbox('Author')).toHaveFocus();
     });
 

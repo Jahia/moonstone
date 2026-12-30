@@ -129,8 +129,10 @@ describe('ColumnChooser', () => {
     it('should disable the up arrow of the first column and the down arrow of the last one', async () => {
         render(<ColumnChooser columns={columns}/>);
         await open();
-        expect(screen.getAllByRole('button', { name: /^Move/ }).filter(arrow => (arrow as HTMLButtonElement).disabled).map(arrow => arrow.getAttribute('aria-label')))
-            .toEqual(['Move Name up', 'Move Date down']);
+        expect(screen.getByRole('button', { name: 'Move Name up' })).toBeDisabled();
+        expect(screen.getByRole('button', { name: 'Move Name down' })).toBeEnabled();
+        expect(screen.getByRole('button', { name: 'Move Date up' })).toBeEnabled();
+        expect(screen.getByRole('button', { name: 'Move Date down' })).toBeDisabled();
     });
 
     it('should give a hidden column no arrow and no handle', async () => {
