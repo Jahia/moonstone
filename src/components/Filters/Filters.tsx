@@ -42,6 +42,7 @@ export const Filters = <Values extends object, GroupKey extends string = never>(
     const [uncontrolledValues, setUncontrolledValues] = useState(defaultValues ?? {});
     const [open, setOpen] = useState<OpenPopup | null>(null);
     const [isMenuOpen, setIsMenuOpen] = useState(false);
+    const [isCleared, setIsCleared] = useState(false);
     const addFilterRef = useRef<HTMLButtonElement>(null);
     const chips = useRef<Record<string, HTMLButtonElement | null>>({});
 
@@ -72,6 +73,8 @@ export const Filters = <Values extends object, GroupKey extends string = never>(
     const filtersToAdd = knownFilters.filter(filter => !chipItems.some(item => item.filter === filter));
     const isAddFilterDisabled = isDisabled || filtersToAdd.length === 0;
     const addFilterLabel = i18n?.addFilterButton || 'Add filter';
+    // A disabled filter keeps its value
+    const hasClearAll = chipItems.some(({ filter, hasValue }) => hasValue && !filter.isDisabled);
     const openFilter = chipItems.find(item => item.filter.key === open?.key && !item.isDisabled)?.filter;
     // Disabled while its popup was open: the popup must not come back later
     if (open && !openFilter) {
@@ -101,7 +104,21 @@ export const Filters = <Values extends object, GroupKey extends string = never>(
                     isDisabled: isAddFilterDisabled,
                 }]
             : []),
+        ...(hasClearAll
+            ? [{
+                    key: 'clearAll',
+                    isDisabled,
+                }]
+            : []),
     ];
+
+    const report = (nextApplied: AnyValues) => {
+        const nextValues = Object.fromEntries(Object.entries(nextApplied)
+            .filter(([key, value]) => knownFilters.some(filter => filter.key === key && isDefined(filter, value)))) as Partial<Values>;
+        setIsCleared(false);
+        setUncontrolledValues(nextValues);
+        onValuesChange?.(nextValues);
+    };
 
     // The chip of an added filter leaves with its value. Runs after the Popover, which gives the focus back in a microtask too
     const focusChip = (filter: AnyFilter, value: unknown) => {
@@ -116,15 +133,21 @@ export const Filters = <Values extends object, GroupKey extends string = never>(
         flushSync(() => {
             setOpen(null);
             if (isChanged) {
-                const nextValues = Object.fromEntries(Object.entries({
+                report({
                     ...applied,
                     [filter.key]: value,
-                }).filter(([key, other]) => knownFilters.some(known => known.key === key && isDefined(known, other)))) as Partial<Values>;
-                setUncontrolledValues(nextValues);
-                onValuesChange?.(nextValues);
+                });
             }
         });
         focusChip(filter, value);
+    };
+
+    const clearAll = () => {
+        report(Object.fromEntries(knownFilters.filter(filter => filter.isDisabled).map(({ key }) => [key, applied[key]])));
+        setIsCleared(true);
+        // The button leaves with the values
+        const chip = chipItems.find(item => item.filter.isDisplayedByDefault && !item.isDisabled);
+        queueMicrotask(() => (chips.current[chip?.filter.key] ?? addFilterRef.current)?.focus());
     };
 
     return (
@@ -187,6 +210,16 @@ export const Filters = <Values extends object, GroupKey extends string = never>(
                         )}
                     />
                 )}
+                {hasClearAll && (
+                    <CompositeItem
+                        {...rovingItemProps}
+                        render={<Button isDisabled={isDisabled} label={i18n?.clearAllButton || 'Clear all'} variant="ghost" onClick={clearAll}/>}
+                    />
+                )}
+                {/* Always mounted, so that screen readers read its new text */}
+                <div className={styles.filters_status} role="status">
+                    {isCleared && (i18n?.filtersCleared || 'Filters cleared')}
+                </div>
             </Composite>
             {/* Outside the toolbar, whose keys would act on the controls of the menu and of the popup */}
             {isMenuOpen && (

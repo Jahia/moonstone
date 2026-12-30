@@ -21,7 +21,7 @@ describe('Filters keyboard', () => {
         await userEvent.keyboard('{ArrowRight}');
         expect(button('Clear the Status filter')).toHaveFocus();
         await userEvent.keyboard('{End}');
-        expect(button('Author')).toHaveFocus();
+        expect(button('Clear all')).toHaveFocus();
         await userEvent.keyboard('{Home}');
         expect(button('Status: published')).toHaveFocus();
         await userEvent.keyboard('{Tab}');
