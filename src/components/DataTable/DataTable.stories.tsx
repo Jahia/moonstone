@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import markdownNotes from './DataTable.md?raw';
 import { DataTable, TableCellActions, TableCellStatus, TableRow } from './index';
-import { Button, Tooltip } from '~/components';
+import { Button, EmptyData, Tooltip } from '~/components';
 import { dataColumnsUser, getStatus, tableFlat, tableStructured } from '~/data/dataTable';
 import { Delete, Edit, MoreVert, Visibility } from '~/icons';
 
@@ -201,3 +201,12 @@ export const InsertCells: Story = {
     },
     name: 'Insert custom cells (renderRow)',
 };
+
+export const Empty = {
+    args: {
+        data: [] as DataUser[],
+        columns: dataColumnsUser,
+        primaryKey: 'id',
+        emptyState: <EmptyData message="No users found"/>,
+    },
+} satisfies Story;

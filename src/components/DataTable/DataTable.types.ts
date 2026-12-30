@@ -109,6 +109,11 @@ export type DataTableBaseProps<T extends NonNullable<unknown>> = {
     data: T[];
     /** The column definitions */
     columns: ReadonlyArray<DataTableColumn<T>>;
+    /**
+     * Content shown under the column headers when `data` is empty, such as an `EmptyData`.
+     * Without it, the DataTable renders nothing when `data` is empty.
+     */
+    emptyState?: React.ReactNode;
     /** Callback fired when a table header cell is clicked */
     onClickTableHeadCell?: (columnKey: string) => void;
     /**
