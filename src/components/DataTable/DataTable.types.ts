@@ -126,13 +126,28 @@ export type DataTableBaseProps<T extends NonNullable<unknown>> = {
 
 export type SortDirection = 'ascending' | 'descending';
 
-type SortingProps<T extends NonNullable<unknown>>
+// Sorting is on by default, except when `isStructured`
+// `isStructured: true` keeps the two cases apart: without it, the type check takes twice the time and memory
+type SortingEnabled
     = | {
         /**
          * Enable sorting for the table
          * @default `true`, or `false` when `isStructured`
          */
         enableSorting: true;
+        isStructured: true;
+    }
+    | {
+        /**
+         * Enable sorting for the table
+         * @default `true`, or `false` when `isStructured`
+         */
+        enableSorting?: true;
+        isStructured?: false;
+    };
+
+type SortingProps<T extends NonNullable<unknown>>
+    = | (SortingEnabled & {
         /** Current sort column (controlled) */
         sortBy: Extract<Exclude<keyof T, SubRowKey>, string>;
         /** Current sort direction (controlled) */
@@ -141,13 +156,8 @@ type SortingProps<T extends NonNullable<unknown>>
         onSortChange: (sortBy: Extract<Exclude<keyof T, SubRowKey>, string>, sortDirection: SortDirection) => void;
         defaultSortBy?: never;
         defaultSortDirection?: never;
-    }
-    | {
-        /**
-         * Enable sorting for the table
-         * @default `true`, or `false` when `isStructured`
-         */
-        enableSorting: true;
+    })
+    | (SortingEnabled & {
         sortBy?: never;
         sortDirection?: never;
         /** Callback when sort changes */
@@ -159,7 +169,7 @@ type SortingProps<T extends NonNullable<unknown>>
          * @default 'ascending'
          */
         defaultSortDirection?: SortDirection;
-    }
+    })
     | {
         enableSorting?: false;
         sortBy?: never;

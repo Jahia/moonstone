@@ -24,15 +24,28 @@ export type PaginationUncontrolledProps = Pick<UncontrolledPaginationProps, 'cur
         totalItems?: never;
     };
 
-export type DataTablePaginationProps
-    = | ({
+// Pagination is on by default, except when `isStructured`
+// `isStructured: true` keeps the two cases apart: without it, the type check takes twice the time and memory
+type PaginationEnabled
+    = | {
         /**
          * Enable Table Pagination
          * @default `true`, or `false` when `isStructured`
          */
         enablePagination: true;
-    } & PaginationBaseProps & (PaginationControlledProps | PaginationUncontrolledProps))
+        isStructured: true;
+    }
     | {
+        /**
+         * Enable Table Pagination
+         * @default `true`, or `false` when `isStructured`
+         */
+        enablePagination?: true;
+        isStructured?: false;
+    };
+
+export type DataTablePaginationProps
+    = | {
         enablePagination?: false;
         currentPage?: never;
         itemsPerPage?: never;
@@ -43,4 +56,5 @@ export type DataTablePaginationProps
         defaultItemsPerPage?: never;
         itemsPerPageOptions?: never;
         paginationProps?: never;
-    };
+    }
+    | (PaginationEnabled & PaginationBaseProps & (PaginationControlledProps | PaginationUncontrolledProps));

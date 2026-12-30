@@ -95,9 +95,7 @@ export const Controlled: Story = {
 
         return (
             <DataTable
-                enablePagination
                 enableSelection
-                enableSorting
                 columns={columns}
                 currentPage={currentPage}
                 data={data}
@@ -129,7 +127,6 @@ export const SelectableDataTable: Story = {
         columns: dataColumnsUser,
         primaryKey: 'id',
         enableSelection: true,
-        enableSorting: true,
         defaultSortBy: 'progress',
     },
     name: 'Selectable DataTable (uncontrolled)',
@@ -143,7 +140,6 @@ export const DefaultSelectionDataTable: Story = {
         data: tableFlat,
         columns: dataColumnsUser,
         primaryKey: 'id',
-        enableSorting: true,
         defaultSortBy: 'progress',
         enableSelection: true,
         defaultSelection: ['1', '6'],

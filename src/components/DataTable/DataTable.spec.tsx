@@ -712,7 +712,6 @@ describe('DataTable', () => {
 
         render(
             <DataTable<TestData>
-                enableSorting
                 columns={sortableColumns}
                 data={sortedData}
                 primaryKey="id"
@@ -731,7 +730,6 @@ describe('DataTable', () => {
     it('should set `aria-sort` on the sorted header only', () => {
         render(
             <DataTable<TestData>
-                enableSorting
                 columns={sortableColumns}
                 data={data}
                 primaryKey="id"
@@ -753,7 +751,6 @@ describe('DataTable', () => {
         const page2Data = [data[1]]; // Only Bob, the single item for page 2
         render(
             <DataTable<TestData>
-                enablePagination
                 columns={columns}
                 currentPage={2}
                 data={page2Data}
@@ -910,7 +907,6 @@ describe('DataTable sorting feature', () => {
     it('should use defaultSortBy', () => {
         render(
             <DataTable
-                enableSorting
                 columns={sortableColumns}
                 data={data}
                 defaultSortBy="name"
@@ -1027,7 +1023,6 @@ describe('DataTable pagination feature', () => {
         const user = userEvent.setup();
         render(
             <DataTable
-                enablePagination
                 columns={columns}
                 data={data}
                 defaultItemsPerPage={1}
@@ -1045,6 +1040,22 @@ describe('DataTable pagination feature', () => {
             expect(screen.queryByText('Alice')).not.toBeInTheDocument();
             expect(screen.getByText('Bob')).toBeInTheDocument();
         });
+    });
+
+    it('should show defaultCurrentPage first', () => {
+        render(
+            <DataTable
+                columns={columns}
+                data={data}
+                defaultCurrentPage={2}
+                defaultItemsPerPage={1}
+                itemsPerPageOptions={[1, 5, 10]}
+                primaryKey="id"
+            />,
+        );
+
+        expect(screen.getAllByRole('row')).toHaveLength(2);
+        expect(screen.getByText('Bob')).toBeInTheDocument();
     });
 });
 

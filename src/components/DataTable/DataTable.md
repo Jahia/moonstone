@@ -19,7 +19,7 @@ const columns = [
 - The callbacks receive the new state: `onSortChange(sortBy, sortDirection)`, `onChangeSelection(selection)` with the `primaryKey` values of the selected rows, `onPageChange(page)` with a page number that starts at 1, and `onExpandChange(expandedRows)` with the `primaryKey` values of the expanded rows.
 
 ```jsx
-<DataTable primaryKey="id" data={sortedPages} columns={columns} enableSorting sortBy={sortBy} sortDirection={sortDirection} onSortChange={(by, direction) => setSort(by, direction)}/>
+<DataTable primaryKey="id" data={sortedPages} columns={columns} sortBy={sortBy} sortDirection={sortDirection} onSortChange={(by, direction) => setSort(by, direction)}/>
 ```
 
 ## Uncontrolled
@@ -27,7 +27,7 @@ const columns = [
 - Use it when all the rows are loaded at once.
 
 ```jsx
-<DataTable primaryKey="id" data={pages} columns={columns} enableSorting defaultSortBy="name"/>
+<DataTable primaryKey="id" data={pages} columns={columns} defaultSortBy="name"/>
 ```
 
 ## Do
