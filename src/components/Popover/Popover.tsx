@@ -11,7 +11,7 @@ import {
     useInteractions,
 } from '@floating-ui/react';
 import { getNextTabbable } from '@floating-ui/react/utils';
-import React, { useId, useRef } from 'react';
+import React, { useEffect, useId, useRef } from 'react';
 
 import { Typography } from '~/components/Typography';
 import { shouldIgnoreKey } from '~/hooks';
@@ -22,7 +22,7 @@ import type { MiddlewareState } from '@floating-ui/react';
 import styles from './Popover.module.scss';
 
 // Takes the focus that Tab moves out of the popup
-const FocusGuard = ({ onFocus }: { readonly onFocus: () => void }) => (
+const FocusGuard = ({ onFocus }: { readonly onFocus: React.FocusEventHandler }) => (
     // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- it never keeps the focus, onFocus moves it at once
     <span className={styles.popover_guard} tabIndex={0} onFocus={onFocus}/>
 );
@@ -75,15 +75,33 @@ export const Popover: React.FC<PopoverProps> = ({
         }
     };
 
+    // Removing or disabling the focused control moves the focus to the body, where no React handler of the popup sees Escape
+    useEffect(() => {
+        const handleBodyKeyDown = (e: KeyboardEvent) => {
+            if (e.target === document.body && e.key === 'Escape' && !shouldIgnoreKey(e)) {
+                e.stopPropagation();
+                onClose();
+            }
+        };
+
+        document.body.addEventListener('keydown', handleBodyKeyDown);
+        return () => document.body.removeEventListener('keydown', handleBodyKeyDown);
+    }, [onClose]);
+
     const handleTabBefore = () => {
         anchorEl.focus();
         onClose();
     };
 
-    const handleTabAfter = () => {
+    const handleTabAfter = (e: React.FocusEvent) => {
         // The next control is found from the focused one
         anchorEl.focus();
-        getNextTabbable(anchorEl)?.focus();
+        const next = getNextTabbable(anchorEl);
+        // With no control after the anchor, the next one is the first guard of the popup
+        if (!e.currentTarget.parentElement?.contains(next)) {
+            next?.focus();
+        }
+
         onClose();
     };
 
@@ -105,9 +123,13 @@ export const Popover: React.FC<PopoverProps> = ({
                         ref={refs.setFloating}
                         role="dialog"
                         style={floatingStyles}
-                        {...getFloatingProps({ onKeyDown: handleKeyDown })}
+                        {...getFloatingProps({
+                            onKeyDown: handleKeyDown,
+                            // A drag ends with no click, and useDismiss would then ignore the next click outside
+                            onDragEnd: (e: React.DragEvent<HTMLElement>) => e.currentTarget.click(),
+                        })}
                     >
-                        <Typography id={titleId} variant="caption" weight="bold">{title}</Typography>
+                        <Typography component="h4" id={titleId} variant="caption" weight="bold">{title}</Typography>
                         {children}
                     </div>
                     <FocusGuard onFocus={handleTabAfter}/>
