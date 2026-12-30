@@ -18,6 +18,5 @@ import {Popover} from '~/components/Popover';
 
 ## Accessibility
 - Add `aria-haspopup="dialog"` and `aria-expanded` to the control that opens it.
-- Escape closes the popup and returns the focus to the control that opened it.
+- Escape, or Shift+Tab before the first control, closes the popup and returns the focus to the control that opened it.
 - Tab past the last control closes the popup and moves the focus to the control after the one that opened it.
-- Shift+Tab before the first control closes the popup and returns the focus to the control that opened it.

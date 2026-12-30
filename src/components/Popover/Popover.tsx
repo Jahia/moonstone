@@ -67,7 +67,7 @@ export const Popover: React.FC<PopoverProps> = ({
     });
     const { getFloatingProps } = useInteractions([dismiss]);
 
-    const handleKeyDown = (e: React.KeyboardEvent) => {
+    const closeOnEscape = (e: KeyboardEvent | React.KeyboardEvent) => {
         if (e.key === 'Escape' && !shouldIgnoreKey(e)) {
             // Stops a Modal around the popup from closing on the same Escape
             e.stopPropagation();
@@ -78,15 +78,14 @@ export const Popover: React.FC<PopoverProps> = ({
     // Removing or disabling the focused control moves the focus to the body, where no React handler of the popup sees Escape
     useEffect(() => {
         const handleBodyKeyDown = (e: KeyboardEvent) => {
-            if (e.target === document.body && e.key === 'Escape' && !shouldIgnoreKey(e)) {
-                e.stopPropagation();
-                onClose();
+            if (e.target === document.body) {
+                closeOnEscape(e);
             }
         };
 
         document.body.addEventListener('keydown', handleBodyKeyDown);
         return () => document.body.removeEventListener('keydown', handleBodyKeyDown);
-    }, [onClose]);
+    });
 
     const handleTabBefore = () => {
         anchorEl.focus();
@@ -124,7 +123,7 @@ export const Popover: React.FC<PopoverProps> = ({
                         role="dialog"
                         style={floatingStyles}
                         {...getFloatingProps({
-                            onKeyDown: handleKeyDown,
+                            onKeyDown: closeOnEscape,
                             // A drag ends with no click, and useDismiss would then ignore the next click outside
                             onDragEnd: (e: React.DragEvent<HTMLElement>) => e.currentTarget.click(),
                         })}
