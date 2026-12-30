@@ -94,7 +94,7 @@ export const ColumnChooserPopup = ({
             handle: (
                 <span
                     aria-hidden="true"
-                    className={clsx(styles.columnChooser_handle_icon, isFixed && styles.columnChooser_handle_disabled)}
+                    className={styles.columnChooser_handle_icon}
                     draggable={!isFixed}
                     onDragEnd={endDrag}
                     onDragStart={(e) => {

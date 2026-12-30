@@ -161,8 +161,8 @@ describe('ColumnChooser', () => {
         await open();
         expect(screen.getByRole('checkbox', { name: 'Date' })).toBeDisabled();
         expect(screen.getByRole('checkbox', { name: 'Name' })).toBeEnabled();
-        expect(screen.getByRole('button', { name: 'Move Date up' })).toBeDisabled();
-        expect(screen.getByRole('button', { name: 'Move Date down' })).toBeDisabled();
+        expect(screen.getByRole('button', { name: 'Move Status up' })).toBeDisabled();
+        expect(screen.getByRole('button', { name: 'Move Status down' })).toBeDisabled();
         const handles = screen.getByRole('list', { name: 'Visible columns' }).querySelectorAll('[draggable]');
         expect(Array.from(handles, handle => handle.getAttribute('draggable'))).toEqual(['false', 'false', 'true', 'true']);
     });
