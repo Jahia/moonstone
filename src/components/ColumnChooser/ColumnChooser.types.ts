@@ -13,15 +13,21 @@ export type ColumnChooserColumn = {
      * Name of the column in the list
      */
     label: string;
+
+    /**
+     * Whether the column is always visible and first: the user cannot hide it or move it
+     * @default false
+     */
+    isLocked?: boolean;
 };
 
 type VisibleColumnsProps
     = | {
-        /** Keys of the visible columns, in display order (controlled) */
+        /** Keys of the visible columns, locked ones included, in display order (controlled) */
         visibleColumns: ReadonlyArray<string>;
         /**
          * Called when the user shows, hides or moves a column
-         * @param visibleColumns - The keys of the visible columns, in display order.
+         * @param visibleColumns - The keys of the visible columns, locked ones included, in display order.
          */
         onVisibleColumnsChange: (visibleColumns: string[]) => void;
         defaultVisibleColumns?: never;
@@ -30,7 +36,7 @@ type VisibleColumnsProps
         visibleColumns?: never;
         /**
          * Called when the user shows, hides or moves a column
-         * @param visibleColumns - The keys of the visible columns, in display order.
+         * @param visibleColumns - The keys of the visible columns, locked ones included, in display order.
          */
         onVisibleColumnsChange?: (visibleColumns: string[]) => void;
         /**
@@ -42,7 +48,7 @@ type VisibleColumnsProps
 
 export type ColumnChooserProps = Omit<React.ComponentPropsWithoutRef<'button'>, 'children' | 'className' | 'disabled'> & {
     /**
-     * Every column, in their default order
+     * Every column, locked ones included, in their default order
      */
     columns: ReadonlyArray<ColumnChooserColumn>;
 

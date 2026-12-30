@@ -25,8 +25,10 @@ export const ColumnChooserPopup = ({
     // The visible column whose place the dragged one takes
     const [dropIndex, setDropIndex] = useState<number | null>(null);
 
+    // The locked columns are visible and first, even when the keys leave them out
+    const lockedColumns = columns.filter(column => column.isLocked);
     // A saved choice can name a column that no longer exists
-    const visibleColumns = [...new Set(visibleKeys)]
+    const visibleColumns = [...new Set([...lockedColumns.map(column => column.key), ...visibleKeys])]
         .map(key => columns.find(column => column.key === key))
         .filter(Boolean);
 
@@ -76,9 +78,9 @@ export const ColumnChooserPopup = ({
             // The mouse drags the handle, the keyboard and the screen readers use the arrows
             handle: (
                 <span
-                    draggable
                     aria-hidden="true"
                     className={styles.columnChooser_handle_icon}
+                    draggable={!column.isLocked}
                     onDragEnd={endDrag}
                     onDragStart={(e) => {
                         e.dataTransfer.effectAllowed = 'move';
@@ -94,7 +96,7 @@ export const ColumnChooserPopup = ({
             arrows: (
                 <>
                     <Button
-                        isDisabled={index === 0}
+                        isDisabled={index <= lockedColumns.length}
                         aria-label={getLabel(i18n?.moveUpButton || 'Move {{name}} up')}
                         icon={<ArrowUp/>}
                         id={`${getId(column)}-up`}
@@ -102,7 +104,7 @@ export const ColumnChooserPopup = ({
                         onClick={() => move(column, index - 1)}
                     />
                     <Button
-                        isDisabled={index === visibleColumns.length - 1}
+                        isDisabled={column.isLocked || index === visibleColumns.length - 1}
                         aria-label={getLabel(i18n?.moveDownButton || 'Move {{name}} down')}
                         icon={<ArrowDown/>}
                         id={`${getId(column)}-down`}
@@ -114,7 +116,7 @@ export const ColumnChooserPopup = ({
             onDragOver: (e: React.DragEvent) => {
                 if (draggedIndex >= 0) {
                     e.preventDefault();
-                    setDropIndex(index);
+                    setDropIndex(column.isLocked ? null : index);
                 }
             },
             onDrop: (e: React.DragEvent) => {
@@ -145,8 +147,8 @@ export const ColumnChooserPopup = ({
                 className={styles.columnChooser_groups}
                 onFocus={(e) => {
                     // The focused control, then the ones that can replace it: the arrows of its row, and its checkbox
-                    const controls = Array.from(e.target.closest('li').querySelectorAll('button, input'));
-                    focusIds.current = [e.target, ...controls.reverse()].map(control => control.id);
+                    const controls = e.target.closest('li')?.querySelectorAll('button, input');
+                    focusIds.current = [e.target, ...Array.from(controls ?? []).reverse()].map(control => control.id);
                 }}
             >
                 {groups.map(group => (

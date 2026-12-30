@@ -8,6 +8,7 @@ const columns = [
     { key: 'author', label: 'Author' },
     { key: 'date', label: 'Date' },
 ];
+const lockedColumns = columns.map(column => ({ ...column, isLocked: column.key === 'date' }));
 
 const press = (name: string) => userEvent.click(screen.getByRole('button', { name }));
 const open = () => press('Choose the columns');
@@ -70,5 +71,23 @@ describe('ColumnChooser', () => {
         expect(screen.getByRole('status')).toHaveTextContent('Name moved to position 2');
         await toggle('Name');
         expect(screen.queryByRole('button', { name: 'Move Name up' })).not.toBeInTheDocument();
+    });
+
+    it('should keep a locked column first, and disable its controls', async () => {
+        render(<ColumnChooser columns={lockedColumns}/>);
+        await open();
+        expect(getNames('Visible columns')).toEqual(['Date', 'Name', 'Author']);
+        expect(screen.getByRole('checkbox', { name: 'Date' })).toBeDisabled();
+        expect(screen.getByRole('button', { name: 'Move Date down' })).toBeDisabled();
+        expect(screen.getByRole('button', { name: 'Move Name up' })).toBeDisabled();
+    });
+
+    it('should show a locked column that the visible columns leave out, and give it with the next change', async () => {
+        const onVisibleColumnsChange = vi.fn();
+        render(<ColumnChooser columns={lockedColumns} defaultVisibleColumns={['name']} onVisibleColumnsChange={onVisibleColumnsChange}/>);
+        await open();
+        expect(getNames('Visible columns')).toEqual(['Date', 'Name']);
+        await toggle('Author');
+        expect(onVisibleColumnsChange).toHaveBeenLastCalledWith(['date', 'name', 'author']);
     });
 });
