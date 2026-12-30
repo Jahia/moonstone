@@ -23,6 +23,7 @@ describe('RadioGroup', () => {
     it('should display additional attributes', () => {
         render(
             <RadioGroup
+                data-moonstone="Foo"
                 {...requiredProps}
                 data-testid="moonstone-radioGroup"
             >
@@ -31,6 +32,7 @@ describe('RadioGroup', () => {
             </RadioGroup>,
         );
         expect(screen.getByTestId('moonstone-radioGroup')).toBeInTheDocument();
+        expect(screen.getByTestId('moonstone-radioGroup')).toHaveAttribute('data-moonstone', 'RadioGroup');
     });
 
     it('should display additional className', () => {

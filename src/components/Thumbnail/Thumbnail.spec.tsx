@@ -5,17 +5,19 @@ import { Love } from '~/icons';
 
 describe('Thumbnail', () => {
     it('should render fallback icon when no src provided', () => {
-        render(<Thumbnail alt=""/>);
+        render(<Thumbnail alt="" data-moonstone="Foo"/>);
         const figure = document.querySelector('.moonstone-thumbnail');
         expect(figure).toBeInTheDocument();
+        expect(figure).toHaveAttribute('data-moonstone', 'Thumbnail');
         expect(figure?.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
     });
 
     it('should render image when src is a string', () => {
-        render(<Thumbnail alt="Test image" src="https://example.com/image.jpg"/>);
+        render(<Thumbnail alt="Test image" data-moonstone="Foo" data-testid="thumbnail" src="https://example.com/image.jpg"/>);
         const img = screen.getByRole('img');
         expect(img).toHaveAttribute('src', 'https://example.com/image.jpg');
         expect(img).toHaveAttribute('alt', 'Test image');
+        expect(screen.getByTestId('thumbnail')).toHaveAttribute('data-moonstone', 'Thumbnail');
     });
 
     it('should warn when alt is missing on an image, not when it is empty or there is no image', () => {
@@ -37,8 +39,9 @@ describe('Thumbnail', () => {
     });
 
     it('should render React element when src is an element', () => {
-        render(<Thumbnail alt="" src={<Love data-testid="custom-icon"/>}/>);
+        render(<Thumbnail alt="" data-moonstone="Foo" data-testid="thumbnail" src={<Love data-testid="custom-icon"/>}/>);
         expect(screen.getByTestId('custom-icon')).toBeInTheDocument();
+        expect(screen.getByTestId('thumbnail')).toHaveAttribute('data-moonstone', 'Thumbnail');
     });
 
     it('should apply default size class', () => {

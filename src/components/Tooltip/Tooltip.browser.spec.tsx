@@ -45,6 +45,44 @@ describe('Tooltip keyboard', () => {
     });
 });
 
+const renderInWideContainer = () => {
+    render(
+        <>
+            <button type="button">before</button>
+            <div style={{ width: '600px', marginLeft: '100px' }}>
+                <Tooltip label="Go home">
+                    <button type="button">Home</button>
+                </Tooltip>
+            </div>
+        </>,
+    );
+    return { trigger: screen.getByRole('button', { name: 'Home' }) };
+};
+
+const centreOf = (element: Element) => {
+    const { left, width } = element.getBoundingClientRect();
+    return left + (width / 2);
+};
+
+describe('Tooltip position', () => {
+    it('centres under the trigger on hover in a wider container', async () => {
+        const { trigger } = renderInWideContainer();
+        await userEvent.hover(trigger);
+        const tooltip = await screen.findByRole('tooltip');
+        await waitFor(() => expect(centreOf(tooltip)).toBeCloseTo(centreOf(trigger), 0));
+        expect(tooltip.getBoundingClientRect().top).toBeGreaterThan(trigger.getBoundingClientRect().bottom);
+    });
+
+    it('centres under the trigger on keyboard focus in a wider container', async () => {
+        const { trigger } = renderInWideContainer();
+        screen.getByRole('button', { name: 'before' }).focus();
+        await userEvent.keyboard('{Tab}');
+        const tooltip = await screen.findByRole('tooltip');
+        await waitFor(() => expect(centreOf(tooltip)).toBeCloseTo(centreOf(trigger), 0));
+        expect(tooltip.getBoundingClientRect().top).toBeGreaterThan(trigger.getBoundingClientRect().bottom);
+    });
+});
+
 describe('Tooltip pointer', () => {
     it('stays open while the pointer moves from the trigger onto it', async () => {
         const { trigger } = renderTooltip();

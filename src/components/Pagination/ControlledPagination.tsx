@@ -48,6 +48,7 @@ export const ControlledPagination: React.FC<ControlledPaginationProps> = ({
                 className,
             )}
             {...props}
+            data-moonstone="Pagination"
         >
             <div
                 className={clsx(

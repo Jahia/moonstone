@@ -1,5 +1,7 @@
 import React from 'react';
 
+export const checkboxSizes = ['default', 'big'] as const;
+
 export type BasicCheckboxProps = Omit<React.ComponentPropsWithRef<'input'>, 'value' | 'onChange' | 'onFocus' | 'onBlur' | 'checked' | 'className' | 'size'> & {
     /**
      * The value of the input element, used when submitting an HTML form
@@ -10,7 +12,7 @@ export type BasicCheckboxProps = Omit<React.ComponentPropsWithRef<'input'>, 'val
      * Size of the Checkbox
      * @default 'default'
      */
-    size?: 'default' | 'big';
+    size?: typeof checkboxSizes[number];
 
     /**
      * Additional classname

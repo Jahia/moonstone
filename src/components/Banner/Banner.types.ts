@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 
+export const bannerVariants = ['neutral', 'info', 'warning', 'danger'] as const;
+
 export type BannerProps = Omit<React.ComponentPropsWithRef<'div'>, 'className' | 'children'> & {
     /**
      * Title of the Banner
@@ -12,7 +14,7 @@ export type BannerProps = Omit<React.ComponentPropsWithRef<'div'>, 'className' |
      * appears with its text: pass `role="alert"` when it must be read.
      * @default 'neutral'
      */
-    variant?: 'neutral' | 'info' | 'warning' | 'danger';
+    variant?: typeof bannerVariants[number];
 
     /**
      * Children of the Banner

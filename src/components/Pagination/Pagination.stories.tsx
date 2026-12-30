@@ -6,9 +6,12 @@ import markdownNotes from './Pagination.md?raw';
 import type { PaginationProps } from './Pagination.types';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
+import '~/__storybook__/storybook.scss';
+
 const meta = {
     title: 'Components/Pagination',
     component: Pagination,
+    tags: ['interactive'],
     parameters: {
         layout: 'centered',
         actions: { argTypesRegex: '^on.*' },
@@ -22,12 +25,40 @@ const meta = {
 
 export default meta;
 
-type Story = StoryObj<typeof Pagination>;
+type Story = StoryObj<typeof meta>;
 
-// Without currentPage, the Pagination holds the page itself
-export const Playground: Story = {};
+export const Default = {
+    args: {
+        totalOfItems: 120,
+    },
+} satisfies Story;
 
-export const Controlled: Story = {
+export const Overview = {
+    args: {
+        totalOfItems: 120,
+    },
+    render: args => (
+        <section className="storyGrid">
+            <Pagination {...args} data-state="default"/>
+            <Pagination {...args} data-state="hover"/>
+            <Pagination {...args} data-state="active"/>
+            <Pagination {...args} data-state="focus-visible"/>
+        </section>
+    ),
+    parameters: {
+        pseudo: {
+            hover: '[data-state="hover"] [aria-label="Next page"]',
+            active: '[data-state="active"] [aria-label="Next page"]',
+            focusVisible: '[data-state="focus-visible"] [aria-label="Next page"]',
+        },
+    },
+} satisfies Story;
+
+export const Controlled = {
+    tags: ['!test-visual'],
+    args: {
+        totalOfItems: 120,
+    },
     render: (args: Omit<PaginationProps, 'defaultCurrentPage' | 'defaultItemsPerPage'>) => {
         const [currentPage, setCurrentPage] = useState(1);
         const [itemsPerPage, setItemsPerPage] = useState(25);
@@ -44,4 +75,4 @@ export const Controlled: Story = {
             />
         );
     },
-};
+} satisfies Story;

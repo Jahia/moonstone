@@ -1,7 +1,9 @@
 name: Publish Any Commit
 
 on:
+  # pull_request publishes the commits of a pull request: pkg.pr.new refuses a second publish of a commit
   push:
+    branches: [main, '[0-9]*_[0-9]*_x']
   pull_request:
   workflow_dispatch: # dispatched on the release PR by chachalog-release-pr-checks.yml
 

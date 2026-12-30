@@ -24,8 +24,9 @@ const options = [
 
 describe('MultipleLeftRightSelector', () => {
     it('should display empty list', () => {
-        const { container } = render(<ListSelector {...requiredProps}/>);
+        const { container } = render(<ListSelector data-moonstone="Foo" {...requiredProps}/>);
         expect(container.querySelectorAll('li')).toHaveLength(0);
+        expect(container.firstChild).toHaveAttribute('data-moonstone', 'ListSelector');
     });
 
     it('should name the search input of each list after its title', () => {

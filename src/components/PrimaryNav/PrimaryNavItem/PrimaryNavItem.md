@@ -1,8 +1,8 @@
 ## Example
 ```jsx
-import {PrimaryNavItem} from '@jahia/moonstone';
+import {Dashboard, PrimaryNavItem} from '@jahia/moonstone';
 
-<PrimaryNavItem label="Dashboard"/>
+<PrimaryNavItem icon={<Dashboard/>} label="Dashboard"/>
 ```
 
 ## Do

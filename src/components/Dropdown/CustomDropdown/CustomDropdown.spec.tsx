@@ -8,6 +8,7 @@ describe('CustomDropdown', () => {
     it('should display', () => {
         render(
             <CustomDropdown
+                data-moonstone="Foo"
                 data-testid="moonstone-dropdown"
                 label="dropdown action"
             >
@@ -15,6 +16,7 @@ describe('CustomDropdown', () => {
             </CustomDropdown>,
         );
         expect(screen.getByTestId('moonstone-dropdown')).toBeInTheDocument();
+        expect(screen.getByTestId('moonstone-dropdown')).toHaveAttribute('data-moonstone', 'CustomDropdown');
     });
 
     it('should display icon', () => {
