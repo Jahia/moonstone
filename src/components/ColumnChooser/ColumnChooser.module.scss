@@ -80,6 +80,11 @@
     @include visually-hidden;
 }
 
+.columnChooser_empty {
+    color: var(--moon-color-gray);
+    text-align: center;
+}
+
 .columnChooser_reset {
     flex: none;
     align-self: flex-end;

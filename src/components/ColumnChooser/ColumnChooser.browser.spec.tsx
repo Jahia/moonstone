@@ -48,6 +48,7 @@ describe('ColumnChooser', () => {
         await open();
         const last = getCheckbox('Column 59');
         expect(last.getBoundingClientRect().top).toBeGreaterThan(window.innerHeight);
+        expect(screen.getByRole('button', { name: 'Reset' }).getBoundingClientRect().bottom).toBeLessThanOrEqual(window.innerHeight);
         last.focus();
         expect(last.getBoundingClientRect().bottom).toBeLessThanOrEqual(window.innerHeight);
         expect(screen.getByText('Choose the columns')).toBeVisible();
