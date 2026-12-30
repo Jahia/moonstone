@@ -29,7 +29,7 @@ export const ColumnChooserPopup = ({
     const [search, setSearch] = useState('');
     const [announcement, setAnnouncement] = useState('');
     const [draggedKey, setDraggedKey] = useState<string | null>(null);
-    // The visible column that the dragged one lands before. The number of visible columns stands for the end of the list
+    // The visible column whose place the dragged one takes
     const [dropIndex, setDropIndex] = useState<number | null>(null);
 
     const lockedColumns = columns.filter(column => column.isLocked);
@@ -90,8 +90,8 @@ export const ColumnChooserPopup = ({
         return {
             className: clsx({
                 [styles.columnChooser_row_dragged]: index === draggedIndex,
-                [styles.columnChooser_row_dropBefore]: dropIndex === index,
-                [styles.columnChooser_row_dropAfter]: dropIndex === visibleColumns.length && index === dropIndex - 1,
+                [styles.columnChooser_row_dropBefore]: index === dropIndex && index < draggedIndex,
+                [styles.columnChooser_row_dropAfter]: index === dropIndex && index > draggedIndex,
             }),
             // The mouse drags the handle, the keyboard and the screen readers use the arrows
             handle: (
@@ -134,17 +134,13 @@ export const ColumnChooserPopup = ({
             onDragOver: (e: React.DragEvent) => {
                 if (draggedIndex >= 0) {
                     e.preventDefault();
-                    const { top, height } = e.currentTarget.getBoundingClientRect();
-                    const target = e.clientY < top + (height / 2) ? index : index + 1;
-                    // Before or after itself, the column stays where it is, and the locked columns stay first
-                    const canDrop = target !== draggedIndex && target !== draggedIndex + 1 && target >= lockedColumns.length;
-                    setDropIndex(canDrop ? target : null);
+                    setDropIndex(column.isLocked ? null : index);
                 }
             },
             onDrop: (e: React.DragEvent) => {
                 e.preventDefault();
-                if (draggedIndex >= 0 && dropIndex !== null) {
-                    move(visibleColumns[draggedIndex], dropIndex > draggedIndex ? dropIndex - 1 : dropIndex);
+                if (dropIndex !== null && dropIndex !== draggedIndex) {
+                    move(visibleColumns[draggedIndex], dropIndex);
                 }
             },
         };
