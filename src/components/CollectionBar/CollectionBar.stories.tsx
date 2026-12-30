@@ -80,9 +80,9 @@ const userFilters: FiltersItem<UserFilters, 'user'>[] = [
         selector: ({ value = null, onChange }) => (
             <DateTimeInput
                 aria-label="Last login after"
-locale="en"
-type="date"
-value={value}
+                locale="en"
+                type="date"
+                value={value}
                 onChange={(_event, date) => onChange(date?.toString())}
             />
         ),
@@ -116,9 +116,9 @@ export const AboveADataTable = {
                             <div style={{ width: 240 }}>
                                 <SearchInput
                                     aria-label="Search the users"
-value={search}
-variant="outlined"
-onChange={e => setSearch(e.target.value)}
+                                    value={search}
+                                    variant="outlined"
+                                    onChange={e => setSearch(e.target.value)}
                                     onClear={() => setSearch('')}
                                 />
                             </div>
