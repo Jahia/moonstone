@@ -10,10 +10,17 @@ import type { ReactNode } from 'react';
 type HarnessProps = {
     readonly children?: (close: () => void) => ReactNode;
     readonly style?: React.CSSProperties;
+    readonly onClose?: () => void;
+    readonly isLast?: boolean;
 };
 
 // The popup is rendered away from the control that opens it, as a component can do
-const Harness = ({ children, style }: HarnessProps) => {
+const Harness = ({
+    children,
+    style,
+    onClose,
+    isLast,
+}: HarnessProps) => {
     const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
     const close = () => setAnchorEl(null);
 
@@ -21,11 +28,22 @@ const Harness = ({ children, style }: HarnessProps) => {
         <>
             <button type="button">before</button>
             <button style={style} type="button" onClick={e => setAnchorEl(anchorEl ? null : e.currentTarget)}>Open</button>
-            <button type="button">after</button>
-            <input aria-label="Elsewhere"/>
+            {!isLast && (
+                <>
+                    <button type="button">after</button>
+                    <input aria-label="Elsewhere"/>
+                </>
+            )}
             <p style={{ marginTop: 300 }}>Plain text</p>
             {anchorEl && (
-                <Popover anchorEl={anchorEl} title="Columns" onClose={close}>
+                <Popover
+                    anchorEl={anchorEl}
+                    title="Columns"
+                    onClose={() => {
+                        onClose?.();
+                        close();
+                    }}
+                >
                     {children?.(close) ?? (
                         <>
                             <input aria-label="First"/>
@@ -36,6 +54,11 @@ const Harness = ({ children, style }: HarnessProps) => {
             )}
         </>
     );
+};
+
+const RemovableButton = () => {
+    const [isShown, setIsShown] = useState(true);
+    return isShown ? <button type="button" onClick={() => setIsShown(false)}>Remove</button> : null;
 };
 
 const getTrigger = () => screen.getByRole('button', { name: 'Open' });
@@ -90,6 +113,15 @@ describe('Popover', () => {
         expect(document.body).toHaveFocus();
     });
 
+    it('closes with the first click outside after a drag in its content', async () => {
+        render(<Harness>{() => <><div draggable>Row</div><button type="button">Target</button></>}</Harness>);
+        await openPopover();
+        await userEvent.dragAndDrop(screen.getByText('Row'), screen.getByRole('button', { name: 'Target' }));
+        expect(getPopover()).toBeVisible();
+        await userEvent.click(screen.getByText('Plain text'));
+        await expectClosed();
+    });
+
     it('stays open after a click in the calendar of its content', async () => {
         render(<Harness>{() => <DateTimeInput aria-label="Date" defaultValue="2026-03-30" locale="en" type="date"/>}</Harness>);
         await openPopover();
@@ -127,6 +159,30 @@ describe('Popover keyboard', () => {
         expect(onOpenChange).not.toHaveBeenCalled();
         await userEvent.keyboard('{Escape}');
         expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything(), 'escape-key');
+    });
+
+    it('closes with Escape before the Modal around it once its focused control is removed', async () => {
+        const onOpenChange = vi.fn();
+        render(<Modal isOpen aria-label="Settings" onOpenChange={onOpenChange}><Harness>{() => <RemovableButton/>}</Harness></Modal>);
+        await waitFor(() => expect(screen.getByRole('dialog', { name: 'Settings' })).toContainElement(document.activeElement as HTMLElement));
+        await openPopover();
+        await userEvent.keyboard('{Enter}');
+        await waitFor(() => expect(document.body).toHaveFocus());
+        await userEvent.keyboard('{Escape}');
+        await expectClosed();
+        await waitFor(() => expect(getTrigger()).toHaveFocus());
+        expect(onOpenChange).not.toHaveBeenCalled();
+    });
+
+    it('closes once with Tab when no control follows the one that opened it', async () => {
+        const onClose = vi.fn();
+        render(<Harness isLast onClose={onClose}/>);
+        await openPopover();
+        screen.getByRole('button', { name: 'Last' }).focus();
+        await userEvent.keyboard('{Tab}');
+        await expectClosed();
+        expect(onClose).toHaveBeenCalledOnce();
+        expect(getTrigger()).toHaveFocus();
     });
 
     it('closes with Tab past its last control and moves the focus after the control that opened it', async () => {

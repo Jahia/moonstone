@@ -8,7 +8,7 @@ import {Popover} from '~/components/Popover';
 ```
 
 ## Do
-- Use it to build the popup of a control of the library that holds form controls.
+- Use it to build the popup of ColumnChooser and of Filters.
 
 ## Don't
 - Don't use Popover in application code. Use a [Modal](?path=/docs/components-modal--docs) for a dialog, or a [Menu](?path=/docs/components-menu--docs) for a list of actions.

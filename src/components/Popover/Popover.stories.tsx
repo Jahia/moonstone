@@ -12,7 +12,7 @@ const meta = {
     component: Popover,
     tags: ['internal', '!manifest', 'overlay'],
     parameters: {
-        componentSubtitle: 'A popup of form controls below the control that opens it.',
+        componentSubtitle: 'A popup of form controls, opened from a control.',
         docs: { description: { component: markdownNotes } },
     },
 } satisfies Meta<typeof Popover>;
