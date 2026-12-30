@@ -1,10 +1,7 @@
 .collectionBar,
 .collectionBar_start,
 .collectionBar_end {
-    display: flex;
-    flex-wrap: wrap;
     gap: var(--moon-spacing-small);
-    align-items: center;
 }
 
 .collectionBar {
@@ -22,7 +19,6 @@
 }
 
 .collectionBar_end {
-    justify-content: flex-end;
     margin-left: auto;
 }
 

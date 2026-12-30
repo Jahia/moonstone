@@ -36,8 +36,9 @@ describe('CollectionBar', () => {
     });
 
     it('puts the right side below, on the right, and gives the left side the full width', () => {
-        renderBar(300, <div data-testid="start" style={{ flexGrow: 1 }}><Button label="Status"/></div>);
-        expect(screen.getByTestId('start').getBoundingClientRect().width).toBeCloseTo(barBox().width - (2 * inset), 0);
+        renderBar(300, [<Button key="status" label="Status"/>, <div data-testid="last" key="author" style={{ flexGrow: 1 }}><Button label="Author"/></div>]);
+        expect(middle(box('Author'))).toBeCloseTo(middle(box('Status')), 0);
+        expect(screen.getByTestId('last').getBoundingClientRect().right).toBeCloseTo(barBox().right - inset, 0);
         expect(searchBox().top).toBeGreaterThan(box('Status').bottom);
         expect(middle(box('Columns'))).toBeCloseTo(middle(searchBox()), 0);
         expect(box('Columns').right).toBeCloseTo(barBox().right - inset, 0);
@@ -56,12 +57,12 @@ describe('CollectionBar', () => {
 
     it('gives no room to an empty side, and keeps the other side in place', () => {
         const Nothing = (): null => null;
-        const { unmount } = renderBar(400, <Nothing/>, columns);
-        expect(box('Columns').right).toBeCloseTo(barBox().right - inset, 0);
+        // Each side is as wide as the line: any room for the empty one would push it
+        const { unmount } = renderBar(400, <Nothing/>, <div style={{ width: 384 }}><Button label="Columns"/></div>);
+        expect(box('Columns').left).toBeCloseTo(barBox().left + inset, 0);
         expect(barBox().height).toBeCloseTo(box('Columns').height + (2 * inset), 0);
         unmount();
 
-        // As wide as the line: any room for the empty side would push it
         renderBar(400, <div style={{ width: 384 }}><Button label="Status"/></div>, null);
         expect(box('Status').left).toBeCloseTo(barBox().left + inset, 0);
         expect(barBox().height).toBeCloseTo(box('Status').height + (2 * inset), 0);
@@ -70,12 +71,21 @@ describe('CollectionBar', () => {
 
 describe('CollectionBar keyboard', () => {
     it('reaches the controls in the order they are shown with Tab', async () => {
-        renderBar(800, <Button label="Status"/>);
+        render(
+            <>
+                <button type="button">before</button>
+                <CollectionBar aria-label="User filters" end={[search, columns]} start={<Button label="Status"/>}/>
+                <button type="button">after</button>
+            </>,
+        );
+        screen.getByRole('button', { name: 'before' }).focus();
         await userEvent.keyboard('{Tab}');
         expect(screen.getByRole('button', { name: 'Status' })).toHaveFocus();
         await userEvent.keyboard('{Tab}');
         expect(screen.getByRole('searchbox', { name: 'Search' })).toHaveFocus();
         await userEvent.keyboard('{Tab}');
         expect(screen.getByRole('button', { name: 'Columns' })).toHaveFocus();
+        await userEvent.keyboard('{Tab}');
+        expect(screen.getByRole('button', { name: 'after' })).toHaveFocus();
     });
 });
