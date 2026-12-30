@@ -45,39 +45,31 @@ onArrowIncrementationProps) => {
             return;
         }
 
-        // Keep digits after the separator
-        const decimalsLeft = element.value.split(separator)[1] || null;
+        const decimalCount = element.value.split(separator)[1]?.length ?? 0;
         // ParseFloat only works with '.' separator
-        // Only keep the integer for incrementation to avoid floating point precsion
-        const parsedValue = decimalsLeft ? parseFloat(element.value.replace(separator, '.').split('.')[0]) : parseFloat(element.value);
+        const parsedValue = parseFloat(element.value.replace(separator, '.'));
         // An empty field counts as 0
         const isEmpty = Number.isNaN(parsedValue);
         let newValue = isEmpty ? 0 : parsedValue;
         const newStep = Number.isInteger(step) ? step : 1;
+        // Round to the typed decimals to avoid floating point errors
+        const addToValue = (delta: number) => Number((newValue + delta).toFixed(decimalCount));
 
         if (e.key === 'ArrowDown' && (newValue > 0 || allowNegative || isEmpty)) {
             e.preventDefault();
             if (Number.isFinite(lowest)) {
-                if (newValue - newStep > lowest) {
-                    newValue -= newStep;
-                } else {
-                    newValue = lowest;
-                }
+                newValue = Math.max(addToValue(-newStep), lowest);
             } else {
-                newValue -= newStep;
+                newValue = addToValue(-newStep);
             }
         }
 
         if (e.key === 'ArrowUp') {
             e.preventDefault();
             if (Number.isFinite(max)) {
-                if (newValue + newStep < max) {
-                    newValue += newStep;
-                } else {
-                    newValue = max;
-                }
+                newValue = Math.min(addToValue(newStep), max);
             } else {
-                newValue += newStep;
+                newValue = addToValue(newStep);
             }
         }
 
@@ -86,9 +78,10 @@ onArrowIncrementationProps) => {
             newValue = lowest;
         }
 
-        // Trim final value to have same digits after separator as initial value
-        const fixedValue = (decimalsLeft && decimalsLeft.length > 0) ? `${newValue}${separator}${decimalsLeft}` : newValue.toString();
-        writeValue(element, fixedValue);
+        // Keep the typed decimals, except on a bound that has more of them
+        const fixedValue = newValue.toFixed(decimalCount);
+        const newText = Number(fixedValue) === newValue ? fixedValue : newValue.toString();
+        writeValue(element, newText.replace('.', separator));
     };
 
     return {
