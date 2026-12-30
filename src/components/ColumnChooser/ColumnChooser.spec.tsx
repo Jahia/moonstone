@@ -326,8 +326,8 @@ describe('ColumnChooser', () => {
         // Keys that come from a server are plain strings
         const { rerender } = render(<ColumnChooser columns={groupedColumns} groups={groups}/>);
         expect(warn).not.toHaveBeenCalled();
-        rerender(<ColumnChooser columns={groupedColumns} defaultVisibleColumns={['name']} groups={groups.slice(0, 1)}/>);
-        expect(warn).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('ColumnChooser: give each column the key of one of the groups'));
+        rerender(<ColumnChooser columns={groupedColumns} groups={groups.slice(0, 1)}/>);
+        expect(warn).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('ColumnChooser: the group of a column must be the key of one of the groups'));
         await open();
         await toggle('Author');
         expect(getNames('Hidden columns')).toEqual(['Author']);

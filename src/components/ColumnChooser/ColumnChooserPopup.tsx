@@ -21,7 +21,7 @@ type ColumnChooserPopupProps = Pick<ColumnChooserProps<string>, 'columns' | 'res
 const simplify = (text: string) => text.normalize('NFD').replaceAll(/\p{Diacritic}/gu, '').toLowerCase();
 
 export const ColumnChooserPopup = ({
-    columns, visibleKeys, resetColumns, groups = [], i18n, onChange,
+    columns, visibleKeys, resetColumns, groups, i18n, onChange,
 }: ColumnChooserPopupProps) => {
     const baseId = useId();
     const focusIds = useRef<string[]>([]);
@@ -157,8 +157,9 @@ export const ColumnChooserPopup = ({
             label: i18n?.visibleGroupLabel || 'Visible columns',
             columns: visibleColumns,
         },
-        ...groups.map(group => ({
-            id: `${baseId}-group-${group.key}`,
+        ...groups.map((group, index) => ({
+            // Not the key: a space in it would break aria-labelledby
+            id: `${baseId}-group-${index}`,
             label: group.label,
             columns: hiddenColumns.filter(column => column.group === group.key),
         })),

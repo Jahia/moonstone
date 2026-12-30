@@ -13,7 +13,7 @@ import type { ColumnChooserProps } from './ColumnChooser.types';
 export const ColumnChooser = <GroupKey extends string = never>({
     columns,
     resetColumns,
-    groups,
+    groups = [],
     visibleColumns,
     onVisibleColumnsChange,
     defaultVisibleColumns,
@@ -33,8 +33,8 @@ export const ColumnChooser = <GroupKey extends string = never>({
         warnOnce('ColumnChooser.columns', 'ColumnChooser: give each column a unique key. Only the first of the columns with the same key is shown.');
     }
 
-    if (columns.some(({ group }) => group && !groups?.some(({ key }) => key === group))) {
-        warnOnce('ColumnChooser.group', 'ColumnChooser: give each column the key of one of the groups. A hidden column with another key goes to the hidden columns.');
+    if (columns.some(({ group }) => group && !groups.some(({ key }) => key === group))) {
+        warnOnce('ColumnChooser.group', 'ColumnChooser: the group of a column must be the key of one of the groups. Without one, the column goes to the hidden columns.');
     }
 
     return (
