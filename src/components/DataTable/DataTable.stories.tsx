@@ -3,12 +3,11 @@ import { useState } from 'react';
 import markdownNotes from './DataTable.md?raw';
 import { DataTable, TableCellActions, TableCellStatus, TableRow } from './index';
 import { Button, Tooltip } from '~/components';
-import { dataColumnsUser, getStatus, tableFlat, tableStructured } from '~/data/dataTable';
+import { dataColumnsUser, dataColumnsUserWithContact, getStatus, tableFlat, tableFlatWithContact, tableStructured } from '~/data/dataTable';
 import { Delete, Edit, MoreVert, Visibility } from '~/icons';
 
-import type { DataTableColumn } from './index';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import type { DataUser, DataUserKeys } from '~/data/dataTable';
+import type { DataUser, DataUserKeys, DataUserWithContact } from '~/data/dataTable';
 
 import '~/__storybook__/storybook.scss';
 
@@ -203,37 +202,6 @@ export const InsertCells: Story = {
     name: 'Insert custom cells (renderRow)',
 };
 
-type DataUserWithContact = DataUser & {
-    email: string;
-    city: string;
-    role: string;
-    company: string;
-};
-
-const cities = ['Paris', 'Geneva', 'Montreal', 'Brussels', 'Lyon'];
-const roles = ['Editor', 'Reviewer', 'Administrator', 'Contributor'];
-const companies = ['Jahia Solutions', 'Acme Corporation', 'Globex International', 'Initech'];
-
-const usersWithContact: DataUserWithContact[] = tableFlat.map((user, index) => ({
-    ...user,
-    email: `${user.firstName.toLowerCase().replace(/ /g, '.')}@example.com`,
-    city: cities[index % cities.length],
-    role: roles[index % roles.length],
-    company: companies[index % companies.length],
-}));
-
-const columnsWithContact: DataTableColumn<DataUserWithContact>[] = [
-    ...dataColumnsUser.map(column => ({
-        ...column,
-        width: '160px',
-        isSticky: column.key === 'firstName',
-    })),
-    { key: 'email', label: 'Email', width: '280px' },
-    { key: 'city', label: 'City', width: '160px' },
-    { key: 'role', label: 'Role', width: '160px' },
-    { key: 'company', label: 'Company', width: '200px' },
-];
-
 export const StickyColumns: StoryObj<typeof DataTable<DataUserWithContact>> = {
     // The table scrolls both ways inside a parent with a height, so its header sticks
     decorators: [StoryCmp => <div style={{ display: 'flex', flexDirection: 'column', height: '400px' }}><StoryCmp/></div>],
@@ -269,8 +237,8 @@ export const StickyColumns: StoryObj<typeof DataTable<DataUserWithContact>> = {
         />
     ),
     args: {
-        data: usersWithContact,
-        columns: columnsWithContact,
+        data: tableFlatWithContact,
+        columns: dataColumnsUserWithContact,
         primaryKey: 'id',
         enableSelection: true,
         customColumnLabels: { before: ['Status'], after: ['Actions'] },
