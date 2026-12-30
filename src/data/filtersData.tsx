@@ -1,6 +1,7 @@
-import { CheckboxGroup, CheckboxItem, Input } from '~/components';
+import { CheckboxGroup, CheckboxItem, DateTimeInput, Input } from '~/components';
+import { Calendar } from '~/icons';
 
-import type { FiltersItem } from '~/components';
+import type { FiltersGroup, FiltersItem } from '~/components';
 
 export type FiltersDataValues = {
     status: string[];
@@ -33,3 +34,40 @@ export const filtersData: FiltersItem<FiltersDataValues>[] = [
         selector: ({ value = '', onChange }) => <Input aria-label="Author" value={value} onChange={e => onChange(e.target.value)}/>,
     },
 ];
+
+export type FiltersDataGroupedValues = FiltersDataValues & { date: string };
+
+type GroupedFilters = {
+    filters: FiltersItem<FiltersDataGroupedValues, 'dates'>[];
+    groups: FiltersGroup<'dates'>[];
+};
+
+export const filtersDataGrouped: GroupedFilters = {
+    filters: [
+        filtersData[0],
+        {
+            ...filtersData[1],
+            isDisplayedByDefault: false,
+        },
+        {
+            key: 'date',
+            label: 'Date',
+            group: 'dates',
+            iconStart: <Calendar/>,
+            getValueLabels: date => [date],
+            selector: ({ value = null, onChange }) => (
+                <DateTimeInput
+                    aria-label="Date"
+                    locale="en"
+                    type="date"
+                    value={value}
+                    onChange={(_event, date) => onChange(date?.toString())}
+                />
+            ),
+        },
+    ] as GroupedFilters['filters'],
+    groups: [{
+        key: 'dates',
+        label: 'Dates',
+    }],
+};

@@ -2,10 +2,10 @@ import { screen, userEvent, within } from 'storybook/test';
 
 import markdownNotes from './Filters.md?raw';
 import { Filters } from './index';
-import { filtersData } from '~/data';
+import { filtersData, filtersDataGrouped } from '~/data';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import type { FiltersDataValues } from '~/data';
+import type { FiltersDataGroupedValues, FiltersDataValues } from '~/data';
 
 const meta = {
     title: 'Components/Filters',
@@ -32,3 +32,12 @@ export const Open = {
         await screen.findByRole('dialog');
     },
 } satisfies Story;
+
+export const AddFilter = {
+    args: filtersDataGrouped,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click(canvas.getByRole('button', { name: 'Add filter' }));
+        await screen.findByRole('list', { name: 'Add filter' });
+    },
+} satisfies StoryObj<typeof Filters<FiltersDataGroupedValues, 'dates'>>;

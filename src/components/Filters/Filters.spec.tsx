@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { Filters } from './index';
+import { filtersDataGrouped } from '~/data';
 
 import type { FiltersItem } from './index';
 
@@ -101,5 +102,23 @@ describe('Filters', () => {
         expect(button('Author')).toBeEnabled();
         rerender(<Filters isDisabled defaultValues={defaultValues} filters={filters}/>);
         expect(button('Author')).toBeDisabled();
+    });
+
+    it('should add a filter from the menu, whose filters are in their groups', async () => {
+        const user = userEvent.setup();
+        const onValuesChange = vi.fn();
+        render(<Filters {...filtersDataGrouped} defaultValues={{ status: ['published'] }} onValuesChange={onValuesChange}/>);
+        await user.click(button('Add filter'));
+        const menu = screen.getByRole('list', { name: 'Add filter' });
+        expect(within(menu).getAllByRole('listitem').map(({ textContent }) => textContent)).toEqual(['Dates', 'Date', 'Author']);
+        await user.click(within(menu).getByText('Author'));
+        await user.type(within(screen.getByRole('dialog', { name: 'Author' })).getByRole('textbox'), 'Anna{Enter}');
+        expect(onValuesChange).toHaveBeenCalledExactlyOnceWith({ status: ['published'], author: 'Anna' });
+        expect(button('Author: Anna')).toHaveFocus();
+    });
+
+    it('should disable Add filter when every filter is shown', () => {
+        render(<Filters {...filtersDataGrouped} defaultValues={{ author: 'Anna', date: '2026-12-30' }}/>);
+        expect(button('Add filter')).toBeDisabled();
     });
 });

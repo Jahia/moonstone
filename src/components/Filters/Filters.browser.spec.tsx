@@ -2,7 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from 'vitest/browser';
 
 import { Filters } from './index';
-import { filtersData } from '~/data';
+import { filtersData, filtersDataGrouped } from '~/data';
 
 const button = (name: string) => screen.getByRole('button', { name });
 
@@ -41,6 +41,17 @@ describe('Filters keyboard', () => {
         await userEvent.keyboard('{Escape}');
         await waitFor(() => expect(button('Author: Anna')).toHaveFocus());
         expect(screen.queryByRole('dialog')).toBeNull();
+    });
+
+    it('gives the focus to Add filter when a chip leaves', async () => {
+        render(<Filters {...filtersDataGrouped} defaultValues={{ author: 'Anna' }}/>);
+        await userEvent.click(button('Clear the Author filter'));
+        expect(button('Add filter')).toHaveFocus();
+        await userEvent.keyboard('{Enter}');
+        await userEvent.click(screen.getByText('Author'));
+        await waitFor(() => expect(screen.getByRole('textbox')).toHaveFocus());
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => expect(button('Add filter')).toHaveFocus());
     });
 });
 
