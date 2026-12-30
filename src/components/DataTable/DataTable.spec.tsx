@@ -1,5 +1,6 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { DataTable, numberColumn, stringColumn, TableCell, TableCellStatus, TableRow } from '~/components/DataTable';
@@ -1045,6 +1046,53 @@ describe('DataTable pagination feature', () => {
             expect(screen.queryByText('Alice')).not.toBeInTheDocument();
             expect(screen.getByText('Bob')).toBeInTheDocument();
         });
+    });
+});
+
+describe('DataTable empty state', () => {
+    it('should show emptyState under the column headers, without the pagination', () => {
+        render(
+            <DataTable
+                enableSelection
+                columns={columns}
+                data={[]}
+                emptyState="No users"
+                primaryKey="id"
+            />,
+        );
+
+        expect(screen.getByRole('columnheader', { name: 'Name' })).toBeInTheDocument();
+        expect(screen.getByRole('checkbox', { name: 'Select all rows' })).toBeDisabled();
+        expect(screen.getByRole('cell', { name: 'No users' })).toBeInTheDocument();
+        expect(screen.queryByTestId('pagination-total-items')).not.toBeInTheDocument();
+    });
+
+    it('should show defaultCurrentPage when the rows arrive after an empty table', async () => {
+        const user = userEvent.setup();
+        const LoadedTable = () => {
+            const [rows, setRows] = useState<TestData[]>([]);
+            return (
+                <>
+                    <button type="button" onClick={() => setRows(data)}>Load</button>
+                    <DataTable
+                        enablePagination
+                        enableSelection
+                        columns={columns}
+                        data={rows}
+                        defaultCurrentPage={2}
+                        emptyState="No users"
+                        itemsPerPageOptions={[1, 5]}
+                        primaryKey="id"
+                    />
+                </>
+            );
+        };
+
+        render(<LoadedTable/>);
+        await user.click(screen.getByRole('button', { name: 'Load' }));
+
+        expect(screen.getByText('Bob')).toBeInTheDocument();
+        expect(screen.queryByText('No users')).not.toBeInTheDocument();
     });
 });
 

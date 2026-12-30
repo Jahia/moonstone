@@ -20,6 +20,7 @@ import {
     TableRow,
 } from '~/components/DataTable';
 import { Pagination } from '~/components/Pagination';
+import { layout } from '~/globals/css-utils.js';
 import { toNodeArray } from '~/utils/helpers';
 
 import type { DataTableProps, RenderOptions } from './DataTable.types';
@@ -34,6 +35,7 @@ export const DataTable = <T extends NonNullable<unknown>>({
     className,
     data,
     columns,
+    emptyState,
     primaryKey,
     isStructured,
     enableSelection = false,
@@ -214,9 +216,12 @@ export const DataTable = <T extends NonNullable<unknown>>({
         [renderRow, renderRowContent, rowProps],
     );
 
-    if (!data || !Array.isArray(data) || data.length === 0) {
+    if (!Array.isArray(data) || (data.length === 0 && !emptyState)) {
         return null;
     }
+
+    // An empty table reads no row model: TanStack would then go back to page 1 when the first rows arrive
+    const isEmpty = data.length === 0;
 
     return (
         <>
@@ -240,9 +245,10 @@ export const DataTable = <T extends NonNullable<unknown>>({
                                 <TableHeadCell width="auto" {...selectionCellProps}>
                                     <span className={styles.dataTable_hiddenLabel}>{i18n?.selectionColumnLabel || 'Selection'}</span>
                                     <Checkbox
+                                        isDisabled={isEmpty}
                                         aria-label={i18n?.selectAllRows || 'Select all rows'}
-                                        checked={table.getIsAllRowsSelected()}
-                                        indeterminate={table.getIsSomeRowsSelected()}
+                                        checked={!isEmpty && table.getIsAllRowsSelected()}
+                                        indeterminate={!isEmpty && table.getIsSomeRowsSelected()}
                                         onChange={table.getToggleAllRowsSelectedHandler()}
                                     />
                                 </TableHeadCell>
@@ -270,10 +276,15 @@ export const DataTable = <T extends NonNullable<unknown>>({
                     ))}
                 </TableHead>
                 <TableBody>
-                    {table.getRowModel().rows.map(row => renderRowWithCustomization(row))}
+                    {isEmpty && (
+                        <tr className={layout.flexRow}>
+                            <td className={layout.flexFluid} colSpan={tableColumns.length + (enableSelection ? 1 : 0)}>{emptyState}</td>
+                        </tr>
+                    )}
+                    {!isEmpty && table.getRowModel().rows.map(row => renderRowWithCustomization(row))}
                 </TableBody>
             </Table>
-            {enablePagination && (
+            {enablePagination && !isEmpty && (
                 <Pagination
                     currentPage={table.getState().pagination.pageIndex + 1}
                     i18n={i18n}
