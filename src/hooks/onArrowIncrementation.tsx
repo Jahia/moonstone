@@ -39,7 +39,9 @@ onArrowIncrementationProps) => {
         }
 
         // Without allowNegative, the field cannot go below 0 even when min is not set
-        const lowest = Number.isFinite(min) || allowNegative ? min : 0;
+        const floor = allowNegative ? -Infinity : 0;
+        const lowest = Number.isFinite(min) ? min : floor;
+        const highest = Number.isFinite(max) ? max : Infinity;
 
         if ((e.key !== 'ArrowUp' && e.key !== 'ArrowDown') || element.readOnly) {
             return;
@@ -57,20 +59,12 @@ onArrowIncrementationProps) => {
 
         if (e.key === 'ArrowDown' && (newValue > 0 || allowNegative || isEmpty)) {
             e.preventDefault();
-            if (Number.isFinite(lowest)) {
-                newValue = Math.max(addToValue(-newStep), lowest);
-            } else {
-                newValue = addToValue(-newStep);
-            }
+            newValue = Math.max(addToValue(-newStep), lowest);
         }
 
         if (e.key === 'ArrowUp') {
             e.preventDefault();
-            if (Number.isFinite(max)) {
-                newValue = Math.min(addToValue(newStep), max);
-            } else {
-                newValue = addToValue(newStep);
-            }
+            newValue = Math.min(addToValue(newStep), highest);
         }
 
         // From an empty field, ArrowUp cannot land below min
