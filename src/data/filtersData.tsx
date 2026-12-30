@@ -5,17 +5,7 @@ import type { FiltersItem } from '~/components';
 export type FiltersDataValues = {
     status: string[];
     author: string;
-    path: string;
 };
-
-export const filtersDataPath: FiltersItem<FiltersDataValues>[] = [
-    {
-        key: 'path',
-        label: 'Path',
-        getValueLabels: path => (path ? [path] : []),
-        selector: ({ value = '', onChange }) => <Input aria-label="Path" value={value} onChange={e => onChange(e.target.value)}/>,
-    },
-];
 
 export const filtersData: FiltersItem<FiltersDataValues>[] = [
     {
@@ -29,7 +19,7 @@ export const filtersData: FiltersItem<FiltersDataValues>[] = [
                 name="status"
                 onChange={(_event, status, isChecked) => onChange(isChecked ? [...value, status] : value.filter(other => other !== status))}
             >
-                {['published', 'modified', 'unpublished'].map(status => (
+                {['published', 'modified'].map(status => (
                     <CheckboxItem checked={value.includes(status)} key={status} label={status} value={status}/>
                 ))}
             </CheckboxGroup>
@@ -42,5 +32,4 @@ export const filtersData: FiltersItem<FiltersDataValues>[] = [
         getValueLabels: author => (author ? [author] : []),
         selector: ({ value = '', onChange }) => <Input aria-label="Author" value={value} onChange={e => onChange(e.target.value)}/>,
     },
-    ...filtersDataPath,
 ];

@@ -8,11 +8,6 @@ $chip-maxWidth: 400px;
     gap: var(--moon-spacing-small);
     align-items: center;
     min-width: 0;
-
-    // It takes the focus when its last chip leaves
-    &:focus-visible {
-        @include utils.focus-ring;
-    }
 }
 
 // A chip is never wider than its line: a long text then ends with an ellipsis

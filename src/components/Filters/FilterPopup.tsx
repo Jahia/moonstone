@@ -11,7 +11,6 @@ import styles from './Filters.module.scss';
 type FilterPopupProps = Pick<FiltersItem<Record<string, unknown>>, 'label' | 'selector' | 'isValid'> & Pick<FiltersProps<object>, 'i18n'> & {
     anchorEl: HTMLElement;
     appliedValue: unknown;
-    isChanged: (value: unknown) => boolean;
     onApply: (value: unknown) => void;
     onClose: () => void;
 };
@@ -23,7 +22,6 @@ export const FilterPopup = ({
     appliedValue,
     selector,
     isValid,
-    isChanged,
     i18n,
     onApply,
     onClose,
@@ -50,8 +48,8 @@ export const FilterPopup = ({
         // DateTimeInput and TimeInput give the typed value when they lose the focus
         field.blur();
         field.focus();
-        // With no change, Enter stays with the field: it opens the calendar of a DateTimeInput
-        if (editRef.current && isChanged(editRef.current.value) && isValid(editRef.current.value)) {
+        // With no edit, Enter stays with the field: it opens the calendar of a DateTimeInput
+        if (editRef.current && isValid(editRef.current.value)) {
             // The focus returns to the chip at once, and the rest of Enter would press it
             e.preventDefault();
             onApply(editRef.current.value);

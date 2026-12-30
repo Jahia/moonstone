@@ -23,21 +23,6 @@ type OpenPopup = {
 // Some fields, such as DateTimeInput, give null once emptied
 const isDefined = (filter: AnyFilter, value: unknown) => value != null && filter.getValueLabels(value).length > 0;
 
-const isPlain = (value: unknown): value is AnyValues =>
-    Array.isArray(value) || (value instanceof Object && Object.getPrototypeOf(value) === Object.prototype);
-
-const hasToJSON = (value: unknown): value is Date => typeof (value as Date)?.toJSON === 'function';
-
-// A selector gives a new array, object or date, even when the user goes back to the applied value
-const isSameValue = (a: unknown, b: unknown): boolean => {
-    if (isPlain(a) && isPlain(b)) {
-        const keys = Object.keys(a);
-        return keys.length === Object.keys(b).length && keys.every(key => key in b && isSameValue(a[key], b[key]));
-    }
-
-    return hasToJSON(a) && hasToJSON(b) ? a.toJSON() === b.toJSON() : Object.is(a, b);
-};
-
 export const Filters = <Values extends object>({
     filters,
     values,
@@ -51,7 +36,6 @@ export const Filters = <Values extends object>({
     const rovingTabIndex = useRovingTabIndex();
     const [uncontrolledValues, setUncontrolledValues] = useState(defaultValues ?? {});
     const [open, setOpen] = useState<OpenPopup | null>(null);
-    const toolbarRef = useRef<HTMLDivElement>(null);
     const chips = useRef<Record<string, HTMLButtonElement | null>>({});
 
     const applied = (values ?? uncontrolledValues) as AnyValues;
@@ -71,10 +55,6 @@ export const Filters = <Values extends object>({
         }))
         .filter(({ filter, hasValue }) => filter.isDisplayedByDefault || hasValue);
     const openFilter = chipItems.find(item => item.filter.key === open?.key && !item.isDisabled)?.filter;
-    // The chip left or was disabled: its popup must not open again when the chip comes back
-    if (open && !openFilter) {
-        setOpen(null);
-    }
 
     // The controls of the row, in DOM order: the chip of each filter, then its clear button
     const controls = chipItems.flatMap(({ filter: { key }, hasValue, isDisabled: isChipDisabled }) => [
@@ -101,27 +81,21 @@ export const Filters = <Values extends object>({
         onValuesChange?.(nextValues);
     };
 
-    const isChanged = (filter: AnyFilter, value: unknown) => {
-        const appliedValue = applied[filter.key];
-        return isDefined(filter, value) ? !isSameValue(value, appliedValue) : isDefined(filter, appliedValue);
-    };
-
     const clear = (filter: AnyFilter) => {
         // The clear button leaves with the value, and so does a chip that is not shown from the start: the focus moves first
         const target = filter.isDisplayedByDefault
             ? filter
             : chipItems.find(item => item.filter !== filter && !item.isDisabled)?.filter;
-        (chips.current[target?.key] ?? toolbarRef.current).focus();
+        chips.current[target?.key]?.focus();
         report(filter, undefined);
     };
 
     const apply = (filter: AnyFilter, value: unknown) => {
-        if (isChanged(filter, value)) {
-            if (isDefined(filter, value)) {
-                report(filter, value);
-            } else {
-                clear(filter);
-            }
+        const appliedValue = applied[filter.key];
+        if (isDefined(filter, value) && value !== appliedValue) {
+            report(filter, value);
+        } else if (!isDefined(filter, value) && isDefined(filter, appliedValue)) {
+            clear(filter);
         }
 
         setOpen(null);
@@ -131,12 +105,10 @@ export const Filters = <Values extends object>({
         <>
             <Composite
                 {...rovingTabIndex.getCompositeProps(getInitialIndex(controls), controls.map(({ key }) => key))}
-                ref={toolbarRef}
                 render={compositeProps => (
                     <div
                         aria-label={i18n?.toolbarLabel || 'Filters'}
                         role="toolbar"
-                        tabIndex={-1}
                         {...compositeProps}
                         {...mergeHandlers(props, {
                             onKeyDown: rovingTabIndex.onKeyDown(compositeProps.onKeyDown),
@@ -173,7 +145,6 @@ export const Filters = <Values extends object>({
             {/* Outside the toolbar, whose keys would act on the controls of the popup */}
             {openFilter && (
                 <FilterPopup
-                    isChanged={value => isChanged(openFilter, value)}
                     isValid={value => !isDefined(openFilter, value) || openFilter.isValid?.(value) !== false}
                     anchorEl={open.anchorEl}
                     appliedValue={applied[openFilter.key]}
