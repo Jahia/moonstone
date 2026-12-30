@@ -46,4 +46,11 @@ describe('ColumnChooser', () => {
         await userEvent.dragAndDrop(last.querySelector('[draggable]'), first);
         expect(onVisibleColumnsChange).toHaveBeenCalledExactlyOnceWith(['date', 'name', 'author']);
     });
+
+    it('gives the focus to the search field when Reset becomes disabled', async () => {
+        render(<ColumnChooser columns={columns} resetColumns={['name']}/>);
+        await open();
+        await pressEnter('Reset');
+        expect(screen.getByRole('searchbox')).toHaveFocus();
+    });
 });

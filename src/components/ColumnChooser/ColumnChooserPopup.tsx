@@ -12,7 +12,7 @@ import type { ColumnChooserColumn, ColumnChooserProps } from './ColumnChooser.ty
 
 import styles from './ColumnChooser.module.scss';
 
-type ColumnChooserPopupProps = Pick<ColumnChooserProps, 'columns' | 'i18n'> & {
+type ColumnChooserPopupProps = Pick<ColumnChooserProps, 'columns' | 'resetColumns' | 'i18n'> & {
     readonly visibleKeys: ReadonlyArray<string>;
     readonly onChange: (visibleKeys: string[]) => void;
 };
@@ -21,22 +21,24 @@ type ColumnChooserPopupProps = Pick<ColumnChooserProps, 'columns' | 'i18n'> & {
 const simplify = (text: string) => text.normalize('NFD').replaceAll(/\p{Diacritic}/gu, '').toLowerCase();
 
 export const ColumnChooserPopup = ({
-    columns, visibleKeys, i18n, onChange,
+    columns, visibleKeys, resetColumns, i18n, onChange,
 }: ColumnChooserPopupProps) => {
     const baseId = useId();
     const focusIds = useRef<string[]>([]);
+    const searchRef = useRef<HTMLInputElement>(null);
     const [search, setSearch] = useState('');
     const [announcement, setAnnouncement] = useState('');
     const [draggedKey, setDraggedKey] = useState<string | null>(null);
     // The visible column whose place the dragged one takes
     const [dropIndex, setDropIndex] = useState<number | null>(null);
 
-    // The locked columns are visible and first, even when the keys leave them out
     const lockedColumns = columns.filter(column => column.isLocked);
-    // A saved choice can name a column that no longer exists
-    const visibleColumns = [...new Set([...lockedColumns.map(column => column.key), ...visibleKeys])]
+    // The locked columns come first, even when the keys leave them out. A saved choice can name a column that no longer exists
+    const getColumns = (keys: ReadonlyArray<string>) => [...new Set([...lockedColumns.map(column => column.key), ...keys])]
         .map(key => columns.find(column => column.key === key))
         .filter(Boolean);
+    const visibleColumns = getColumns(visibleKeys);
+    const defaultColumns = resetColumns && getColumns(resetColumns);
 
     const query = simplify(search.trim());
 
@@ -167,6 +169,7 @@ export const ColumnChooserPopup = ({
             <WithoutField>
                 <SearchInput
                     aria-label={i18n?.searchLabel || 'Search columns'}
+                    ref={searchRef}
                     value={search}
                     onChange={e => changeSearch(e.target.value)}
                     onClear={() => changeSearch('')}
@@ -212,6 +215,20 @@ export const ColumnChooserPopup = ({
             <div className={clsx(!isEmpty && styles.columnChooser_announcement)} role="status">
                 {isEmpty ? <Typography className={styles.columnChooser_empty} variant="caption">{i18n?.searchEmptyText || 'No column matches the search'}</Typography> : announcement}
             </div>
+            {defaultColumns && (
+                <Button
+                    isDisabled={defaultColumns.length === visibleColumns.length && defaultColumns.every((column, index) => column === visibleColumns[index])}
+                    className={styles.columnChooser_reset}
+                    label={i18n?.resetButton || 'Reset'}
+                    variant="outlined"
+                    onClick={() => {
+                        setAnnouncement('');
+                        change(defaultColumns);
+                        // The button becomes disabled, and would lose the focus
+                        searchRef.current.focus();
+                    }}
+                />
+            )}
         </>
     );
 };

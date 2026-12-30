@@ -116,4 +116,23 @@ describe('ColumnChooser', () => {
         await toggle('Author');
         expect(getNames('Hidden columns')).toEqual(['Author']);
     });
+
+    it('should reset the columns, then disable the Reset button', async () => {
+        const onVisibleColumnsChange = vi.fn();
+        render(<ColumnChooser columns={columns} defaultVisibleColumns={['date']} resetColumns={['name', 'author']} onVisibleColumnsChange={onVisibleColumnsChange}/>);
+        await open();
+        await press('Reset');
+        expect(onVisibleColumnsChange).toHaveBeenLastCalledWith(['name', 'author']);
+        expect(getNames('Visible columns')).toEqual(['Name', 'Author']);
+        expect(screen.getByRole('button', { name: 'Reset' })).toBeDisabled();
+    });
+
+    it('should reset the columns to the locked ones first', async () => {
+        const onVisibleColumnsChange = vi.fn();
+        render(<ColumnChooser columns={lockedColumns} defaultVisibleColumns={[]} resetColumns={['name']} onVisibleColumnsChange={onVisibleColumnsChange}/>);
+        await open();
+        await press('Reset');
+        expect(onVisibleColumnsChange).toHaveBeenLastCalledWith(['date', 'name']);
+        expect(screen.getByRole('button', { name: 'Reset' })).toBeDisabled();
+    });
 });

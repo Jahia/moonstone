@@ -25,7 +25,7 @@ export const Default = {
 } satisfies Story;
 
 export const Open = {
-    args: { columns: columnChooserData, defaultVisibleColumns: ['name', 'status'] },
+    args: { columns: columnChooserData, defaultVisibleColumns: ['name', 'status'], resetColumns: ['name'] },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await userEvent.click(canvas.getByRole('button', { name: 'Choose the columns' }));
