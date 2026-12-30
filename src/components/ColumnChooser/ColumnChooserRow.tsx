@@ -1,3 +1,4 @@
+import clsx from 'clsx';
 import React, { useLayoutEffect, useRef, useState } from 'react';
 
 import { Checkbox } from '~/components/Checkbox';
@@ -9,16 +10,18 @@ import type { ColumnChooserColumn } from './ColumnChooser.types';
 
 import styles from './ColumnChooser.module.scss';
 
-type ColumnChooserRowProps = {
+type ColumnChooserRowProps = Pick<React.ComponentPropsWithoutRef<'li'>, 'className' | 'onDragOver' | 'onDrop'> & {
     readonly id: string;
     readonly column: ColumnChooserColumn;
     readonly isVisible: boolean;
     readonly onToggle: () => void;
     readonly restoreFocus: () => void;
+    readonly handle?: React.ReactNode;
+    readonly arrows?: React.ReactNode;
 };
 
 export const ColumnChooserRow = ({
-    id, column, isVisible, onToggle, restoreFocus,
+    id, column, isVisible, onToggle, restoreFocus, handle, arrows, className, ...props
 }: ColumnChooserRowProps) => {
     const nameRef = useRef<HTMLElement>(null);
     const [isCut, setIsCut] = useState(false);
@@ -38,7 +41,15 @@ export const ColumnChooserRow = ({
         </Typography>
     );
 
-    return <li>{isCut ? <Tooltip label={column.label}>{checkbox}</Tooltip> : checkbox}</li>;
+    return (
+        <li {...props} className={clsx(styles.columnChooser_row, className)}>
+            <span className={styles.columnChooser_handle}>{handle}</span>
+            <div className={styles.columnChooser_name}>
+                {isCut ? <Tooltip label={column.label}>{checkbox}</Tooltip> : checkbox}
+            </div>
+            {arrows}
+        </li>
+    );
 };
 
 ColumnChooserRow.displayName = 'ColumnChooserRow';

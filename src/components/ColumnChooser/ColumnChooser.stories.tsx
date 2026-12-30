@@ -12,7 +12,7 @@ const meta = {
     tags: ['beta', 'interactive', 'combobox'],
     parameters: {
         layout: 'centered',
-        componentSubtitle: 'Chooses which columns a table shows.',
+        componentSubtitle: 'Chooses the columns of a table and their order.',
         docs: { description: { component: markdownNotes } },
     },
 } satisfies Meta<typeof ColumnChooser>;

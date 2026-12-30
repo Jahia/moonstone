@@ -22,7 +22,7 @@ import {ColumnChooser} from '@jahia/moonstone';
 ```
 
 ## Do
-- Use it to let the user show and hide the columns of a table, such as a [DataTable](?path=/docs/components-datatable--docs).
+- Use it to let the user show, hide and order the columns of a table, such as a [DataTable](?path=/docs/components-datatable--docs).
 
 ## Don't
 - Don't use it to choose values that are not columns. Use a [Dropdown](?path=/docs/components-dropdown--docs) or a [ListSelector](?path=/docs/components-listselector--docs) instead.

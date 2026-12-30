@@ -13,6 +13,10 @@ const open = async () => {
     await userEvent.click(screen.getByRole('button', { name: 'Choose the columns' }));
     await waitFor(() => expect(screen.getByRole('dialog')).toContainElement(document.activeElement as HTMLElement));
 };
+const pressEnter = async (name: string) => {
+    screen.getByRole('button', { name }).focus();
+    await userEvent.keyboard('{Enter}');
+};
 
 describe('ColumnChooser', () => {
     it('keeps the focus on the checkbox when its column is shown or hidden', async () => {
@@ -23,5 +27,23 @@ describe('ColumnChooser', () => {
         expect(screen.getByRole('checkbox', { name: 'Author', checked: true })).toHaveFocus();
         await userEvent.keyboard(' ');
         expect(screen.getByRole('checkbox', { name: 'Author', checked: false })).toHaveFocus();
+    });
+
+    it('gives the focus to the other arrow when the pressed one becomes disabled', async () => {
+        render(<ColumnChooser columns={columns}/>);
+        await open();
+        await pressEnter('Move Name down');
+        expect(screen.getByRole('button', { name: 'Move Name down' })).toHaveFocus();
+        await pressEnter('Move Name down');
+        expect(screen.getByRole('button', { name: 'Move Name up' })).toHaveFocus();
+    });
+
+    it('moves a column with its handle', async () => {
+        const onVisibleColumnsChange = vi.fn();
+        render(<ColumnChooser columns={columns} onVisibleColumnsChange={onVisibleColumnsChange}/>);
+        await open();
+        const [first, , last] = screen.getAllByRole('listitem');
+        await userEvent.dragAndDrop(last.querySelector('[draggable]'), first);
+        expect(onVisibleColumnsChange).toHaveBeenCalledExactlyOnceWith(['date', 'name', 'author']);
     });
 });

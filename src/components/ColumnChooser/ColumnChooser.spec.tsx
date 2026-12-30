@@ -59,4 +59,16 @@ describe('ColumnChooser', () => {
         rerender(<ColumnChooser columns={[]}/>);
         expect(screen.getByRole('button')).toBeDisabled();
     });
+
+    it('should move a visible column with its arrows, and announce it', async () => {
+        render(<ColumnChooser columns={columns}/>);
+        await open();
+        expect(screen.getByRole('button', { name: 'Move Name up' })).toBeDisabled();
+        expect(screen.getByRole('button', { name: 'Move Date down' })).toBeDisabled();
+        await press('Move Name down');
+        expect(getNames('Visible columns')).toEqual(['Author', 'Name', 'Date']);
+        expect(screen.getByRole('status')).toHaveTextContent('Name moved to position 2');
+        await toggle('Name');
+        expect(screen.queryByRole('button', { name: 'Move Name up' })).not.toBeInTheDocument();
+    });
 });
