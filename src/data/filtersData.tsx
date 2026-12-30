@@ -1,4 +1,4 @@
-import { CheckboxGroup, CheckboxItem, DateTimeInput, Input } from '~/components';
+import { CheckboxGroup, CheckboxItem, Input } from '~/components';
 import { Calendar } from '~/icons';
 
 import type { FiltersItem, FiltersProps } from '~/components';
@@ -49,16 +49,8 @@ export const filtersDataGrouped: Pick<FiltersProps<FiltersDataGroupedValues, 'da
             label: 'Date',
             group: 'dates',
             iconStart: <Calendar/>,
-            getValueLabels: date => [date],
-            selector: ({ value = null, onChange }) => (
-                <DateTimeInput
-                    aria-label="Date"
-                    locale="en"
-                    type="date"
-                    value={value}
-                    onChange={(_event, date) => onChange(date?.toString())}
-                />
-            ),
+            getValueLabels: date => (date ? [date] : []),
+            selector: ({ value = '', onChange }) => <Input aria-label="Date" value={value} onChange={e => onChange(e.target.value)}/>,
         },
     ],
     groups: [{

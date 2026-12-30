@@ -1,7 +1,6 @@
 import { Composite, CompositeItem } from '@floating-ui/react';
 import clsx from 'clsx';
 import React, { useRef, useState } from 'react';
-import { flushSync } from 'react-dom';
 
 import { AddFilterMenu } from './AddFilterMenu';
 import { FilterChip } from './FilterChip';
@@ -55,22 +54,17 @@ export const Filters = <Values extends object, GroupKey extends string = never>(
 
         return isFirst;
     });
-    const items = knownFilters.map((filter) => {
-        const hasValue = isDefined(filter, applied[filter.key]);
-        return {
-            filter,
-            hasValue,
-            isAdding: !filter.isDisplayedByDefault && !hasValue && filter.key === open?.key,
-            isDisabled: isDisabled || Boolean(filter.isDisabled),
-        };
-    });
-    const chipItems = [
-        ...items.filter(({ filter }) => filter.isDisplayedByDefault),
-        ...items.filter(({ filter, hasValue }) => !filter.isDisplayedByDefault && hasValue),
-        ...items.filter(({ isAdding }) => isAdding),
-    ];
-    const hasAddFilter = knownFilters.some(filter => !filter.isDisplayedByDefault);
-    const filtersToAdd = knownFilters.filter(filter => !chipItems.some(item => item.filter === filter));
+    const items = knownFilters.map(filter => ({
+        filter,
+        hasValue: isDefined(filter, applied[filter.key]),
+        isDisabled: isDisabled || Boolean(filter.isDisabled),
+    }));
+    const defaultItems = items.filter(({ filter }) => filter.isDisplayedByDefault);
+    const otherItems = items.filter(({ filter }) => !filter.isDisplayedByDefault);
+    // The filter that is being added: its chip comes last, and leaves if the popup closes with no value
+    const addingItem = otherItems.find(({ filter, hasValue }) => filter.key === open?.key && !hasValue);
+    const chipItems = [...defaultItems, ...otherItems.filter(({ hasValue }) => hasValue), ...(addingItem ? [addingItem] : [])];
+    const filtersToAdd = otherItems.filter(item => !chipItems.includes(item)).map(({ filter }) => filter);
     const isAddFilterDisabled = isDisabled || filtersToAdd.length === 0;
     const addFilterLabel = i18n?.addFilterButton || 'Add filter';
     // A disabled filter keeps its value
@@ -83,67 +77,62 @@ export const Filters = <Values extends object, GroupKey extends string = never>(
 
     // The controls of the row, in DOM order: the chip of each filter and its clear button, Add filter, then Clear all.
     // The Tab stop stays on the control that anchors the open popup
-    const controls = [
-        ...chipItems.flatMap(item => [
-            {
-                key: `chip:${item.filter.key}`,
-                isSelected: item.filter === openFilter && !item.isAdding,
-                isDisabled: item.isDisabled,
-            },
-            ...(item.hasValue
-                ? [{
-                        key: `clear:${item.filter.key}`,
-                        isDisabled: item.isDisabled,
-                    }]
-                : []),
-        ]),
-        ...(hasAddFilter
+    const controls = chipItems.flatMap(item => [
+        {
+            key: `chip:${item.filter.key}`,
+            isSelected: item.filter === openFilter && item !== addingItem,
+            isDisabled: item.isDisabled,
+        },
+        ...(item.hasValue
             ? [{
-                    key: 'add',
-                    isSelected: Boolean(openFilter),
-                    isDisabled: isAddFilterDisabled,
+                    key: `clear:${item.filter.key}`,
+                    isDisabled: item.isDisabled,
                 }]
             : []),
-        ...(hasClearAll
-            ? [{
-                    key: 'clearAll',
-                    isDisabled,
-                }]
-            : []),
-    ];
+    ]);
+    if (otherItems.length > 0) {
+        controls.push({
+            key: 'add',
+            isSelected: Boolean(addingItem),
+            isDisabled: isAddFilterDisabled,
+        });
+    }
 
-    const report = (nextApplied: AnyValues) => {
-        const nextValues = Object.fromEntries(Object.entries(nextApplied)
-            .filter(([key, value]) => knownFilters.some(filter => filter.key === key && isDefined(filter, value)))) as Partial<Values>;
+    if (hasClearAll) {
+        controls.push({
+            key: 'clearAll',
+            isDisabled,
+        });
+    }
+
+    const report = (getValue: (filter: AnyFilter) => unknown) => {
+        const nextValues = Object.fromEntries(knownFilters
+            .map(filter => [filter, getValue(filter)] as const)
+            .filter(([filter, value]) => isDefined(filter, value))
+            .map(([filter, value]) => [filter.key, value])) as Partial<Values>;
         setIsCleared(false);
         setUncontrolledValues(nextValues);
         onValuesChange?.(nextValues);
     };
 
-    // The chip of an added filter leaves with its value. Runs after the Popover, which gives the focus back in a microtask too
+    // The chip of an added filter leaves with its value. Runs once the row is rendered and the Popover has given the focus back
     const focusChip = (filter: AnyFilter, value: unknown) => {
         const isChipShown = filter.isDisplayedByDefault || isDefined(filter, value);
-        queueMicrotask(() => ((isChipShown && chips.current[filter.key]) || addFilterRef.current)?.focus());
+        setTimeout(() => ((isChipShown && chips.current[filter.key]) || addFilterRef.current)?.focus());
     };
 
     const apply = (filter: AnyFilter, value: unknown) => {
         const appliedValue = applied[filter.key];
-        const isChanged = isDefined(filter, value) ? value !== appliedValue : isDefined(filter, appliedValue);
-        // Rendered at once: Add filter can take the focus only once it is enabled again
-        flushSync(() => {
-            setOpen(null);
-            if (isChanged) {
-                report({
-                    ...applied,
-                    [filter.key]: value,
-                });
-            }
-        });
+        if (isDefined(filter, value) ? value !== appliedValue : isDefined(filter, appliedValue)) {
+            report(other => (other === filter ? value : applied[other.key]));
+        }
+
+        setOpen(null);
         focusChip(filter, value);
     };
 
     const clearAll = () => {
-        report(Object.fromEntries(knownFilters.filter(filter => filter.isDisabled).map(({ key }) => [key, applied[key]])));
+        report(filter => (filter.isDisabled ? applied[filter.key] : undefined));
         setIsCleared(true);
         // The button leaves with the values. The chips shown by default come first
         focusChip(chipItems.find(item => !item.isDisabled).filter, undefined);
@@ -189,7 +178,7 @@ export const Filters = <Values extends object, GroupKey extends string = never>(
                         }}
                     />
                 ))}
-                {hasAddFilter && (
+                {otherItems.length > 0 && (
                     <CompositeItem
                         {...rovingItemProps}
                         ref={addFilterRef}
