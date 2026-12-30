@@ -18,7 +18,6 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default = {
-    // The two sides are wider than the 414 px of the tester iframe
     parameters: { visual: { width: 800 } },
     args: {
         'aria-label': 'User filters',
