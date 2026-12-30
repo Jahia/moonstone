@@ -196,7 +196,7 @@ describe('ColumnChooser', () => {
         await user.type(search, 'PROPRIETE');
         expect(getNames('Visible columns')).toEqual(['Propriété']);
         expect(screen.queryByText('Hidden columns')).not.toBeInTheDocument();
-        await user.clear(search);
+        await user.click(screen.getByRole('button', { name: 'Reset' }));
         expect(getNames('Visible columns')).toEqual(['Name', 'Propriété']);
         expect(getNames('Hidden columns')).toEqual(['Author', 'Date']);
     });
