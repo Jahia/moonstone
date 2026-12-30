@@ -1,0 +1,62 @@
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+
+import { ColumnChooser } from './index';
+
+const columns = [
+    { key: 'name', label: 'Name' },
+    { key: 'author', label: 'Author' },
+    { key: 'date', label: 'Date' },
+];
+
+const press = (name: string) => userEvent.click(screen.getByRole('button', { name }));
+const open = () => press('Choose the columns');
+const toggle = (name: string) => userEvent.click(screen.getByRole('checkbox', { name }));
+const getNames = (list: string) => within(screen.getByRole('list', { name: list })).getAllByRole('listitem').map(item => item.textContent);
+
+describe('ColumnChooser', () => {
+    it('should open a popup with the visible and the hidden columns', async () => {
+        render(<ColumnChooser columns={columns} data-moonstone="Foo" defaultVisibleColumns={['name', 'date']}/>);
+        expect(screen.getByRole('button')).toHaveAttribute('data-moonstone', 'ColumnChooser');
+        await open();
+        expect(screen.getByRole('dialog', { name: 'Choose the columns' })).toBeInTheDocument();
+        expect(getNames('Visible columns')).toEqual(['Name', 'Date']);
+        expect(getNames('Hidden columns')).toEqual(['Author']);
+    });
+
+    it('should show a checked column after the visible ones, and hide an unchecked one', async () => {
+        const onVisibleColumnsChange = vi.fn();
+        render(<ColumnChooser columns={columns} defaultVisibleColumns={['name', 'date']} onVisibleColumnsChange={onVisibleColumnsChange}/>);
+        await open();
+        await toggle('Author');
+        expect(onVisibleColumnsChange).toHaveBeenLastCalledWith(['name', 'date', 'author']);
+        await toggle('Date');
+        expect(onVisibleColumnsChange).toHaveBeenLastCalledWith(['name', 'author']);
+        expect(getNames('Hidden columns')).toEqual(['Date']);
+    });
+
+    it('should show visibleColumns when controlled', async () => {
+        const onVisibleColumnsChange = vi.fn();
+        render(<ColumnChooser columns={columns} visibleColumns={['date', 'name']} onVisibleColumnsChange={onVisibleColumnsChange}/>);
+        await open();
+        await toggle('Author');
+        expect(onVisibleColumnsChange).toHaveBeenLastCalledWith(['date', 'name', 'author']);
+        expect(getNames('Visible columns')).toEqual(['Date', 'Name']);
+    });
+
+    it('should leave out a visible column that no longer exists', async () => {
+        const onVisibleColumnsChange = vi.fn();
+        render(<ColumnChooser columns={columns} defaultVisibleColumns={['status', 'name']} onVisibleColumnsChange={onVisibleColumnsChange}/>);
+        await open();
+        expect(getNames('Visible columns')).toEqual(['Name']);
+        await toggle('Date');
+        expect(onVisibleColumnsChange).toHaveBeenLastCalledWith(['name', 'date']);
+    });
+
+    it('should be disabled with isDisabled or with no column', () => {
+        const { rerender } = render(<ColumnChooser isDisabled columns={columns}/>);
+        expect(screen.getByRole('button')).toBeDisabled();
+        rerender(<ColumnChooser columns={[]}/>);
+        expect(screen.getByRole('button')).toBeDisabled();
+    });
+});
