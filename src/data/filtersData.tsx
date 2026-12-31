@@ -20,7 +20,7 @@ export const filtersData: FiltersItem<FiltersDataValues>[] = [
                 name="status"
                 onChange={(_event, status, isChecked) => onChange(isChecked ? [...value, status] : value.filter(other => other !== status))}
             >
-                {['published', 'modified'].map(status => (
+                {['published', 'modified', 'new'].map(status => (
                     <CheckboxItem checked={value.includes(status)} key={status} label={status} value={status}/>
                 ))}
             </CheckboxGroup>
