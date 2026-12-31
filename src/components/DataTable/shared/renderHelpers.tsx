@@ -21,7 +21,7 @@ export const renderString = (value: string): React.ReactNode => {
         return null;
     }
 
-    return <Typography isNowrap component="span">{value}</Typography>;
+    return value === '' ? null : <Typography isNowrap component="span">{value}</Typography>;
 };
 
 export const renderNumber = (

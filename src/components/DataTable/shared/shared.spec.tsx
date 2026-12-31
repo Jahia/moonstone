@@ -18,9 +18,10 @@ describe('renderString', () => {
         expect(renderString(123 as unknown as string)).toBeNull();
     });
 
-    it('should return null if value is null or undefined', () => {
+    it('should return null if value is null, undefined or empty', () => {
         expect(renderString(null)).toBeNull();
         expect(renderString(undefined)).toBeNull();
+        expect(renderString('')).toBeNull();
     });
 
     it('should display string value correctly', () => {
