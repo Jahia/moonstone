@@ -1,0 +1,94 @@
+@use '../../utils/index' as utils;
+
+$chip-maxWidth: 400px;
+
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--moon-spacing-small);
+    align-items: center;
+    min-width: 0;
+}
+
+// A chip is never wider than its line: a long text then ends with an ellipsis
+.filters_chip {
+    display: inline-flex;
+    min-width: 0;
+    max-width: min(#{$chip-maxWidth}, 100%);
+}
+
+.filters_chipTooltip {
+    display: flex;
+    min-width: 0;
+}
+
+// The attribute outranks the rules of Button
+.filters_chipButton[data-variant] {
+    min-width: 0;
+
+    > svg {
+        flex: none;
+    }
+}
+
+// The bubble of a chip whose popup is open
+[role="tooltip"]:has(.filters_tooltipHidden) {
+    display: none;
+}
+
+// A filter with a value has the tint of a pressed ButtonToggle
+.filled .filters_chipButton[data-variant],
+.filled .filters_clearButton[data-variant] {
+    color: var(--moon-color-accent_dark);
+
+    border-color: var(--moon-color-accent_light_plain20);
+    background-color: var(--moon-color-accent_light_plain20);
+}
+
+.filled .filters_chipButton[data-variant] {
+    border-right-color: var(--moon-color-accent_light_plain40);
+    border-radius: var(--moon-radius) 0 0 var(--moon-radius);
+}
+
+.filled .filters_clearButton[data-variant] {
+    flex: none;
+
+    border-left: 0;
+    border-radius: 0 var(--moon-radius) var(--moon-radius) 0;
+}
+
+.filled .filters_chipButton[data-variant]:hover:not(:disabled),
+.filled .filters_chipButton[data-variant][aria-expanded="true"],
+.filled .filters_clearButton[data-variant]:hover:not(:disabled) {
+    color: var(--moon-color-accent_dark_contrast);
+
+    border-color: var(--moon-color-accent_light_plain40);
+    background-color: var(--moon-color-accent_light_plain40);
+}
+
+// The two buttons of a chip touch: the ring stays inside, so that neither covers the other
+.filled .filters_chipButton[data-variant]:focus-visible:not(:disabled),
+.filled .filters_clearButton[data-variant]:focus-visible:not(:disabled) {
+    @include utils.focus-ring(true);
+}
+
+.filters_popup {
+    display: flex;
+    flex-direction: column;
+    gap: var(--moon-spacing-small);
+    min-height: 0;
+}
+
+// The padding keeps the focus ring of the fields, which overflow would cut
+.filters_selector {
+    margin: calc(-1 * var(--moon-spacing-nano));
+    padding: var(--moon-spacing-nano);
+    overflow: auto;
+}
+
+.filters_actions {
+    display: flex;
+    flex: none;
+    gap: var(--moon-spacing-small);
+    justify-content: flex-end;
+}
