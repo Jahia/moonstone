@@ -36,7 +36,17 @@ $chip-maxWidth: 400px;
     display: none;
 }
 
+// A filter with a value has the tint of a pressed ButtonToggle
+.filled .filters_chipButton[data-variant],
+.filled .filters_clearButton[data-variant] {
+    color: var(--moon-color-accent_dark);
+
+    border-color: var(--moon-color-accent_light_plain20);
+    background-color: var(--moon-color-accent_light_plain20);
+}
+
 .filled .filters_chipButton[data-variant] {
+    border-right-color: var(--moon-color-accent_light_plain40);
     border-radius: var(--moon-radius) 0 0 var(--moon-radius);
 }
 
@@ -45,6 +55,15 @@ $chip-maxWidth: 400px;
 
     border-left: 0;
     border-radius: 0 var(--moon-radius) var(--moon-radius) 0;
+}
+
+.filled .filters_chipButton[data-variant]:hover:not(:disabled),
+.filled .filters_chipButton[data-variant][aria-expanded="true"],
+.filled .filters_clearButton[data-variant]:hover:not(:disabled) {
+    color: var(--moon-color-accent_dark_contrast);
+
+    border-color: var(--moon-color-accent_light_plain40);
+    background-color: var(--moon-color-accent_light_plain40);
 }
 
 // The two buttons of a chip touch: the ring stays inside, so that neither covers the other
