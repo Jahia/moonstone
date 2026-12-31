@@ -16,14 +16,14 @@ export type FiltersSelectorContext<Value> = {
     onChange: (value: Value | undefined) => void;
 };
 
-type FiltersItemOf<Key extends string, Value> = {
+type FiltersItemOf<Key extends string, Value, GroupKey extends string> = {
     /**
      * Unique key of the filter, which is also the key of its value in `values`
      */
     key: Key;
 
     /**
-     * Name of the filter, on its chip and as the title of its popup
+     * Name of the filter, on its chip, as the title of its popup and in the Add filter menu
      */
     label: string;
 
@@ -54,18 +54,45 @@ type FiltersItemOf<Key extends string, Value> = {
     isDisabled?: boolean;
 
     /**
-     * Whether the filter is shown from the start. When false, it shows only while it has a value
+     * Whether the filter is shown from the start. When false, it is in the Add filter menu, and shows once it is added or has a value
      * @default false
      */
     isDisplayedByDefault?: boolean;
+
+    /**
+     * Key of the group that lists the filter in the Add filter menu, one of the keys of `groups`.
+     * A filter with no group comes last, with no title
+     */
+    group?: GroupKey;
+
+    /**
+     * Icon of the filter in the Add filter menu
+     */
+    iconStart?: React.ReactElement;
 };
 
 /**
- * One filter. `Values` gives the type of the value of each filter, by its key, such as `{status: string[]; path: string}`
+ * One filter. `Values` gives the type of the value of each filter, by its key, such as `{status: string[]; path: string}`,
+ * and `GroupKey` the keys of the groups, such as `'article' | 'news'`
  */
-export type FiltersItem<Values extends object> = {
-    [Key in keyof Values & string]: FiltersItemOf<Key, Exclude<Values[Key], undefined>>
+export type FiltersItem<Values extends object, GroupKey extends string = never> = {
+    [Key in keyof Values & string]: FiltersItemOf<Key, Exclude<Values[Key], undefined>, GroupKey>
 }[keyof Values & string];
+
+/**
+ * A group of filters in the Add filter menu, such as the fields of one content type
+ */
+export type FiltersGroup<GroupKey extends string = string> = {
+    /**
+     * Unique key of the group, which a filter gives in its `group`
+     */
+    key: GroupKey;
+
+    /**
+     * Title of the group
+     */
+    label: string;
+};
 
 type FiltersValuesProps<Values extends object>
     = | {
@@ -92,14 +119,19 @@ type FiltersValuesProps<Values extends object>
         defaultValues?: Partial<Values>;
     };
 
-export type FiltersProps<Values extends object> = Omit<React.ComponentPropsWithoutRef<'div'>, 'children' | 'className' | 'defaultValue' | 'onChange'> & {
+export type FiltersProps<Values extends object, GroupKey extends string = never> = Omit<React.ComponentPropsWithoutRef<'div'>, 'children' | 'className' | 'defaultValue' | 'onChange'> & {
     /**
      * Filters, in the order of their chips
      */
-    filters: ReadonlyArray<FiltersItem<Values>>;
+    filters: ReadonlyArray<FiltersItem<Values, NoInfer<GroupKey>>>;
 
     /**
-     * Whether every filter is disabled
+     * Groups of the Add filter menu, in display order
+     */
+    groups?: ReadonlyArray<FiltersGroup<GroupKey>>;
+
+    /**
+     * Whether every chip and Add filter are disabled
      * @default false
      */
     isDisabled?: boolean;
@@ -109,7 +141,7 @@ export type FiltersProps<Values extends object> = Omit<React.ComponentPropsWitho
      */
     i18n?: {
         /**
-         * aria-label of the toolbar that holds the chips
+         * aria-label of the toolbar that holds the chips and Add filter
          * @default 'Filters'
          */
         toolbarLabel?: string;
@@ -133,6 +165,11 @@ export type FiltersProps<Values extends object> = Omit<React.ComponentPropsWitho
          * @default 'Cancel'
          */
         cancelButton?: string;
+        /**
+         * Label of the button that adds a filter
+         * @default 'Add filter'
+         */
+        addFilterButton?: string;
     };
 
     /**

@@ -1,6 +1,7 @@
 import { CheckboxGroup, CheckboxItem, Input } from '~/components';
+import { Calendar } from '~/icons';
 
-import type { FiltersItem } from '~/components';
+import type { FiltersItem, FiltersProps } from '~/components';
 
 export type FiltersDataValues = {
     status: string[];
@@ -33,3 +34,27 @@ export const filtersData: FiltersItem<FiltersDataValues>[] = [
         selector: ({ value = '', onChange }) => <Input aria-label="Author" value={value} onChange={e => onChange(e.target.value)}/>,
     },
 ];
+
+export type FiltersDataGroupedValues = FiltersDataValues & { date: string };
+
+export const filtersDataGrouped: Pick<FiltersProps<FiltersDataGroupedValues, 'dates'>, 'filters' | 'groups'> = {
+    filters: [
+        filtersData[0],
+        {
+            ...filtersData[1],
+            isDisplayedByDefault: false,
+        },
+        {
+            key: 'date',
+            label: 'Date',
+            group: 'dates',
+            iconStart: <Calendar/>,
+            getValueLabels: date => (date ? [date] : []),
+            selector: ({ value = '', onChange }) => <Input aria-label="Date" value={value} onChange={e => onChange(e.target.value)}/>,
+        },
+    ],
+    groups: [{
+        key: 'dates',
+        label: 'Dates',
+    }],
+};

@@ -32,6 +32,7 @@ import {Filters} from '@jahia/moonstone';
 
 ## Do
 - Use it above a list, to let the user choose which items show. You filter the items with the values it gives you.
+- Use it with a few filters shown from the start. The user adds the others with **Add filter**.
 
 ## Don't
 - Don't use Filters for a static label. Use a [Chip](?path=/docs/components-chip--docs) instead.
@@ -39,6 +40,6 @@ import {Filters} from '@jahia/moonstone';
 
 ## Accessibility
 - Add an `aria-label` to the control that `selector` returns.
-- The arrow keys, Home and End move the focus between the chips and their clear buttons.
+- The arrow keys, Home and End move the focus between the chips, their clear buttons and **Add filter**.
 - Enter in a field of the popup applies the value the user changed.
-- Escape closes the popup without applying the value, and returns the focus to the chip.
+- Escape closes the popup without applying the value, and returns the focus to the chip, or to **Add filter** when the chip leaves.
