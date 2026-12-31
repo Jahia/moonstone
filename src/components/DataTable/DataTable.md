@@ -35,6 +35,7 @@ const columns = [
 - Use it when users need to sort, select, or page through the rows.
 - Use it to show hierarchical records, where a row expands to reveal its sub-rows.
 - Use it when each row needs extra cells next to the data columns.
+- Set `isSticky` on a column that must stay visible while the table scrolls horizontally, such as the name of the item. Give the column a `width`, and give the parent of the table a height so that the header sticks too.
 
 ## Don't
 - Don't render a DataTable to show that there is nothing to display. It renders nothing when `data` is empty, so render an [EmptyData](?path=/docs/components-emptydata--docs) in its place.

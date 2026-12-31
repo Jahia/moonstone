@@ -3,11 +3,11 @@ import { useState } from 'react';
 import markdownNotes from './DataTable.md?raw';
 import { DataTable, TableCellActions, TableCellStatus, TableRow } from './index';
 import { Button, Tooltip } from '~/components';
-import { dataColumnsUser, getStatus, tableFlat, tableStructured } from '~/data/dataTable';
+import { dataColumnsUser, dataColumnsUserWithContact, getStatus, tableFlat, tableFlatWithContact, tableStructured } from '~/data/dataTable';
 import { Delete, Edit, MoreVert, Visibility } from '~/icons';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import type { DataUser, DataUserKeys } from '~/data/dataTable';
+import type { DataUser, DataUserKeys, DataUserWithContact } from '~/data/dataTable';
 
 import '~/__storybook__/storybook.scss';
 
@@ -200,4 +200,50 @@ export const InsertCells: Story = {
         customColumnLabels: { before: ['Status'], after: ['Actions'] },
     },
     name: 'Insert custom cells (renderRow)',
+};
+
+export const StickyColumns: StoryObj<typeof DataTable<DataUserWithContact>> = {
+    // The visual tests refuse an element outside the window, even one that the table scrolls to
+    parameters: { visual: { width: 1800 } },
+    // The table scrolls both ways inside a parent with a limited size, so its header sticks
+    decorators: [StoryCmp => <div style={{ display: 'flex', flexDirection: 'column', maxWidth: '1024px', height: '400px' }}><StoryCmp/></div>],
+    render: args => (
+        <DataTable
+            {...args}
+            renderRow={({ id, data, render: renderCells }) => (
+                <TableRow key={id}>
+                    {renderCells({
+                        before: <TableCellStatus color={getStatus(data.status).color}>{getStatus(data.status).text}</TableCellStatus>,
+                        after: (
+                            <TableCellActions
+                                isSticky
+                                actions={<Button aria-label="Actions" icon={<MoreVert/>} variant="ghost"/>}
+                                actionsOnHover={(
+                                    <>
+                                        <Tooltip label="View">
+                                            <Button aria-label="View" icon={<Visibility/>} variant="ghost"/>
+                                        </Tooltip>
+                                        <Tooltip label="Edit">
+                                            <Button aria-label="Edit" icon={<Edit/>} variant="ghost"/>
+                                        </Tooltip>
+                                        <Tooltip label="Delete">
+                                            <Button aria-label="Delete" icon={<Delete/>} variant="ghost"/>
+                                        </Tooltip>
+                                    </>
+                                )}
+                            />
+                        ),
+                    })}
+                </TableRow>
+            )}
+        />
+    ),
+    args: {
+        data: tableFlatWithContact,
+        columns: dataColumnsUserWithContact,
+        primaryKey: 'id',
+        enableSelection: true,
+        customColumnLabels: { before: ['Status'], after: ['Actions'] },
+    },
+    name: 'Sticky columns',
 };
