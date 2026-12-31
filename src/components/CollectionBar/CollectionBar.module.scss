@@ -1,0 +1,31 @@
+.collectionBar,
+.collectionBar_start,
+.collectionBar_end {
+    gap: var(--moon-spacing-small);
+}
+
+.collectionBar {
+    padding: var(--moon-spacing-small);
+}
+
+.collectionBar_start {
+    flex-grow: 1;
+}
+
+.collectionBar_end {
+    margin-left: auto;
+}
+
+.collectionBar_start,
+.collectionBar_end {
+    min-width: 0;
+
+    &:empty {
+        display: none;
+    }
+
+    // Keeps a long control inside the bar, unless it sets its own max-width
+    :where(& > *) {
+        max-width: 100%;
+    }
+}

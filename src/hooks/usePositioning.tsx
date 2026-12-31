@@ -120,7 +120,7 @@ const getAbsolutePosition = (
     if (
         stylePosition.top
         && (closestRelativeAncestorRect.top + closestRelativeAncestorRect.height + anchorPosition.top + menuRectangle.height)
-        > window.document.body.clientHeight
+        > window.document.documentElement.clientHeight
         && anchorElOrigin.vertical === 'bottom'
     ) {
         stylePosition = getAbsolutePositionCSS(
@@ -184,7 +184,7 @@ const getPositionRelativeToEl = (
     if (!transformElOrigin || transformElOrigin.vertical === 'top') {
         stylePosition.top += point.top;
     } else if (transformElOrigin.vertical === 'bottom') {
-        stylePosition.bottom = window.document.body.clientHeight - point.top - stylePosition.top;
+        stylePosition.bottom = window.document.documentElement.clientHeight - point.top - stylePosition.top;
         delete stylePosition.top;
     }
 
@@ -242,7 +242,7 @@ const getFixedPosition = (
 
         if (
             stylePosition.top
-            && (stylePosition.top + menuRectangle.height) > window.document.body.clientHeight
+            && (stylePosition.top + menuRectangle.height) > window.document.documentElement.clientHeight
             && anchorElOrigin.vertical === 'bottom'
         ) {
             stylePosition = getPositionRelativeToEl(
@@ -266,8 +266,8 @@ const getFixedPosition = (
         stylePosition.left = window.document.body.clientWidth - menuRectangle.width;
     }
 
-    if (stylePosition.top && (stylePosition.top + menuRectangle.height) > window.document.body.clientHeight) {
-        stylePosition.top = window.document.body.clientHeight - menuRectangle.height;
+    if (stylePosition.top && (stylePosition.top + menuRectangle.height) > window.document.documentElement.clientHeight) {
+        stylePosition.top = window.document.documentElement.clientHeight - menuRectangle.height;
     }
 
     return {

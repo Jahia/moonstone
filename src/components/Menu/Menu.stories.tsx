@@ -53,8 +53,6 @@ export const Default = {
         await userEvent.click(canvas.getByRole('button', { name: 'Open menu' }));
         await screen.findByRole('list');
     },
-    // The menu opens below its button only when the body is taller than the menu
-    parameters: { layout: 'centered' },
 } satisfies Story;
 
 export const Reversed = {
@@ -132,8 +130,6 @@ export const Grouped = {
         await userEvent.click(canvas.getByRole('button', { name: 'Open menu' }));
         await screen.findByRole('list');
     },
-    // The menu opens below its button only when the body is taller than the menu
-    parameters: { layout: 'centered' },
 } satisfies Story;
 
 export const ContextualMenu = {
