@@ -42,6 +42,11 @@ describe('Filters', () => {
         expect(screen.queryByRole('button', { name: 'Author' })).not.toBeInTheDocument();
     });
 
+    it('should show the first value and the count of the others from three values', () => {
+        render(<Filters defaultValues={{ status: ['published', 'modified', 'new'] }} filters={filters}/>);
+        expect(button('Status: published, modified, new')).toHaveTextContent('Status: published+2');
+    });
+
     it('should report every value once on Apply and close the popup', async () => {
         const user = userEvent.setup();
         const onValuesChange = vi.fn();

@@ -33,6 +33,10 @@ export const Open = {
     },
 } satisfies Story;
 
+export const SeveralValues = {
+    args: { filters: filtersData, defaultValues: { status: ['published', 'modified', 'new'] } },
+} satisfies Story;
+
 export const AddFilter = {
     args: filtersDataGrouped,
     play: async ({ canvasElement }) => {
