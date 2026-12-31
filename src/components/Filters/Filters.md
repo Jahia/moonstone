@@ -39,6 +39,7 @@ import {Filters} from '@jahia/moonstone';
 - Don't use Filters for a text search over the items. Use a [SearchInput](?path=/docs/components-searchinput--docs) instead.
 
 ## Accessibility
+- From three values, a chip shows the first one and the count of the others, such as "+2". Its tooltip and its name for screen readers hold every value.
 - Add an `aria-label` to the control that `selector` returns.
 - The arrow keys, Home and End move the focus between the chips, their clear buttons, **Add filter** and **Clear all**.
 - Enter in a field of the popup applies the value the user changed.
