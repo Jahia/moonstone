@@ -13,8 +13,6 @@ const meta = {
     component: MenuItem,
     tags: ['interactive'],
     parameters: {
-        // The menu opens below its button only when the body is taller than the menu
-        layout: 'centered',
         actions: { argTypesRegex: '^on.*' },
         componentSubtitle: 'One entry of a Menu.',
         docs: { description: { component: markdownNotes } },
