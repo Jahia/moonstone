@@ -40,6 +40,6 @@ import {Filters} from '@jahia/moonstone';
 
 ## Accessibility
 - Add an `aria-label` to the control that `selector` returns.
-- The arrow keys, Home and End move the focus between the chips, their clear buttons and **Add filter**.
+- The arrow keys, Home and End move the focus between the chips, their clear buttons, **Add filter** and **Clear all**.
 - Enter in a field of the popup applies the value the user changed.
 - Escape closes the popup without applying the value, and returns the focus to the chip, or to **Add filter** when the chip leaves.

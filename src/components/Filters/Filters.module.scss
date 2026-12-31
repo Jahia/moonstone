@@ -92,3 +92,7 @@ $chip-maxWidth: 400px;
     gap: var(--moon-spacing-small);
     justify-content: flex-end;
 }
+
+.filters_status {
+    @include utils.visually-hidden;
+}

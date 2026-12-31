@@ -99,7 +99,7 @@ type FiltersValuesProps<Values extends object>
         /** Applied value of each filter, by its key. A filter with no value has no key (controlled) */
         values: Partial<Values>;
         /**
-         * Called with the values of every filter when the user applies or clears a filter
+         * Called with the values of every filter when the user applies or clears a filter, or clears all of them
          * @param values - The applied value of each filter, by its key. A filter with no value has no key.
          */
         onValuesChange: (values: Partial<Values>) => void;
@@ -108,7 +108,7 @@ type FiltersValuesProps<Values extends object>
     | {
         values?: never;
         /**
-         * Called with the values of every filter when the user applies or clears a filter
+         * Called with the values of every filter when the user applies or clears a filter, or clears all of them
          * @param values - The applied value of each filter, by its key. A filter with no value has no key.
          */
         onValuesChange?: (values: Partial<Values>) => void;
@@ -131,7 +131,7 @@ export type FiltersProps<Values extends object, GroupKey extends string = never>
     groups?: ReadonlyArray<FiltersGroup<GroupKey>>;
 
     /**
-     * Whether every chip and Add filter are disabled
+     * Whether every chip, Add filter and Clear all are disabled
      * @default false
      */
     isDisabled?: boolean;
@@ -141,7 +141,7 @@ export type FiltersProps<Values extends object, GroupKey extends string = never>
      */
     i18n?: {
         /**
-         * aria-label of the toolbar that holds the chips and Add filter
+         * aria-label of the toolbar that holds the chips, Add filter and Clear all
          * @default 'Filters'
          */
         toolbarLabel?: string;
@@ -170,6 +170,16 @@ export type FiltersProps<Values extends object, GroupKey extends string = never>
          * @default 'Add filter'
          */
         addFilterButton?: string;
+        /**
+         * Label of the button that clears every filter
+         * @default 'Clear all'
+         */
+        clearAllButton?: string;
+        /**
+         * Text read by screen readers once Clear all has cleared the filters
+         * @default 'Filters cleared'
+         */
+        filtersCleared?: string;
     };
 
     /**

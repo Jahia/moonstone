@@ -102,6 +102,7 @@ describe('Filters', () => {
         expect(button('Author')).toBeEnabled();
         rerender(<Filters isDisabled defaultValues={defaultValues} filters={filters}/>);
         expect(button('Author')).toBeDisabled();
+        expect(button('Clear all')).toBeDisabled();
     });
 
     it('should add a filter from the menu, whose filters are in their groups', async () => {
@@ -120,5 +121,18 @@ describe('Filters', () => {
     it('should disable Add filter when every filter is shown', () => {
         render(<Filters {...filtersDataGrouped} defaultValues={{ author: 'Anna', date: '2026-12-30' }}/>);
         expect(button('Add filter')).toBeDisabled();
+    });
+
+    it('should clear every filter at once, except a disabled one', async () => {
+        const user = userEvent.setup();
+        const onValuesChange = vi.fn();
+        const withDisabled = [{ ...filters[0], isDisabled: true } as FiltersItem<Values>, filters[1]];
+        render(<Filters defaultValues={{ ...defaultValues, author: 'Anna' }} filters={withDisabled} onValuesChange={onValuesChange}/>);
+        expect(screen.getByRole('status')).toBeEmptyDOMElement();
+        await user.click(button('Clear all'));
+        expect(onValuesChange).toHaveBeenCalledExactlyOnceWith(defaultValues);
+        expect(screen.getByRole('status')).toHaveTextContent('Filters cleared');
+        expect(button('Author')).toHaveFocus();
+        expect(screen.queryByRole('button', { name: 'Clear all' })).not.toBeInTheDocument();
     });
 });
